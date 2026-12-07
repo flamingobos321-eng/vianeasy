@@ -6,20 +6,6 @@
  * OpenAPI spec version: 1.0.0
  */
 import * as zod from 'zod';
-export const getWorkspaceResponseBusinessOneOneBankAccountHolderMax = 120;
-
-export const getWorkspaceResponseBusinessOneOneBankNameMax = 120;
-
-export const getWorkspaceResponseBusinessOneOneBankAccountNumberMax = 40;
-
-
-export const getWorkspaceResponseBusinessOneOneBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
-export const getWorkspaceResponseBusinessOneOneBankIfscMax = 11;
-
-
-export const getWorkspaceResponseBusinessOneOneBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
-export const getWorkspaceResponseBusinessOneOneBankBranchMax = 120;
-
 
 
 export const getDemoDashboardResponseRecentDocumentsItemOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
@@ -72,6 +58,7 @@ export const GetDemoDashboardResponse = zod.object({
   "invoiceCount": zod.int(),
   "quotationCount": zod.int(),
   "recentDocuments": zod.array(zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
   "kind": zod.enum(['invoice', 'quotation']),
   "customerId": zod.string(),
   "date": zod.string().regex(getDemoDashboardResponseRecentDocumentsItemOneDateRegExp),
@@ -89,6 +76,11 @@ export const GetDemoDashboardResponse = zod.object({
   "initialPayment": zod.number().min(getDemoDashboardResponseRecentDocumentsItemOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -163,6 +155,7 @@ export const listDemoDocumentsResponseTwoPaymentsItemOneNoteMax = 500;
 
 
 export const ListDemoDocumentsResponseItem = zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
   "kind": zod.enum(['invoice', 'quotation']),
   "customerId": zod.string(),
   "date": zod.string().regex(listDemoDocumentsResponseOneDateRegExp),
@@ -180,6 +173,11 @@ export const ListDemoDocumentsResponseItem = zod.object({
   "initialPayment": zod.number().min(listDemoDocumentsResponseOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -257,6 +255,20 @@ export const getWorkspaceResponseBusinessOneOneAddressMax = 500;
 
 export const getWorkspaceResponseBusinessOneOneUpiIdMax = 100;
 
+export const getWorkspaceResponseBusinessOneOneBankAccountHolderMax = 120;
+
+export const getWorkspaceResponseBusinessOneOneBankNameMax = 120;
+
+export const getWorkspaceResponseBusinessOneOneBankAccountNumberMax = 40;
+
+
+export const getWorkspaceResponseBusinessOneOneBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
+export const getWorkspaceResponseBusinessOneOneBankIfscMax = 11;
+
+
+export const getWorkspaceResponseBusinessOneOneBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
+export const getWorkspaceResponseBusinessOneOneBankBranchMax = 120;
+
 
 
 export const GetWorkspaceResponse = zod.object({
@@ -280,20 +292,6 @@ export const GetWorkspaceResponse = zod.object({
   "createdAt": zod.string()
 })),zod.null()])
 })
-export const createWorkspaceBodyBankAccountHolderMax = 120;
-
-export const createWorkspaceBodyBankNameMax = 120;
-
-export const createWorkspaceBodyBankAccountNumberMax = 40;
-
-
-export const createWorkspaceBodyBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
-export const createWorkspaceBodyBankIfscMax = 11;
-
-
-export const createWorkspaceBodyBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
-export const createWorkspaceBodyBankBranchMax = 120;
-
 
 
 export const createWorkspaceBodyNameMin = 2;
@@ -309,6 +307,20 @@ export const createWorkspaceBodyGstinMax = 15;
 export const createWorkspaceBodyAddressMax = 500;
 
 export const createWorkspaceBodyUpiIdMax = 100;
+
+export const createWorkspaceBodyBankAccountHolderMax = 120;
+
+export const createWorkspaceBodyBankNameMax = 120;
+
+export const createWorkspaceBodyBankAccountNumberMax = 40;
+
+
+export const createWorkspaceBodyBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
+export const createWorkspaceBodyBankIfscMax = 11;
+
+
+export const createWorkspaceBodyBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
+export const createWorkspaceBodyBankBranchMax = 120;
 
 
 
@@ -329,6 +341,18 @@ export const CreateWorkspaceBody = zod.object({
 
 export const createWorkspaceResponseOneNameMin = 2;
 export const createWorkspaceResponseOneNameMax = 120;
+
+export const createWorkspaceResponseOneStateCodeRegExp = new RegExp('^\\d{2}$');
+export const createWorkspaceResponseOneEmailMax = 150;
+
+export const createWorkspaceResponseOnePhoneMax = 15;
+
+export const createWorkspaceResponseOneGstinMax = 15;
+
+export const createWorkspaceResponseOneAddressMax = 500;
+
+export const createWorkspaceResponseOneUpiIdMax = 100;
+
 export const createWorkspaceResponseOneBankAccountHolderMax = 120;
 
 export const createWorkspaceResponseOneBankNameMax = 120;
@@ -342,18 +366,6 @@ export const createWorkspaceResponseOneBankIfscMax = 11;
 
 export const createWorkspaceResponseOneBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
 export const createWorkspaceResponseOneBankBranchMax = 120;
-
-
-export const createWorkspaceResponseOneStateCodeRegExp = new RegExp('^\\d{2}$');
-export const createWorkspaceResponseOneEmailMax = 150;
-
-export const createWorkspaceResponseOnePhoneMax = 15;
-
-export const createWorkspaceResponseOneGstinMax = 15;
-
-export const createWorkspaceResponseOneAddressMax = 500;
-
-export const createWorkspaceResponseOneUpiIdMax = 100;
 
 
 
@@ -376,20 +388,6 @@ export const CreateWorkspaceResponse = zod.object({
   "plan": zod.enum(['free', 'pro']),
   "createdAt": zod.string()
 }))
-export const updateWorkspaceBodyBankAccountHolderMax = 120;
-
-export const updateWorkspaceBodyBankNameMax = 120;
-
-export const updateWorkspaceBodyBankAccountNumberMax = 40;
-
-
-export const updateWorkspaceBodyBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
-export const updateWorkspaceBodyBankIfscMax = 11;
-
-
-export const updateWorkspaceBodyBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
-export const updateWorkspaceBodyBankBranchMax = 120;
-
 
 
 export const updateWorkspaceBodyNameMin = 2;
@@ -405,6 +403,20 @@ export const updateWorkspaceBodyGstinMax = 15;
 export const updateWorkspaceBodyAddressMax = 500;
 
 export const updateWorkspaceBodyUpiIdMax = 100;
+
+export const updateWorkspaceBodyBankAccountHolderMax = 120;
+
+export const updateWorkspaceBodyBankNameMax = 120;
+
+export const updateWorkspaceBodyBankAccountNumberMax = 40;
+
+
+export const updateWorkspaceBodyBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
+export const updateWorkspaceBodyBankIfscMax = 11;
+
+
+export const updateWorkspaceBodyBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
+export const updateWorkspaceBodyBankBranchMax = 120;
 
 
 
@@ -425,6 +437,18 @@ export const UpdateWorkspaceBody = zod.object({
 
 export const updateWorkspaceResponseOneNameMin = 2;
 export const updateWorkspaceResponseOneNameMax = 120;
+
+export const updateWorkspaceResponseOneStateCodeRegExp = new RegExp('^\\d{2}$');
+export const updateWorkspaceResponseOneEmailMax = 150;
+
+export const updateWorkspaceResponseOnePhoneMax = 15;
+
+export const updateWorkspaceResponseOneGstinMax = 15;
+
+export const updateWorkspaceResponseOneAddressMax = 500;
+
+export const updateWorkspaceResponseOneUpiIdMax = 100;
+
 export const updateWorkspaceResponseOneBankAccountHolderMax = 120;
 
 export const updateWorkspaceResponseOneBankNameMax = 120;
@@ -438,18 +462,6 @@ export const updateWorkspaceResponseOneBankIfscMax = 11;
 
 export const updateWorkspaceResponseOneBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
 export const updateWorkspaceResponseOneBankBranchMax = 120;
-
-
-export const updateWorkspaceResponseOneStateCodeRegExp = new RegExp('^\\d{2}$');
-export const updateWorkspaceResponseOneEmailMax = 150;
-
-export const updateWorkspaceResponseOnePhoneMax = 15;
-
-export const updateWorkspaceResponseOneGstinMax = 15;
-
-export const updateWorkspaceResponseOneAddressMax = 500;
-
-export const updateWorkspaceResponseOneUpiIdMax = 100;
 
 
 
@@ -472,20 +484,6 @@ export const UpdateWorkspaceResponse = zod.object({
   "plan": zod.enum(['free', 'pro']),
   "createdAt": zod.string()
 }))
-export const saveBusinessLogoResponseOneBankAccountHolderMax = 120;
-
-export const saveBusinessLogoResponseOneBankNameMax = 120;
-
-export const saveBusinessLogoResponseOneBankAccountNumberMax = 40;
-
-
-export const saveBusinessLogoResponseOneBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
-export const saveBusinessLogoResponseOneBankIfscMax = 11;
-
-
-export const saveBusinessLogoResponseOneBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
-export const saveBusinessLogoResponseOneBankBranchMax = 120;
-
 
 
 export const requestBusinessLogoUploadBodyNameMax = 200;
@@ -527,6 +525,20 @@ export const saveBusinessLogoResponseOneAddressMax = 500;
 
 export const saveBusinessLogoResponseOneUpiIdMax = 100;
 
+export const saveBusinessLogoResponseOneBankAccountHolderMax = 120;
+
+export const saveBusinessLogoResponseOneBankNameMax = 120;
+
+export const saveBusinessLogoResponseOneBankAccountNumberMax = 40;
+
+
+export const saveBusinessLogoResponseOneBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
+export const saveBusinessLogoResponseOneBankIfscMax = 11;
+
+
+export const saveBusinessLogoResponseOneBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
+export const saveBusinessLogoResponseOneBankBranchMax = 120;
+
 
 
 export const SaveBusinessLogoResponse = zod.object({
@@ -548,20 +560,6 @@ export const SaveBusinessLogoResponse = zod.object({
   "plan": zod.enum(['free', 'pro']),
   "createdAt": zod.string()
 }))
-export const removeBusinessLogoResponseOneBankAccountHolderMax = 120;
-
-export const removeBusinessLogoResponseOneBankNameMax = 120;
-
-export const removeBusinessLogoResponseOneBankAccountNumberMax = 40;
-
-
-export const removeBusinessLogoResponseOneBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
-export const removeBusinessLogoResponseOneBankIfscMax = 11;
-
-
-export const removeBusinessLogoResponseOneBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
-export const removeBusinessLogoResponseOneBankBranchMax = 120;
-
 
 
 export const removeBusinessLogoResponseOneNameMin = 2;
@@ -577,6 +575,20 @@ export const removeBusinessLogoResponseOneGstinMax = 15;
 export const removeBusinessLogoResponseOneAddressMax = 500;
 
 export const removeBusinessLogoResponseOneUpiIdMax = 100;
+
+export const removeBusinessLogoResponseOneBankAccountHolderMax = 120;
+
+export const removeBusinessLogoResponseOneBankNameMax = 120;
+
+export const removeBusinessLogoResponseOneBankAccountNumberMax = 40;
+
+
+export const removeBusinessLogoResponseOneBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
+export const removeBusinessLogoResponseOneBankIfscMax = 11;
+
+
+export const removeBusinessLogoResponseOneBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
+export const removeBusinessLogoResponseOneBankBranchMax = 120;
 
 
 
@@ -680,6 +692,7 @@ export const GetDashboardResponse = zod.object({
   "invoiceCount": zod.int(),
   "quotationCount": zod.int(),
   "recentDocuments": zod.array(zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
   "kind": zod.enum(['invoice', 'quotation']),
   "customerId": zod.string(),
   "date": zod.string().regex(getDashboardResponseRecentDocumentsItemOneDateRegExp),
@@ -697,6 +710,11 @@ export const GetDashboardResponse = zod.object({
   "initialPayment": zod.number().min(getDashboardResponseRecentDocumentsItemOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -956,6 +974,7 @@ export const getCustomerStatementResponseDocumentsItemTwoPaymentsItemOneNoteMax 
 
 
 export const GetCustomerStatementResponse = zod.object({
+  "showAttribution": zod.boolean().optional(),
   "customer": zod.object({
   "name": zod.string().min(getCustomerStatementResponseCustomerOneNameMin).max(getCustomerStatementResponseCustomerOneNameMax),
   "email": zod.string().max(getCustomerStatementResponseCustomerOneEmailMax).optional(),
@@ -971,6 +990,7 @@ export const GetCustomerStatementResponse = zod.object({
   "documentCount": zod.int()
 })),
   "documents": zod.array(zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
   "kind": zod.enum(['invoice', 'quotation']),
   "customerId": zod.string(),
   "date": zod.string().regex(getCustomerStatementResponseDocumentsItemOneDateRegExp),
@@ -988,6 +1008,11 @@ export const GetCustomerStatementResponse = zod.object({
   "initialPayment": zod.number().min(getCustomerStatementResponseDocumentsItemOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -1052,6 +1077,7 @@ export const listDocumentsResponseTwoPaymentsItemOneNoteMax = 500;
 
 
 export const ListDocumentsResponseItem = zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
   "kind": zod.enum(['invoice', 'quotation']),
   "customerId": zod.string(),
   "date": zod.string().regex(listDocumentsResponseOneDateRegExp),
@@ -1069,6 +1095,11 @@ export const ListDocumentsResponseItem = zod.object({
   "initialPayment": zod.number().min(listDocumentsResponseOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -1119,6 +1150,7 @@ export const createDocumentBodyInitialPaymentMin = 0;
 
 
 export const CreateDocumentBody = zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
   "kind": zod.enum(['invoice', 'quotation']),
   "customerId": zod.string(),
   "date": zod.string().regex(createDocumentBodyDateRegExp),
@@ -1166,6 +1198,7 @@ export const createDocumentResponseTwoPaymentsItemOneNoteMax = 500;
 
 
 export const CreateDocumentResponse = zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
   "kind": zod.enum(['invoice', 'quotation']),
   "customerId": zod.string(),
   "date": zod.string().regex(createDocumentResponseOneDateRegExp),
@@ -1183,6 +1216,11 @@ export const CreateDocumentResponse = zod.object({
   "initialPayment": zod.number().min(createDocumentResponseOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -1241,6 +1279,7 @@ export const getDocumentResponseTwoPaymentsItemOneNoteMax = 500;
 
 
 export const GetDocumentResponse = zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
   "kind": zod.enum(['invoice', 'quotation']),
   "customerId": zod.string(),
   "date": zod.string().regex(getDocumentResponseOneDateRegExp),
@@ -1258,6 +1297,11 @@ export const GetDocumentResponse = zod.object({
   "initialPayment": zod.number().min(getDocumentResponseOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -1311,6 +1355,7 @@ export const updateDocumentBodyInitialPaymentMin = 0;
 
 
 export const UpdateDocumentBody = zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
   "kind": zod.enum(['invoice', 'quotation']),
   "customerId": zod.string(),
   "date": zod.string().regex(updateDocumentBodyDateRegExp),
@@ -1358,6 +1403,7 @@ export const updateDocumentResponseTwoPaymentsItemOneNoteMax = 500;
 
 
 export const UpdateDocumentResponse = zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
   "kind": zod.enum(['invoice', 'quotation']),
   "customerId": zod.string(),
   "date": zod.string().regex(updateDocumentResponseOneDateRegExp),
@@ -1375,6 +1421,11 @@ export const UpdateDocumentResponse = zod.object({
   "initialPayment": zod.number().min(updateDocumentResponseOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -1437,6 +1488,7 @@ export const documentActionResponseTwoPaymentsItemOneNoteMax = 500;
 
 
 export const DocumentActionResponse = zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
   "kind": zod.enum(['invoice', 'quotation']),
   "customerId": zod.string(),
   "date": zod.string().regex(documentActionResponseOneDateRegExp),
@@ -1454,6 +1506,11 @@ export const DocumentActionResponse = zod.object({
   "initialPayment": zod.number().min(documentActionResponseOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -1526,6 +1583,7 @@ export const recordPaymentResponseTwoPaymentsItemOneNoteMax = 500;
 
 
 export const RecordPaymentResponse = zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
   "kind": zod.enum(['invoice', 'quotation']),
   "customerId": zod.string(),
   "date": zod.string().regex(recordPaymentResponseOneDateRegExp),
@@ -1543,6 +1601,11 @@ export const RecordPaymentResponse = zod.object({
   "initialPayment": zod.number().min(recordPaymentResponseOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -1612,6 +1675,7 @@ export const GetReportsResponse = zod.object({
   "outstanding": zod.number(),
   "overdue": zod.number(),
   "documents": zod.array(zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
   "kind": zod.enum(['invoice', 'quotation']),
   "customerId": zod.string(),
   "date": zod.string().regex(getReportsResponseDocumentsItemOneDateRegExp),
@@ -1629,6 +1693,11 @@ export const GetReportsResponse = zod.object({
   "initialPayment": zod.number().min(getReportsResponseDocumentsItemOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -1661,6 +1730,9 @@ export const GetReportsResponse = zod.object({
 
 
 export const GetSubscriptionResponse = zod.object({
+  "entitlementStatus": zod.enum(['free', 'active', 'trialing', 'expired']).optional(),
+  "proExpiresAt": zod.string().nullish(),
+  "trialEndsAt": zod.string().nullish(),
   "plan": zod.enum(['free', 'pro']),
   "invoiceUsage": zod.int(),
   "quotationUsage": zod.int(),
@@ -1745,6 +1817,7 @@ export const getPublicDocumentResponseCustomerStateCodeMax = 2;
 
 export const GetPublicDocumentResponse = zod.object({
   "document": zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
   "kind": zod.enum(['invoice', 'quotation']),
   "customerId": zod.string(),
   "date": zod.string().regex(getPublicDocumentResponseDocumentOneDateRegExp),
@@ -1762,6 +1835,11 @@ export const GetPublicDocumentResponse = zod.object({
   "initialPayment": zod.number().min(getPublicDocumentResponseDocumentOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),

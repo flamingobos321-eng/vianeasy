@@ -73,6 +73,9 @@ router.put("/documents/:id", async (req, res): Promise<void> => {
     if (paise(totals.total) < Number(row.paid_paise)) throw new BillingError("The total cannot be less than payments already recorded.");
     const snapshot = {
       ...input, initialPayment: 0, customerName: customer.name, ...totals,
+      // Presentation is fixed at issuance, including absence on legacy records.
+      template: unpack<DocumentInput>(row.data).template,
+      presentation: documentView(row).presentation,
       _customer: customerData, _business: businessView(business!),
     };
     await trx("bw_documents").where({ id, business_id: b }).update({
@@ -120,6 +123,8 @@ router.post("/documents/:id/action", async (req, res): Promise<void> => {
       if (action === "convert" && row.converted_id) return requireDocument(trx, b, row.converted_id);
       const input = CreateDocumentBody.parse({
         ...unpack<DocumentInput>(row.data), kind: action === "convert" ? "invoice" : row.kind,
+        // New issuances use the current plan, not inherited paid presentation.
+        template: undefined,
         date: today(), dueDate: new Date(`${today()}T12:00:00Z`).toISOString().slice(0, 10),
         initialPayment: 0,
       });

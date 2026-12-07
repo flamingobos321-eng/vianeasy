@@ -149,6 +149,15 @@ export interface LineInput {
   gstRate: number;
 }
 
+export type DocumentInputTemplate = typeof DocumentInputTemplate[keyof typeof DocumentInputTemplate];
+
+
+export const DocumentInputTemplate = {
+  standard: 'standard',
+  classic: 'classic',
+  compact: 'compact',
+} as const;
+
 export type DocumentInputKind = typeof DocumentInputKind[keyof typeof DocumentInputKind];
 
 
@@ -177,6 +186,7 @@ export const DocumentInputPaymentMode = {
 } as const;
 
 export interface DocumentInput {
+  template?: DocumentInputTemplate;
   kind: DocumentInputKind;
   customerId: string;
   /** @pattern ^\d{4}-\d{2}-\d{2}$ */
@@ -248,7 +258,30 @@ export const DocumentStatus = {
   cancelled: 'cancelled',
 } as const;
 
+export type DocumentPresentationVersion = typeof DocumentPresentationVersion[keyof typeof DocumentPresentationVersion];
+
+
+export const DocumentPresentationVersion = {
+  NUMBER_1: 1,
+} as const;
+
+export type DocumentPresentationTemplate = typeof DocumentPresentationTemplate[keyof typeof DocumentPresentationTemplate];
+
+
+export const DocumentPresentationTemplate = {
+  standard: 'standard',
+  classic: 'classic',
+  compact: 'compact',
+} as const;
+
+export interface DocumentPresentation {
+  version: DocumentPresentationVersion;
+  template: DocumentPresentationTemplate;
+  showAttribution: boolean;
+}
+
 export type Document = DocumentInput & ({
+  presentation?: DocumentPresentation;
   id: string;
   number: string;
   customerName: string;
@@ -295,6 +328,7 @@ export interface Dashboard {
 }
 
 export interface Statement {
+  showAttribution?: boolean;
   customer: Customer;
   documents: Document[];
   total: number;
@@ -314,6 +348,16 @@ export interface Report {
   monthly: MonthlyPoint[];
 }
 
+export type SubscriptionEntitlementStatus = typeof SubscriptionEntitlementStatus[keyof typeof SubscriptionEntitlementStatus];
+
+
+export const SubscriptionEntitlementStatus = {
+  free: 'free',
+  active: 'active',
+  trialing: 'trialing',
+  expired: 'expired',
+} as const;
+
 export type SubscriptionPlan = typeof SubscriptionPlan[keyof typeof SubscriptionPlan];
 
 
@@ -323,6 +367,11 @@ export const SubscriptionPlan = {
 } as const;
 
 export interface Subscription {
+  entitlementStatus?: SubscriptionEntitlementStatus;
+  /** @nullable */
+  proExpiresAt?: string | null;
+  /** @nullable */
+  trialEndsAt?: string | null;
   plan: SubscriptionPlan;
   invoiceUsage: number;
   quotationUsage: number;

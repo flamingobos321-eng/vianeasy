@@ -1,0 +1,25 @@
+.sheet[data-template="classic"] [data-document-accent] {
+  background: #273440;
+}
+.sheet[data-template="classic"] [data-document-header] {
+  border-bottom: 2px solid #273440;
+}
+.sheet[data-template="classic"] [data-business-name] {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: 0;
+}
+.sheet[data-template="classic"] table thead {
+  background: #f0f2f4;
+}
+.sheet[data-template="compact"] [data-document-section] {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  gap: 1rem;
+}
+.sheet[data-template="compact"] table td {
+  padding-top: .45rem;
+  padding-bottom: .45rem;
+}
+.sheet[data-template="compact"] table {
+  font-size: .75rem;
+}

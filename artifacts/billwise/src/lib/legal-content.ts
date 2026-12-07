@@ -84,6 +84,8 @@ export const legalPages: LegalPageContent[] = [
       ] },
       { heading: "Free allowance and no platform charges", paragraphs: [
         "The current Free plan allows 10 invoices and 10 quotations per business per calendar month. Copies and cancelled records count towards usage. Limits reset each calendar month; cancellation does not restore the allowance used. Creating a document may be blocked once its monthly limit is reached.",
+        "New Free invoices and quotations include a small VianEasy attribution, and current Free customer statements include it as well. Your own business logo and details remain available. Issued documents retain their saved presentation; reaching a usage limit does not remove access to existing records. Paid Pro cannot currently be purchased.",
+        "New business workspaces receive a one-time seven-day Pro trial starting at workspace creation, with no card or automatic charge. Existing businesses are not enrolled retroactively. When the trial expires, the business automatically uses Free unless a verified paid Pro subscription is active. Monthly document usage is not reset by trial expiry, and documents created during the trial count towards that month's allowance. Issued documents remain accessible and keep their saved presentation.",
         "No paid subscriptions are currently sold. Paid checkout is unavailable, no automatic recurring charges occur, and recording a customer payment does not purchase a VianEasy plan. There are no VianEasy subscription fees presently refundable. Any future paid offering would require separately disclosed pricing and applicable terms before purchase; these terms do not authorise a future charge.",
       ] },
       { heading: "Customer payments and disputes", paragraphs: [
@@ -121,6 +123,7 @@ export const legalPages: LegalPageContent[] = [
     sections: [
       { heading: "No paid subscriptions or recurring charges", paragraphs: [
         "VianEasy currently provides a Free plan with 10 invoices and 10 quotations per business per calendar month. Paid checkout is unavailable. No paid subscriptions are currently sold, and no automatic recurring charges occur.",
+        "New business workspaces receive a one-time seven-day Pro trial from workspace creation, without a card. The trial does not auto-renew or charge a fee. Unless paid Pro is active, the business automatically returns to Free after seven days; no cancellation request is required. Existing businesses do not receive this trial retroactively.",
         "There is no paid VianEasy subscription to cancel and no VianEasy subscription fees are presently refundable. You do not need to submit a cancellation request to avoid a future recurring charge. These statements describe the current service, not a waiver of any mandatory legal rights.",
       ] },
       { heading: "Stopping use or requesting account closure", paragraphs: [

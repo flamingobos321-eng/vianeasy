@@ -1,6 +1,7 @@
 import { Link } from "wouter";
-import { ArrowRight, Check, Printer, Share2, Receipt, Landmark } from "lucide-react";
+import { ArrowRight, Printer, Share2, Receipt, Landmark } from "lucide-react";
 import { Logo } from "@/components/bits";
+import PricingComparison from "@/components/pricing-comparison";
 import { LegalLinks } from "@/components/legal-layout";
 import { OPERATOR } from "@/lib/legal-content";
 import CustomerTestimonials from "@/components/customer-testimonials";
@@ -88,20 +89,7 @@ export default function Landing() {
 
       <CustomerTestimonials />
 
-      <section className="mx-auto max-w-6xl px-5 pb-20">
-        <div className="grid gap-6 rounded-xl border bg-card p-8 md:grid-cols-2 md:p-12">
-          <div>
-            <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">Pricing</div>
-            <h2 className="mt-2 font-display text-3xl font-semibold">Free, honestly.</h2>
-            <p className="mt-3 text-muted-foreground">The Free plan covers 10 invoices and 10 quotations a month. A paid plan is planned, but payments are not connected yet, so there is nothing to buy today.</p>
-          </div>
-          <ul className="space-y-2 self-center text-sm">
-            {["Unlimited customers", "CGST / SGST / IGST and no-GST bills", "Payment history and statements", "Monthly report with CSV export", "Public share links for every document"].map((x) => (
-              <li key={x} className="flex items-center gap-2"><Check className="h-4 w-4 text-accent" />{x}</li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <PricingComparison />
 
       <footer className="border-t">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-5 py-6 text-muted-foreground lg:flex-row lg:gap-6">

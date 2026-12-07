@@ -8,7 +8,8 @@ import {
 import { sql } from "../db/connection";
 import { BillingError } from "../lib/billing-math";
 import { addActivity, allDocuments, customerViews, type CustomerRow } from "../lib/billing-store";
-import { businessId, requireBusiness, requireUser, validateContact } from "./billing-context";
+import { businessId, requireBusiness, requireUser, validateContact, type Context } from "./billing-context";
+import { resolveEntitlement } from "../lib/plan-entitlements";
 
 const router = Router();
 router.use("/customers", requireUser, requireBusiness);
@@ -65,6 +66,7 @@ router.get("/customers/:id/statement", async (req, res): Promise<void> => {
   const customer = (await customerViews(b, docs)).find((c) => c.id === id);
   if (!customer) throw new BillingError("Customer not found.", 404);
   res.json(GetCustomerStatementResponse.parse({
+    showAttribution: resolveEntitlement(JSON.parse((res.locals.billing as Context).business!.data)).plan === "free",
     customer, documents: docs.filter((d) => d.customerId === id && d.kind === "invoice" && d.status !== "cancelled"),
     total: customer.invoiced, paid: customer.paid, balance: customer.balance,
   }));

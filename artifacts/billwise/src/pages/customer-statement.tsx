@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { useGetCustomerStatement, useDeleteCustomer, useGetWorkspace } from "@workspace/api-client-react";
 import { CompanyBankDetails } from "@/components/company-bank-details";
+import { DocumentAttribution } from "@/components/document-attribution";
 import { PageHeader, Panel, LoadingRows, ErrorState, Stat, EmptyState } from "@/components/bits";
 import { CustomerDialog } from "@/components/dialogs";
 import { DocTable } from "@/components/doc-table";
@@ -17,7 +18,7 @@ export default function CustomerStatementPage() {
   const [, nav] = useLocation();
   const qc = useQueryClient();
   const { toast } = useToast();
-  const st = useGetCustomerStatement(id);
+  const st = useGetCustomerStatement(id, { query: { refetchOnMount: "always", refetchOnWindowFocus: "always", refetchInterval: 60_000 } });
   const ws = useGetWorkspace();
   const del = useDeleteCustomer();
   const [edit, setEdit] = useState(false);
@@ -69,6 +70,7 @@ export default function CustomerStatementPage() {
         </div>
       </div>
 
+      {st.data.showAttribution !== false && <div className="mt-6 border-t py-3 text-center"><DocumentAttribution /></div>}
       <CustomerDialog open={edit} onOpenChange={setEdit} customer={c} />
       <AlertDialog open={confirm} onOpenChange={setConfirm}>
         <AlertDialogContent>

@@ -3,6 +3,7 @@ import type { Knex } from "knex";
 import type { Business, Customer, CustomerInput, Document, DocumentInput, Payment, PaymentInput } from "@workspace/api-zod";
 import { sql } from "../db/connection";
 import { BillingError, calculate, paise, rupees, today } from "./billing-math";
+import { issuancePresentation, resolveEntitlement, usageWindow } from "./plan-entitlements";
 
 export interface BusinessRow {
   id: string; owner_id: string; data: string; next_invoice: number; next_quotation: number; created_at: string;
@@ -16,9 +17,9 @@ export interface DocumentRow {
 export interface PaymentRow { id: string; business_id: string; document_id: string; amount_paise: number | string; date: string; data: string }
 export const unpack = <T>(s: string): T => JSON.parse(s) as T;
 export const businessView = (row: BusinessRow): Business => {
-  const { name, stateCode, email, phone, gstin, address, upiId, plan, logoUrl,
+  const { name, stateCode, email, phone, gstin, address, upiId, logoUrl,
     bankAccountHolder, bankName, bankAccountNumber, bankIfsc, bankBranch } = unpack<Business>(row.data);
-  return { id: row.id, createdAt: row.created_at, name, stateCode, email, phone, gstin, address, upiId, plan, logoUrl,
+  return { id: row.id, createdAt: row.created_at, name, stateCode, email, phone, gstin, address, upiId, plan: resolveEntitlement(unpack(row.data)).plan, logoUrl,
     bankAccountHolder, bankName, bankAccountNumber, bankIfsc, bankBranch };
 };
 export function documentView(row: DocumentRow, payments: PaymentRow[] = []): Document {
@@ -83,12 +84,20 @@ export async function prepareDocument(trx: Knex.Transaction, business: BusinessR
   return { b, customer, totals, customerData };
 }
 export async function createInTransaction(trx: Knex.Transaction, business: BusinessRow, input: DocumentInput): Promise<DocumentRow> {
+  // Reacquire the tenant lock even for internal callers: quota + numbering share
+  // one serialization point for create, copy and conversion.
+  const locked = await trx<BusinessRow>("bw_businesses").where("id", business.id).forUpdate().first();
+  if (!locked) throw new BillingError("Business not found.", 404);
+  business = locked;
   const { b, customer, totals, customerData } = await prepareDocument(trx, business, input);
+  const entitlement = resolveEntitlement(unpack(business.data));
+  const window = usageWindow();
   const usage = await trx("bw_documents").where({ business_id: b.id, kind: input.kind })
-    .where("created_at", ">=", `${today().slice(0, 7)}-01`).count({ count: "*" }).first();
-  if (b.plan !== "pro" && Number(usage?.count) >= 10) {
-    throw new BillingError(`Your free monthly allowance of 10 ${input.kind}s is used.`, 403);
+    .where("created_at", ">=", window.start).where("created_at", "<", window.end).count({ count: "*" }).first();
+  if (Number(usage?.count) >= entitlement.limit) {
+    throw new BillingError(`Your ${entitlement.plan} monthly allowance of ${entitlement.limit} ${input.kind}s is used. Existing records remain accessible.`, 403);
   }
+  const presentation = issuancePresentation(unpack(business.data), input.template);
   const initial = paise(input.initialPayment ?? 0);
   if (rupees(initial) !== (input.initialPayment ?? 0)) throw new BillingError("Received amount can have at most two decimal places.");
   if (initial > 0 && input.date > today()) throw new BillingError("A payment cannot be recorded for a future invoice date.");
@@ -96,7 +105,7 @@ export async function createInTransaction(trx: Knex.Transaction, business: Busin
   if (initial > paise(totals.total)) throw new BillingError("Received amount cannot exceed the total.");
   const next = input.kind === "invoice" ? business.next_invoice : business.next_quotation;
   const number = `${input.kind === "invoice" ? "INV" : "QT"}-${String(next).padStart(4, "0")}`;
-  const snapshot = { ...input, initialPayment: 0, customerName: customer.name, ...totals, _customer: customerData, _business: b };
+  const snapshot = { ...input, presentation, initialPayment: 0, customerName: customer.name, ...totals, _customer: customerData, _business: b };
   const row: DocumentRow = {
     id: randomUUID(), business_id: b.id, customer_id: customer.id, kind: input.kind, number,
     date: input.date, due_date: input.dueDate, state: "active",

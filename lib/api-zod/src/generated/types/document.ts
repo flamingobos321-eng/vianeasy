@@ -6,10 +6,12 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { DocumentInput } from './documentInput';
+import type { DocumentPresentation } from './documentPresentation';
 import type { DocumentStatus } from './documentStatus';
 import type { Payment } from './payment';
 
 export type Document = DocumentInput & ({
+  presentation?: DocumentPresentation;
   id: string;
   number: string;
   customerName: string;

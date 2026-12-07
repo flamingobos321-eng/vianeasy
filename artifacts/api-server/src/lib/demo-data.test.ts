@@ -36,6 +36,7 @@ test("actual demo invoice and quotation sheets include logo, both addresses and 
       resolveDir: frontend, loader: "tsx",
     },
     bundle: true, platform: "node", format: "cjs", write: false, jsx: "automatic",
+    outdir: "/tmp/demo-render-tests",
     tsconfig: `${frontend}tsconfig.json`,
     define: { "import.meta.env.BASE_URL": JSON.stringify("/") },
   });

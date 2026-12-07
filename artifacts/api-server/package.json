@@ -10,7 +10,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "db:setup": "tsx src/db/migrate.ts",
     "test": "tsx --test src/lib/billing.test.ts src/lib/business-logos.test.ts src/lib/server-port.test.ts ../../scripts/clerk-host.test.mjs src/lib/company-bank-details.test.ts src/lib/demo-data.test.ts",
-    "test:testimonials": "tsx --test src/lib/customer-testimonials.test.ts"
+    "test:testimonials": "tsx --test src/lib/customer-testimonials.test.ts",
+    "test:plans": "tsx --test src/lib/plan-entitlements.test.ts"
   },
   "dependencies": {
     "@clerk/express": "^2.1.103",
