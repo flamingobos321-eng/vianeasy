@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Quote } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import styles from "./customer-testimonials.module.css";
 import rakeshPortrait from "@/assets/testimonials/rakesh-gaikwad.webp";
 import priyankaPortrait from "@/assets/testimonials/priyanka-sharma.webp";
@@ -79,8 +79,12 @@ export default function CustomerTestimonials() {
     <section className={styles.section} aria-labelledby="testimonial-heading" data-testid="section-testimonials">
       <div className={styles.inner}>
         <div className={styles.intro}>
-          <p className={styles.eyebrow}>Customer testimonials</p>
-          <h2 id="testimonial-heading">Loved by Businesses.<br className={styles.desktopBreak} /> Trusted for Simplicity.</h2>
+          <div className={styles.brand} aria-label="VianEasy">
+            <span className={styles.brandRule} aria-hidden="true" />
+            <span className={styles.brandName}><span>Vian</span><span>Easy</span></span>
+            <span className={styles.brandRule} aria-hidden="true" />
+          </div>
+          <h2 id="testimonial-heading">Loved by Businesses.<br className={styles.desktopBreak} /> <span>Trusted for Simplicity.</span></h2>
           <p className={styles.subheading}>See how VianEasy helps business owners, professionals and freelancers simplify invoicing and stay on top of payments.</p>
         </div>
 
@@ -95,14 +99,12 @@ export default function CustomerTestimonials() {
         >
           {testimonials.map((testimonial, index) => (
             <article className={styles.card} key={testimonial.name} data-testid={`card-testimonial-${index + 1}`}>
-              <div className={styles.cardTopline}>
+              <img className={styles.portrait} src={testimonial.portrait} alt={`Portrait of ${testimonial.name}`} width={320} height={320} loading="lazy" />
+              <div className={styles.review}>
                 <span className={styles.quoteMark} aria-hidden="true">“</span>
-                <Quote className={styles.quoteIcon} aria-hidden="true" />
-              </div>
-              <blockquote className={styles.quote}>{testimonial.quote}</blockquote>
-              <div className={styles.person}>
-                <img className={styles.portrait} src={testimonial.portrait} alt={`Portrait of ${testimonial.name}`} width={320} height={320} loading="lazy" />
-                <div>
+                <blockquote className={styles.quote}>{testimonial.quote}</blockquote>
+                <div className={styles.person}>
+                  <span className={styles.personRule} aria-hidden="true" />
                   <p className={styles.name}>{testimonial.name}</p>
                   <p className={styles.role}>{testimonial.role}</p>
                 </div>
