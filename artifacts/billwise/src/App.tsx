@@ -73,7 +73,7 @@ const clerkAppearance = {
   options: {
     logoPlacement: "inside" as const,
     logoLinkUrl: basePath || "/",
-    logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
+    logoImageUrl: `${window.location.origin}${basePath}/wordmark.png`,
   },
   variables: {
     colorPrimary: "#0467A4",
@@ -103,7 +103,7 @@ const clerkAppearance = {
     formFieldSuccessText: "text-[hsl(160_45%_28%)]",
     alertText: "text-[hsl(356_66%_38%)]",
     logoBox: "justify-center",
-    logoImage: "h-10 w-10",
+    logoImage: "h-10 w-auto max-w-[180px] object-contain",
     socialButtonsBlockButton: "border border-input bg-muted hover:bg-secondary",
     formButtonPrimary: "bg-primary text-primary-foreground hover:opacity-90 font-semibold",
     formFieldInput: "border border-input bg-muted text-foreground",
