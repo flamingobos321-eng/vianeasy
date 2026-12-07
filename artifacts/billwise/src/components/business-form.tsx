@@ -14,6 +14,9 @@ export function BusinessForm({ initial, submitLabel, pending, serverError, onSub
   const [f, setF] = useState<BusinessInput>({
     name: initial?.name ?? "", stateCode: initial?.stateCode ?? "", email: initial?.email ?? "", phone: initial?.phone ?? "",
     gstin: initial?.gstin ?? "", address: initial?.address ?? "", upiId: initial?.upiId ?? "",
+    bankAccountHolder: initial?.bankAccountHolder ?? "", bankName: initial?.bankName ?? "",
+    bankAccountNumber: initial?.bankAccountNumber ?? "", bankIfsc: initial?.bankIfsc ?? "",
+    bankBranch: initial?.bankBranch ?? "",
   });
   const [errs, setErrs] = useState<Record<string, string>>({});
   const set = (k: keyof BusinessInput) => (v: string) => setF((p) => ({ ...p, [k]: v }));
@@ -27,9 +30,11 @@ export function BusinessForm({ initial, submitLabel, pending, serverError, onSub
     else if (f.gstin && f.gstin.slice(0, 2) !== f.stateCode) er.gstin = "GSTIN should start with your state code";
     if (f.email && !/^\S+@\S+\.\S+$/.test(f.email)) er.email = "Check the email";
     if (f.upiId && !/^[\w.-]+@[\w.-]+$/.test(f.upiId)) er.upiId = "Looks like name@bank";
+    if (f.bankIfsc && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(f.bankIfsc.trim().toUpperCase())) er.bankIfsc = "Enter a valid 11-character IFSC";
+    if (f.bankAccountNumber && !/^[A-Za-z0-9 -]+$/.test(f.bankAccountNumber)) er.bankAccountNumber = "Use letters, numbers, spaces or hyphens";
     setErrs(er);
     if (Object.keys(er).length) return;
-    onSubmit({ ...f, name: f.name.trim(), gstin: (f.gstin || "").toUpperCase() });
+    onSubmit({ ...f, name: f.name.trim(), gstin: (f.gstin || "").toUpperCase(), bankIfsc: (f.bankIfsc || "").trim().toUpperCase() });
   }
 
   return (
@@ -41,6 +46,15 @@ export function BusinessForm({ initial, submitLabel, pending, serverError, onSub
       <Field label="Email" error={errs.email}><Input data-testid="input-business-email" value={f.email} onChange={(e) => set("email")(e.target.value)} maxLength={150} /></Field>
       <div className="sm:col-span-2"><Field label="UPI ID" error={errs.upiId} hint="Printed on invoices so customers can pay directly"><Input data-testid="input-business-upi" className="num" value={f.upiId} onChange={(e) => set("upiId")(e.target.value)} placeholder="kulkarnihardware@okicici" maxLength={100} /></Field></div>
       <div className="sm:col-span-2"><Field label="Address"><Textarea data-testid="input-business-address" value={f.address} onChange={(e) => set("address")(e.target.value)} rows={3} maxLength={500} /></Field></div>
+      <div className="sm:col-span-2 border-t pt-5">
+        <h3 className="font-semibold">Company bank details</h3>
+        <p className="mt-1 text-xs text-muted-foreground">Optional. Printed on new or edited invoices and quotations, shared documents, PDFs and customer statements. Previously issued documents keep their saved details.</p>
+      </div>
+      <Field label="Account holder"><Input data-testid="input-bank-account-holder" value={f.bankAccountHolder} onChange={(e) => set("bankAccountHolder")(e.target.value)} maxLength={120} /></Field>
+      <Field label="Bank name"><Input data-testid="input-bank-name" value={f.bankName} onChange={(e) => set("bankName")(e.target.value)} maxLength={120} /></Field>
+      <Field label="Account number" error={errs.bankAccountNumber}><Input data-testid="input-bank-account-number" className="num" value={f.bankAccountNumber} onChange={(e) => set("bankAccountNumber")(e.target.value)} maxLength={40} /></Field>
+      <Field label="IFSC" error={errs.bankIfsc}><Input data-testid="input-bank-ifsc" className="num uppercase" value={f.bankIfsc} onChange={(e) => set("bankIfsc")(e.target.value.toUpperCase())} maxLength={11} /></Field>
+      <div className="sm:col-span-2"><Field label="Branch"><Input data-testid="input-bank-branch" value={f.bankBranch} onChange={(e) => set("bankBranch")(e.target.value)} maxLength={120} /></Field></div>
       {serverError && <p className="sm:col-span-2 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive" data-testid="text-error">{serverError}</p>}
       <div className="sm:col-span-2"><Button type="submit" size="lg" disabled={pending} data-testid="button-save-business">{pending ? "Saving…" : submitLabel}</Button></div>
     </form>

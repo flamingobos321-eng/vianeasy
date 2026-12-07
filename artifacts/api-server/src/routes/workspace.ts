@@ -15,6 +15,11 @@ const cleanBusiness = (input: BusinessInput) => ({
   ...input, name: input.name.trim(), gstin: input.gstin?.trim().toUpperCase() ?? "",
   email: input.email?.trim() ?? "", phone: input.phone?.trim() ?? "",
   address: input.address?.trim() ?? "", upiId: input.upiId?.trim() ?? "",
+  ...(input.bankAccountHolder !== undefined && { bankAccountHolder: input.bankAccountHolder.trim() }),
+  ...(input.bankName !== undefined && { bankName: input.bankName.trim() }),
+  ...(input.bankAccountNumber !== undefined && { bankAccountNumber: input.bankAccountNumber.trim() }),
+  ...(input.bankIfsc !== undefined && { bankIfsc: input.bankIfsc.trim().toUpperCase() }),
+  ...(input.bankBranch !== undefined && { bankBranch: input.bankBranch.trim() }),
 });
 router.get("/workspace", async (_req, res): Promise<void> => {
   const ctx = res.locals.billing as Context;

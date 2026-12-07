@@ -24,4 +24,20 @@ export interface BusinessInput {
   address?: string;
   /** @maxLength 100 */
   upiId?: string;
+  /** @maxLength 120 */
+  bankAccountHolder?: string;
+  /** @maxLength 120 */
+  bankName?: string;
+  /**
+     * @maxLength 40
+     * @pattern ^[A-Za-z0-9 -]*$
+     */
+  bankAccountNumber?: string;
+  /**
+     * @maxLength 11
+     * @pattern ^([A-Za-z]{4}0[A-Za-z0-9]{6})?$
+     */
+  bankIfsc?: string;
+  /** @maxLength 120 */
+  bankBranch?: string;
 }

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { useGetCustomerStatement, useDeleteCustomer } from "@workspace/api-client-react";
+import { useGetCustomerStatement, useDeleteCustomer, useGetWorkspace } from "@workspace/api-client-react";
+import { CompanyBankDetails } from "@/components/company-bank-details";
 import { PageHeader, Panel, LoadingRows, ErrorState, Stat, EmptyState } from "@/components/bits";
 import { CustomerDialog } from "@/components/dialogs";
 import { DocTable } from "@/components/doc-table";
@@ -17,12 +18,13 @@ export default function CustomerStatementPage() {
   const qc = useQueryClient();
   const { toast } = useToast();
   const st = useGetCustomerStatement(id);
+  const ws = useGetWorkspace();
   const del = useDeleteCustomer();
   const [edit, setEdit] = useState(false);
   const [confirm, setConfirm] = useState(false);
 
-  if (st.isLoading) return <Panel><LoadingRows rows={6} /></Panel>;
-  if (st.isError || !st.data) return <Panel><ErrorState message={errMsg(st.error)} onRetry={() => st.refetch()} /></Panel>;
+  if (st.isLoading || ws.isLoading) return <Panel><LoadingRows rows={6} /></Panel>;
+  if (st.isError || ws.isError || !st.data) return <Panel><ErrorState message={errMsg(st.error || ws.error)} onRetry={() => { st.refetch(); ws.refetch(); }} /></Panel>;
   const { customer: c, documents, total, paid, balance } = st.data;
 
   function exportCsv() {
@@ -45,6 +47,7 @@ export default function CustomerStatementPage() {
           <Link href={`/documents/new?kind=invoice&customerId=${c.id}`} className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground" data-testid="link-invoice-customer"><Plus className="h-4 w-4" />Invoice</Link>
         </div>
       </PageHeader>
+      <div className="mb-6"><CompanyBankDetails business={ws.data?.business} /></div>
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
         <Panel className="h-fit p-5 text-sm">
