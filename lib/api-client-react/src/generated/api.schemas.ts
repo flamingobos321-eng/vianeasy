@@ -124,6 +124,15 @@ export type Customer = CustomerInput & {
   documentCount: number;
 };
 
+export type LineInputKind = typeof LineInputKind[keyof typeof LineInputKind];
+
+
+export const LineInputKind = {
+  goods: 'goods',
+  service: 'service',
+  charge: 'charge',
+} as const;
+
 export interface LineInput {
   /**
      * @minLength 1
@@ -132,6 +141,14 @@ export interface LineInput {
   name: string;
   /** @maxLength 8 */
   hsn?: string;
+  kind?: LineInputKind;
+  /** @maxLength 16 */
+  unit?: string;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  discountPercent?: number;
   /**
      * @maximum 1000000
      * @exclusiveMinimum 0
@@ -175,6 +192,15 @@ export const DocumentInputTaxType = {
   no_gst: 'no_gst',
 } as const;
 
+export type DocumentInputHsnRequirement = typeof DocumentInputHsnRequirement[keyof typeof DocumentInputHsnRequirement];
+
+
+export const DocumentInputHsnRequirement = {
+  four_digit: 'four_digit',
+  six_digit: 'six_digit',
+  b2c_exempt: 'b2c_exempt',
+} as const;
+
 export type DocumentInputPaymentMode = typeof DocumentInputPaymentMode[keyof typeof DocumentInputPaymentMode];
 
 
@@ -202,9 +228,38 @@ export interface DocumentInput {
   items: LineInput[];
   /** @maxLength 2000 */
   notes?: string;
+  /** @maxLength 2 */
+  placeOfSupply?: string;
+  deliveryDifferent?: boolean;
+  /** @maxLength 120 */
+  deliveryName?: string;
+  /** @maxLength 500 */
+  deliveryAddress?: string;
+  /** @maxLength 2 */
+  deliveryStateCode?: string;
+  reverseCharge?: boolean;
+  hsnRequirement?: DocumentInputHsnRequirement;
+  /** @maxLength 1000 */
+  paymentTerms?: string;
+  /** @maxLength 1000 */
+  deliveryTerms?: string;
+  /** @maxLength 100 */
+  authorisedSignatory?: string;
+  /** @maxLength 100 */
+  signatoryDesignation?: string;
   /** @minimum 0 */
   initialPayment?: number;
   paymentMode?: DocumentInputPaymentMode;
+}
+
+export interface LineCalculation {
+  grossAmount: number;
+  discountAmount: number;
+  taxableAmount: number;
+  cgst: number;
+  sgst: number;
+  igst: number;
+  total: number;
 }
 
 export type PaymentInputMode = typeof PaymentInputMode[keyof typeof PaymentInputMode];
@@ -245,6 +300,14 @@ export interface DocumentActionInput {
   action: DocumentActionInputAction;
 }
 
+export type DocumentStateTaxLabel = typeof DocumentStateTaxLabel[keyof typeof DocumentStateTaxLabel];
+
+
+export const DocumentStateTaxLabel = {
+  SGST: 'SGST',
+  UTGST: 'UTGST',
+} as const;
+
 export type DocumentStatus = typeof DocumentStatus[keyof typeof DocumentStatus];
 
 
@@ -282,6 +345,10 @@ export interface DocumentPresentation {
 
 export type Document = DocumentInput & ({
   presentation?: DocumentPresentation;
+  calculationVersion?: number;
+  lineTotals?: LineCalculation[];
+  discountTotal?: number;
+  stateTaxLabel?: DocumentStateTaxLabel;
   id: string;
   number: string;
   customerName: string;
@@ -346,6 +413,96 @@ export interface Report {
   overdue: number;
   documents: Document[];
   monthly: MonthlyPoint[];
+}
+
+export interface SubscriptionBillingParty {
+  /**
+     * @minLength 2
+     * @maxLength 191
+     */
+  name: string;
+  /**
+     * @minLength 5
+     * @maxLength 2000
+     */
+  address: string;
+  /** @pattern ^\d{2}$ */
+  stateCode: string;
+  /** @nullable */
+  gstin: string | null;
+}
+
+export type SubscriptionInvoiceKind = typeof SubscriptionInvoiceKind[keyof typeof SubscriptionInvoiceKind];
+
+
+export const SubscriptionInvoiceKind = {
+  tax_invoice: 'tax_invoice',
+} as const;
+
+export type SubscriptionInvoiceStatus = typeof SubscriptionInvoiceStatus[keyof typeof SubscriptionInvoiceStatus];
+
+
+export const SubscriptionInvoiceStatus = {
+  paid: 'paid',
+} as const;
+
+export type SubscriptionInvoiceCurrency = typeof SubscriptionInvoiceCurrency[keyof typeof SubscriptionInvoiceCurrency];
+
+
+export const SubscriptionInvoiceCurrency = {
+  INR: 'INR',
+} as const;
+
+export type SubscriptionInvoiceCadence = typeof SubscriptionInvoiceCadence[keyof typeof SubscriptionInvoiceCadence];
+
+
+export const SubscriptionInvoiceCadence = {
+  monthly: 'monthly',
+  yearly: 'yearly',
+} as const;
+
+export type SubscriptionInvoicePaymentProvider = typeof SubscriptionInvoicePaymentProvider[keyof typeof SubscriptionInvoicePaymentProvider];
+
+
+export const SubscriptionInvoicePaymentProvider = {
+  razorpay: 'razorpay',
+} as const;
+
+export interface SubscriptionInvoice {
+  id: string;
+  /** @maxLength 16 */
+  number: string;
+  issuedOn: string;
+  issuedAt: string;
+  serviceStart: string;
+  serviceEnd: string;
+  kind: SubscriptionInvoiceKind;
+  status: SubscriptionInvoiceStatus;
+  currency: SubscriptionInvoiceCurrency;
+  policyVersion: string;
+  seller: SubscriptionBillingParty;
+  buyer: SubscriptionBillingParty;
+  cadence: SubscriptionInvoiceCadence;
+  /** @minimum 1 */
+  basePaise: number;
+  /** @minimum 0 */
+  cgstPaise: number;
+  /** @minimum 0 */
+  sgstPaise: number;
+  /** @minimum 0 */
+  igstPaise: number;
+  /** @minimum 0 */
+  taxPaise: number;
+  /** @minimum 1 */
+  totalPaise: number;
+  rateBasisPoints: number;
+  sac: string;
+  placeOfSupplyStateCode: string;
+  paymentId: string;
+  paymentCapturedAt: string;
+  paymentProvider: SubscriptionInvoicePaymentProvider;
+  reverseCharge: boolean;
+  calculationVersion: number;
 }
 
 export type SubscriptionEntitlementStatus = typeof SubscriptionEntitlementStatus[keyof typeof SubscriptionEntitlementStatus];

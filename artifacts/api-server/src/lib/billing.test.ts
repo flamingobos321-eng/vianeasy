@@ -11,12 +11,13 @@ import { dashboardSummary } from "./billing-summary";
 const input: DocumentInput = {
   kind: "invoice", customerId: "test", date: today(), dueDate: today(),
   taxType: "same_state", inclusive: false,
-  items: [{ name: "Test product", quantity: 2, rate: 500, gstRate: 18 }],
+  items: [{ name: "Test product", hsn: "9403", unit: "NOS", quantity: 2, rate: 500, gstRate: 18 }],
 };
+const financial = (v: ReturnType<typeof calculate>) => ({ subtotal: v.subtotal, cgst: v.cgst, sgst: v.sgst, igst: v.igst, total: v.total });
 test("same-state, interstate, inclusive and no-GST arithmetic", () => {
-  assert.deepEqual(calculate(input), { subtotal: 1000, cgst: 90, sgst: 90, igst: 0, total: 1180 });
-  assert.deepEqual(calculate({ ...input, taxType: "interstate" }), { subtotal: 1000, cgst: 0, sgst: 0, igst: 180, total: 1180 });
-  assert.deepEqual(calculate({ ...input, inclusive: true, items: [{ name: "Inclusive", quantity: 1, rate: 1180, gstRate: 18 }] }),
+  assert.deepEqual(financial(calculate(input)), { subtotal: 1000, cgst: 90, sgst: 90, igst: 0, total: 1180 });
+  assert.deepEqual(financial(calculate({ ...input, taxType: "interstate" })), { subtotal: 1000, cgst: 0, sgst: 0, igst: 180, total: 1180 });
+  assert.deepEqual(financial(calculate({ ...input, inclusive: true, items: [{ name: "Inclusive", quantity: 1, rate: 1180, gstRate: 18 }] })),
     { subtotal: 1000, cgst: 90, sgst: 90, igst: 0, total: 1180 });
   assert.equal(calculate({ ...input, taxType: "no_gst" }).total, 1000);
 });
@@ -37,7 +38,7 @@ test("database persistence, tenant boundaries, paid defaults, numbering and allo
   const customerId = randomUUID();
   const business = (businessId: string): BusinessRow => ({
     id: businessId, owner_id: `test-${businessId}`, data: JSON.stringify({
-      name: "Automated test", stateCode: "29", gstin: "29ABCDE1234F1Z5", plan: "free",
+      name: "Automated test", address: "Test supplier address", stateCode: "29", gstin: "29ABCDE1234F1Z5", plan: "free",
     }), next_invoice: 1, next_quotation: 1, created_at: new Date().toISOString(),
   });
   try {

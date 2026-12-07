@@ -1,5 +1,6 @@
 import app from "./app";
 import { logger } from "./lib/logger";
+import { startLogoUploadCleanup } from "./lib/logo-cleanup";
 import { resolveServerPort } from "./lib/server-port";
 
 const rawPort = process.env["PORT"];
@@ -12,4 +13,5 @@ app.listen(port, (err) => {
   }
 
   logger.info({ port, portSource: rawPort === undefined ? "default" : "environment" }, "Server listening");
+  startLogoUploadCleanup();
 });

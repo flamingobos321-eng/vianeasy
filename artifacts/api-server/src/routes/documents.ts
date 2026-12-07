@@ -69,10 +69,10 @@ router.put("/documents/:id", async (req, res): Promise<void> => {
     if (row.state === "cancelled" || row.converted_id) throw new BillingError("Cancelled or converted documents cannot be edited.", 409);
     if (row.kind !== input.kind) throw new BillingError("Document type cannot be changed.");
     if ((input.initialPayment ?? 0) !== 0) throw new BillingError("Use Record payment to add receipts to an existing invoice.");
-    const { totals, customer, customerData } = await prepareDocument(trx, business!, input);
+    const { totals, customer, customerData, input: canonical } = await prepareDocument(trx, business!, input);
     if (paise(totals.total) < Number(row.paid_paise)) throw new BillingError("The total cannot be less than payments already recorded.");
     const snapshot = {
-      ...input, initialPayment: 0, customerName: customer.name, ...totals,
+      ...canonical, initialPayment: 0, customerName: customer.name, ...totals,
       // Presentation is fixed at issuance, including absence on legacy records.
       template: unpack<DocumentInput>(row.data).template,
       presentation: documentView(row).presentation,
@@ -123,7 +123,7 @@ router.post("/documents/:id/action", async (req, res): Promise<void> => {
       if (action === "convert" && row.converted_id) return requireDocument(trx, b, row.converted_id);
       const input = CreateDocumentBody.parse({
         ...unpack<DocumentInput>(row.data), kind: action === "convert" ? "invoice" : row.kind,
-        // New issuances use the current plan, not inherited paid presentation.
+        // Copies/conversions are new issuances, not inherited paid entitlements.
         template: undefined,
         date: today(), dueDate: new Date(`${today()}T12:00:00Z`).toISOString().slice(0, 10),
         initialPayment: 0,

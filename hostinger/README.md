@@ -48,32 +48,128 @@ used by another application without reviewing it.
 
 ## Daily backups — external MySQL only
 
-`ops/backup.mjs` is included in the prepared bundle. It does not run in the Replit
-preview and deliberately refuses non-MySQL configuration.
+`ops/backup.mjs`, `ops/restore.mjs` and their shared helper are included in the
+prepared bundle. They deliberately refuse non-MySQL configuration. **Never use
+these tools for the Replit-managed PostgreSQL database or Replit App Storage.**
+They connect only to the explicitly configured external MySQL deployment.
 
 1. Set `BACKUP_DIR` to a private absolute directory outside `public` and every web
    document root. Do not place it inside the upload's public directory.
 2. Create and securely store `BACKUP_ENCRYPTION_KEY`, a base64-encoded random
    32-byte key. Keep a secure copy separate from the backups: lost key means
    unrecoverable backups.
-3. Configure a daily Hostinger cron job to run `node ops/backup.mjs` from the
-   application directory with the MySQL and backup environment variables available.
+3. Set `LOGO_STORAGE_DRIVER=filesystem` and `LOGO_STORAGE_DIR` to the application's
+   private persistent logo directory. It must already exist, even for a business
+   with no logos; create it with owner-only permissions if necessary. Keep
+   `BACKUP_DIR` separate from it (neither directory may contain the other).
+   Storage paths must not contain symlinks. The generic web-root names above
+   are rejected, but you must also avoid any custom document-root directories.
+   Configure a daily Hostinger cron job to run `node ops/backup.mjs` from the
+   application directory with the MySQL, logo and backup environment variables available.
    Hosting cron jobs may not inherit the web app's environment. If a private
    environment file is needed, use Node's `--env-file=/private/path/billwise.env`;
    restrict file permissions and never put it under a web root.
-4. Backups are encrypted and compressed; the most recent 14 files are retained.
-   The script reads InnoDB tables in a repeatable-read consistent transaction.
-5. Copy the encrypted files off the hosting account on a regular schedule.
-   Local backups alone do not protect against losing the hosting account.
-   Logo image files are separate from the database: include `LOGO_STORAGE_DIR`
-   in your private file backups and off-host copies, and restore it alongside the
-   database. The database-only backup script does not contain the image bytes.
+4. Each `.bwb` now contains both the MySQL records **and all saved logo versions**,
+   including logos retained for previously issued invoices/quotations after branding
+   is replaced or removed. Unfinished raw uploads, their temporary tickets,
+   unrelated files, environment files and encryption keys are not included.
+   Missing/unreadable saved logos fail the backup; it never silently publishes a
+   database-only archive. Backups use gzip followed by AES-256-GCM authenticated
+   encryption, private directories (`0700`) and files (`0600`). The most recent
+   14 completed archives are retained; partial files are not considered backups.
+   Check cron exit status and alert on failure or a missing daily archive.
+5. The script reads InnoDB tables in a repeatable-read consistent transaction, then
+   copies the immutable logo versions referenced by those records. Stop any manual
+   file cleanup during backup; never delete historical logo versions. Run only one
+   backup job at a time. Allow free space for the archive.
+6. **Copy completed encrypted `.bwb` files off the hosting account every day**,
+   after a successful job, using an authenticated transfer to a separate account
+   or storage provider. Never copy `.partial` files or unencrypted logo directories
+   to public storage. Check transfer success and compare SHA-256 checksums after
+   transfer; use destination versioning/retention or immutable storage where
+   available, with credentials that cannot delete older recovery points. Keep a
+   longer independent off-host retention policy; local pruning retains only 14.
+   Store the encryption key in a separate password manager/secret vault, not
+   alongside the archives. Losing the hosting account must not lose either the
+   only archive copy or the only key copy. Periodically restore an **off-host**
+   copy into an isolated target to confirm both data and logos are recoverable.
 
-Restore procedure: test on a separate empty MySQL database, set the backup key,
-target MySQL environment variables and `ALLOW_BACKUP_RESTORE=yes`, then run
-`node ops/restore.mjs /private/path/billwise-....bwb`. It refuses a non-empty target.
-Verify row counts and several invoices before pointing the app at the recovered
-database. No backup has been scheduled on Hostinger yet.
+### Restore both data and logo files
+
+1. Keep the application and all writers/cleanup jobs stopped during restore.
+   Use a separate **empty** external MySQL/MariaDB database with `schema.sql`
+   already imported (InnoDB required), not the preview PostgreSQL database.
+2. Set the target `MYSQL_*` environment variables, `DB_CLIENT=mysql2`,
+   `BACKUP_ENCRYPTION_KEY` (the original key), `ALLOW_BACKUP_RESTORE=yes`,
+   `LOGO_STORAGE_DRIVER=filesystem` and `LOGO_STORAGE_DIR` to a **new or empty
+   private absolute directory** on the recovery host. Its parent must exist and
+   allow creation of an adjacent private staging directory. Do not point at the
+   live logo directory. The script refuses non-empty databases and logo targets.
+3. Run `node ops/restore.mjs /private/path/billwise-....bwb`. Allow enough disk space
+   for staged logo files. Files are staged with private permissions and records
+   are inserted in a transaction. Authentication, record counts, allowed paths,
+   duplicate files, snapshot references and file completeness are checked before
+   publishing files and committing records. Malformed/tampered archives and wrong
+   keys roll back records and remove staged files. Existing target files are never
+   overwritten. The tool does not restore credentials, auth configuration or cron.
+4. Database transactions and filesystem renames cannot be one atomic operation.
+   A host crash or lost connection at the final commit can require manual
+   inspection. Keep the app offline; inspect both targets after an interruption.
+   For a retry, create a fresh empty database and a new logo directory rather than
+   merging into a partially restored target. Do not delete the only recovery copy.
+5. Point an isolated app instance at **both** restored targets. Compare the reported
+   row/file counts; open an invoice whose logo was subsequently replaced or removed
+   and confirm it displays its issued logo, while new documents use current branding.
+   Check private share links and print/PDF output. Only then switch production to
+   both recovered targets and re-enable backup/transfer jobs.
+
+Older `BWB1` database-only archives restore only if they contain no saved-logo
+references; they cannot recover images and are rejected when logos are needed.
+Keep old independent file backups for those archives; do not treat them as complete
+recovery points. New `BWB2` archives are not readable by the older restore script:
+use the backup and restore tools from the same current bundle.
+
+### Repeatable isolated recovery check
+
+With project dependencies installed, Node.js 22+ and the `mariadb-install-db` and
+`mariadbd` executables on PATH, run `pnpm test:hostinger`. This starts a temporary
+socket-only MariaDB instance under ignored `generated-artifacts/`, creates source
+and empty destination schemas, backs up real WebP logos and an invoice retaining
+an older logo, and verifies restored bytes through the application's logo-storage
+adapter. It also checks wrong keys, tampering, traversal, missing/duplicate files,
+non-empty targets, legacy compatibility, permissions and PostgreSQL refusal.
+It uses no existing database credentials and removes its temporary server/files.
+This is not a live Hostinger test. No backup has been scheduled on Hostinger yet.
+
+## Expired logo uploads
+
+The prepared bundle includes `ops/cleanup-logos.mjs`. Schedule it hourly in
+Hostinger cron, from the application directory, using Node.js 22 or newer:
+
+```sh
+0 * * * * cd /private/path/to/app && node --env-file=/private/path/billwise.env ops/cleanup-logos.mjs
+```
+
+Use your actual private paths. Cron must receive `LOGO_STORAGE_DRIVER=filesystem`
+and the same `LOGO_STORAGE_DIR` as the app; it needs no database or backup key.
+Keep the environment file owner-readable only and outside every web root.
+The command reports its deletion count and exits nonzero on failure. No cron
+job has been installed on a hosting account by preparing this bundle.
+
+Only raw staging files matching `uploads/<business-id>/<upload-id>` older than
+24 hours are removed. Tickets expire after 15 minutes; the extra time protects
+in-flight uploads. This reclaims replaced, cancelled, invalid and abandoned
+uploads even when no database ticket remains. Symlinked storage directories are
+refused and symlink files are never followed. Keep storage owner-writable only.
+Saved images under `logos/` are never scanned or pruned, including every current
+logo and historical invoice/quotation version. Pause cron during restore.
+
+Replit App Storage instead uses an automatic startup/hourly sweep inside the
+existing API process, restricted to its private `uploads/logo-staging/` prefix,
+with the same 24-hour retention and generation-conditional deletes. New upload
+URLs use that prefix. Legacy unscoped cloud uploads cannot safely be identified
+as logos once their tickets have already been lost; they are deliberately not
+mass-deleted. Do not apply bucket-wide expiration to `logos/` or generic uploads.
 
 ## Subscription payments
 

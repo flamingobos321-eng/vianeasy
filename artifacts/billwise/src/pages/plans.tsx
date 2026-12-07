@@ -4,6 +4,7 @@ import { PageHeader, Panel, LoadingRows, ErrorState } from "@/components/bits";
 import { Progress } from "@/components/ui/progress";
 import { errMsg, fmtMonth } from "@/lib/format";
 import PricingComparison from "@/components/pricing-comparison";
+import SubscriptionBillingHistory from "@/components/subscription-billing-history";
 import { AlertTriangle, CalendarClock, FileCheck2, ReceiptText } from "lucide-react";
 
 function usagePercent(used: number, limit: number) {
@@ -103,6 +104,7 @@ export default function PlansPage() {
             </p>
           </section>
 
+          <SubscriptionBillingHistory />
           <PricingComparison currentPlan={subscription.plan} entitlementStatus={entitlementStatus} />
         </>
       )}

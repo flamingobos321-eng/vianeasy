@@ -1,0 +1,23 @@
+import type { Document } from "@workspace/api-client-react";
+import { amountInWords } from "@/lib/money-words";
+
+export function DocumentTerms({ doc, businessName }: { doc: Document; businessName?: string }) {
+  return (
+    <div className="mx-6 mb-6 space-y-5 border-t pt-4 text-xs sm:mx-10 print:break-inside-avoid">
+      <div data-testid="text-amount-in-words"><span className="text-muted-foreground">Amount in words</span><p className="mt-1 font-medium">{amountInWords(doc.total)}</p></div>
+      {(doc.paymentTerms || doc.deliveryTerms) && <div className="grid gap-3 sm:grid-cols-2">
+        {doc.paymentTerms && <div><p className="font-semibold">Payment terms</p><p className="mt-1 whitespace-pre-line text-muted-foreground">{doc.paymentTerms}</p></div>}
+        {doc.deliveryTerms && <div><p className="font-semibold">Delivery / installation terms</p><p className="mt-1 whitespace-pre-line text-muted-foreground">{doc.deliveryTerms}</p></div>}
+      </div>}
+      {doc.calculationVersion === 2 && doc.taxType !== "no_gst" && <p data-testid="text-reverse-charge">Tax payable on reverse charge: <strong>{doc.reverseCharge ? "Yes — recipient pays GST directly; not collected by supplier" : "No"}</strong></p>}
+      {(doc.calculationVersion === 2 || doc.authorisedSignatory) && <div className="ml-auto w-fit min-w-48 pt-2 text-right" data-testid="document-signatory">
+        <p className="font-medium">For {businessName || "the supplier"}</p>
+        <div className="mt-12 border-t pt-2">
+          {doc.authorisedSignatory && <p className="font-semibold">{doc.authorisedSignatory}</p>}
+          {doc.signatoryDesignation && <p className="text-muted-foreground">{doc.signatoryDesignation}</p>}
+          <p className="text-muted-foreground">Authorised signatory</p>
+        </div>
+      </div>}
+    </div>
+  );
+}

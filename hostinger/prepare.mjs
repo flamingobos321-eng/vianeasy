@@ -15,7 +15,7 @@ await mkdir(out, { recursive: true });
 await cp(path.join(root, "artifacts/billwise/dist/public"), path.join(out, "public"), { recursive: true });
 await cp(path.join(root, "artifacts/api-server/dist"), path.join(out, "dist"), { recursive: true });
 await mkdir(path.join(out, "ops"), { recursive: true });
-for (const name of ["backup.mjs", "restore.mjs"]) {
+for (const name of ["backup.mjs", "restore.mjs", "backup-common.mjs", "cleanup-logos.mjs"]) {
   await cp(path.join(root, "hostinger", name), path.join(out, "ops", name));
 }
 await cp(path.join(root, "hostinger/schema.sql"), path.join(out, "schema.sql"));
@@ -31,7 +31,7 @@ for (const name of ["knex", "mysql2", "pg", "pino", "pino-pretty", "thread-strea
 }
 await writeFile(path.join(out, "package.json"), JSON.stringify({
   name: "billwise-hostinger", version: "1.0.0", private: true, type: "module",
-  engines: { node: ">=22" }, scripts: { start: "node dist/index.mjs", backup: "node ops/backup.mjs" },
+  engines: { node: ">=22" }, scripts: { start: "node dist/index.mjs", backup: "node ops/backup.mjs", "cleanup:logos": "node ops/cleanup-logos.mjs" },
   dependencies: deps,
   // npm installs this standalone package without pnpm's workspace overrides.
   overrides: workspace.overrides,

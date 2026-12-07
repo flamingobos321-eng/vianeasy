@@ -348,6 +348,30 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Subscription" }
+  /subscription/invoices:
+    get:
+      operationId: listSubscriptionInvoices
+      responses:
+        "200":
+          description: Owner-only subscription tax invoices and payment receipts
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/SubscriptionInvoice" }
+  /subscription/invoices/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      operationId: getSubscriptionInvoice
+      responses:
+        "200":
+          description: Immutable subscription invoice and payment receipt snapshot
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SubscriptionInvoice" }
+        "404":
+          description: Invoice not found in this business
   /public/documents/{token}:
     get:
       operationId: getPublicDocument
@@ -450,6 +474,9 @@ components:
       properties:
         name: { type: string, minLength: 1, maxLength: 180 }
         hsn: { type: string, maxLength: 8 }
+        kind: { type: string, enum: [goods, service, charge] }
+        unit: { type: string, maxLength: 16 }
+        discountPercent: { type: number, minimum: 0, maximum: 100 }
         quantity: { type: number, exclusiveMinimum: 0, maximum: 1000000 }
         rate: { type: number, minimum: 0, maximum: 10000000 }
         gstRate: { type: number, minimum: 0, maximum: 100 }
@@ -470,8 +497,30 @@ components:
           maxItems: 100
           items: { $ref: "#/components/schemas/LineInput" }
         notes: { type: string, maxLength: 2000 }
+        placeOfSupply: { type: string, maxLength: 2 }
+        deliveryDifferent: { type: boolean }
+        deliveryName: { type: string, maxLength: 120 }
+        deliveryAddress: { type: string, maxLength: 500 }
+        deliveryStateCode: { type: string, maxLength: 2 }
+        reverseCharge: { type: boolean }
+        hsnRequirement: { type: string, enum: [four_digit, six_digit, b2c_exempt] }
+        paymentTerms: { type: string, maxLength: 1000 }
+        deliveryTerms: { type: string, maxLength: 1000 }
+        authorisedSignatory: { type: string, maxLength: 100 }
+        signatoryDesignation: { type: string, maxLength: 100 }
         initialPayment: { type: number, minimum: 0 }
         paymentMode: { type: string, enum: [cash, upi, bank, other] }
+    LineCalculation:
+      type: object
+      required: [grossAmount, discountAmount, taxableAmount, cgst, sgst, igst, total]
+      properties:
+        grossAmount: { type: number }
+        discountAmount: { type: number }
+        taxableAmount: { type: number }
+        cgst: { type: number }
+        sgst: { type: number }
+        igst: { type: number }
+        total: { type: number }
     PaymentInput:
       type: object
       required: [amount, mode, date]
@@ -499,6 +548,12 @@ components:
           required: [id, number, customerName, status, subtotal, cgst, sgst, igst, total, paid, balance, token, payments]
           properties:
             presentation: { $ref: "#/components/schemas/DocumentPresentation" }
+            calculationVersion: { type: integer }
+            lineTotals:
+              type: array
+              items: { $ref: "#/components/schemas/LineCalculation" }
+            discountTotal: { type: number }
+            stateTaxLabel: { type: string, enum: [SGST, UTGST] }
             id: { type: string }
             number: { type: string }
             customerName: { type: string }
@@ -587,6 +642,45 @@ components:
         monthly:
           type: array
           items: { $ref: "#/components/schemas/MonthlyPoint" }
+    SubscriptionBillingParty:
+      type: object
+      required: [name, address, stateCode, gstin]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 191 }
+        address: { type: string, minLength: 5, maxLength: 2000 }
+        stateCode: { type: string, pattern: '^\d{2}$' }
+        gstin: { type: ["string", "null"] }
+    SubscriptionInvoice:
+      type: object
+      required: [id, number, issuedOn, issuedAt, serviceStart, serviceEnd, kind, status, currency, policyVersion, seller, buyer, cadence, basePaise, cgstPaise, sgstPaise, igstPaise, taxPaise, totalPaise, rateBasisPoints, sac, placeOfSupplyStateCode, paymentId, paymentCapturedAt, paymentProvider, reverseCharge, calculationVersion]
+      properties:
+        id: { type: string }
+        number: { type: string, maxLength: 16 }
+        issuedOn: { type: string }
+        issuedAt: { type: string }
+        serviceStart: { type: string }
+        serviceEnd: { type: string }
+        kind: { type: string, enum: [tax_invoice] }
+        status: { type: string, enum: [paid] }
+        currency: { type: string, enum: [INR] }
+        policyVersion: { type: string }
+        seller: { $ref: "#/components/schemas/SubscriptionBillingParty" }
+        buyer: { $ref: "#/components/schemas/SubscriptionBillingParty" }
+        cadence: { type: string, enum: [monthly, yearly] }
+        basePaise: { type: integer, minimum: 1 }
+        cgstPaise: { type: integer, minimum: 0 }
+        sgstPaise: { type: integer, minimum: 0 }
+        igstPaise: { type: integer, minimum: 0 }
+        taxPaise: { type: integer, minimum: 0 }
+        totalPaise: { type: integer, minimum: 1 }
+        rateBasisPoints: { type: integer }
+        sac: { type: string }
+        placeOfSupplyStateCode: { type: string }
+        paymentId: { type: string }
+        paymentCapturedAt: { type: string }
+        paymentProvider: { type: string, enum: [razorpay] }
+        reverseCharge: { type: boolean }
+        calculationVersion: { type: integer }
     Subscription:
       type: object
       required: [plan, invoiceUsage, quotationUsage, limit, period, checkoutAvailable]

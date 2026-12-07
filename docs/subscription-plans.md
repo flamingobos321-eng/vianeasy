@@ -36,6 +36,10 @@ New documents save a versioned presentation snapshot:
 
 Paid pricing is informational and checkout is clearly marked coming soon. A new workspace's seven-day trial is available without payment. Existing users are not upgraded, and no money is collected or automatically charged. Terms and cancellation disclosures explain the trial and automatic return to Free.
 
+Current cancellation/refund wording describes the no-sales position and distinguishes future subscriptions from customer transactions.
+
+See [subscription launch preparation](subscription-launch-preparation.md) for certificate-derived seller particulars, the owner-confirmed 18% GST, approved manual-renewal/seven-day first-purchase refund policy, subscription invoice delivery and the Razorpay handoff. Checkout remains unavailable until the separate payment implementation is ready.
+
 Before enabling purchases:
 
 1. Select and configure a payment provider.

@@ -5,6 +5,7 @@
  * Billwise private business billing API. All money is INR, rounded to paise.
  * OpenAPI spec version: 1.0.0
  */
+import type { DocumentInputHsnRequirement } from './documentInputHsnRequirement';
 import type { DocumentInputKind } from './documentInputKind';
 import type { DocumentInputPaymentMode } from './documentInputPaymentMode';
 import type { DocumentInputTaxType } from './documentInputTaxType';
@@ -28,6 +29,25 @@ export interface DocumentInput {
   items: LineInput[];
   /** @maxLength 2000 */
   notes?: string;
+  /** @maxLength 2 */
+  placeOfSupply?: string;
+  deliveryDifferent?: boolean;
+  /** @maxLength 120 */
+  deliveryName?: string;
+  /** @maxLength 500 */
+  deliveryAddress?: string;
+  /** @maxLength 2 */
+  deliveryStateCode?: string;
+  reverseCharge?: boolean;
+  hsnRequirement?: DocumentInputHsnRequirement;
+  /** @maxLength 1000 */
+  paymentTerms?: string;
+  /** @maxLength 1000 */
+  deliveryTerms?: string;
+  /** @maxLength 100 */
+  authorisedSignatory?: string;
+  /** @maxLength 100 */
+  signatoryDesignation?: string;
   /** @minimum 0 */
   initialPayment?: number;
   paymentMode?: DocumentInputPaymentMode;

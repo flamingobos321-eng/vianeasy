@@ -15,8 +15,8 @@ export default function ReportsPage() {
   function exportCsv() {
     if (!r) return;
     downloadCsv(`vianeasy-register-${r.month}.csv`, [
-      ["Number", "Kind", "Date", "Due", "Customer", "Tax type", "Taxable", "CGST", "SGST", "IGST", "Total", "Paid", "Balance", "Status"],
-      ...r.documents.map((d) => [d.number, d.kind, d.date, d.dueDate, d.customerName, d.taxType, d.subtotal, d.cgst, d.sgst, d.igst, d.total, d.paid, d.balance, d.status]),
+      ["Number", "Kind", "Date", "Due", "Customer", "Tax type", "Taxable", "CGST", "SGST/UTGST", "IGST", "Total", "Paid", "Balance", "Status", "Reverse charge", "State tax label", "Discount (already applied)"],
+      ...r.documents.map((d) => [d.number, d.kind, d.date, d.dueDate, d.customerName, d.taxType, d.subtotal, d.cgst, d.sgst, d.igst, d.total, d.paid, d.balance, d.status, d.reverseCharge ? "Yes - GST payable by recipient" : "No", d.stateTaxLabel ?? "SGST", d.discountTotal ?? 0]),
     ]);
   }
 
@@ -31,11 +31,12 @@ export default function ReportsPage() {
           <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
             <Stat label="Invoiced" value={inr(r.invoiced)} />
             <Stat label="Taxable" value={inr(r.taxable)} />
-            <Stat label="GST" value={inr(r.tax)} />
+            <Stat label="GST charged" value={inr(r.tax)} />
             <Stat label="Collected" value={inr(r.collected)} tone="good" />
             <Stat label="Outstanding" value={inr(r.outstanding)} tone="accent" />
             <Stat label="Overdue" value={inr(r.overdue)} tone="warn" />
           </div>
+          <p className="text-xs text-muted-foreground">GST charged excludes reverse-charge tax payable directly by recipients. CSV includes those amounts separately identified.</p>
           <Panel title="Monthly summary">
             {r.monthly.length === 0 ? <p className="p-5 text-sm text-muted-foreground">No history yet.</p> : (
               <table className="w-full text-sm">

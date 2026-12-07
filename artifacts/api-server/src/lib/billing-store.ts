@@ -3,6 +3,7 @@ import type { Knex } from "knex";
 import type { Business, Customer, CustomerInput, Document, DocumentInput, Payment, PaymentInput } from "@workspace/api-zod";
 import { sql } from "../db/connection";
 import { BillingError, calculate, paise, rupees, today } from "./billing-math";
+import { validateGstDocument } from "./gst-document-validation";
 import { issuancePresentation, resolveEntitlement, usageWindow } from "./plan-entitlements";
 
 export interface BusinessRow {
@@ -73,23 +74,17 @@ export async function prepareDocument(trx: Knex.Transaction, business: BusinessR
   const customer = await trx<CustomerRow>("bw_customers").where({ id: input.customerId, business_id: b.id }).first();
   if (!customer) throw new BillingError("Choose a customer from your business.", 404);
   const totals = calculate(input);
-  if (input.taxType !== "no_gst" && !b.gstin) {
-    throw new BillingError("Add your business GSTIN in Settings before issuing a GST document.");
-  }
   const customerData = unpack<CustomerInput>(customer.data);
-  if (input.taxType !== "no_gst" && customerData.stateCode) {
-    const same = customerData.stateCode === b.stateCode;
-    if ((input.taxType === "same_state") !== same) throw new BillingError("GST type does not match the customer and business states.");
-  }
-  return { b, customer, totals, customerData };
+  const canonical = validateGstDocument(input, b, customerData, totals);
+  return { b, customer, totals: { ...totals, stateTaxLabel: canonical.stateTaxLabel }, customerData, input: canonical };
 }
-export async function createInTransaction(trx: Knex.Transaction, business: BusinessRow, input: DocumentInput): Promise<DocumentRow> {
+export async function createInTransaction(trx: Knex.Transaction, business: BusinessRow, rawInput: DocumentInput): Promise<DocumentRow> {
   // Reacquire the tenant lock even for internal callers: quota + numbering share
   // one serialization point for create, copy and conversion.
   const locked = await trx<BusinessRow>("bw_businesses").where("id", business.id).forUpdate().first();
   if (!locked) throw new BillingError("Business not found.", 404);
   business = locked;
-  const { b, customer, totals, customerData } = await prepareDocument(trx, business, input);
+  const { b, customer, totals, customerData, input } = await prepareDocument(trx, business, rawInput);
   const entitlement = resolveEntitlement(unpack(business.data));
   const window = usageWindow();
   const usage = await trx("bw_documents").where({ business_id: b.id, kind: input.kind })
@@ -105,6 +100,7 @@ export async function createInTransaction(trx: Knex.Transaction, business: Busin
   if (initial > paise(totals.total)) throw new BillingError("Received amount cannot exceed the total.");
   const next = input.kind === "invoice" ? business.next_invoice : business.next_quotation;
   const number = `${input.kind === "invoice" ? "INV" : "QT"}-${String(next).padStart(4, "0")}`;
+  if (number.length > 16) throw new BillingError("Invoice/quotation number series has reached its 16-character limit. Contact the administrator.");
   const snapshot = { ...input, presentation, initialPayment: 0, customerName: customer.name, ...totals, _customer: customerData, _business: b };
   const row: DocumentRow = {
     id: randomUUID(), business_id: b.id, customer_id: customer.id, kind: input.kind, number,

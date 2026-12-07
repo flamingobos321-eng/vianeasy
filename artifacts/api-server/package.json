@@ -8,10 +8,11 @@
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "db:setup": "tsx src/db/migrate.ts",
-    "test": "tsx --test src/lib/billing.test.ts src/lib/business-logos.test.ts src/lib/server-port.test.ts ../../scripts/clerk-host.test.mjs src/lib/company-bank-details.test.ts src/lib/demo-data.test.ts",
     "test:testimonials": "tsx --test src/lib/customer-testimonials.test.ts",
-    "test:plans": "tsx --test src/lib/plan-entitlements.test.ts"
+    "test:plans": "tsx --test src/lib/plan-entitlements.test.ts",
+    "test:subscription-billing": "tsx --test src/lib/subscription-tax.test.ts src/lib/subscription-invoices.test.ts",
+    "db:setup": "tsx src/db/migrate.ts",
+    "test": "tsx --test src/lib/billing.test.ts src/lib/business-logos.test.ts src/lib/logo-cleanup.test.ts src/lib/gst-documents.test.ts src/lib/gst-preview.test.ts src/lib/server-port.test.ts src/lib/company-bank-details.test.ts src/lib/demo-data.test.ts ../../scripts/clerk-host.test.mjs"
   },
   "dependencies": {
     "@clerk/express": "^2.1.103",

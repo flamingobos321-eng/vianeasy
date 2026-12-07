@@ -1,0 +1,53 @@
+import type { Document } from "@workspace/api-client-react";
+import { inr } from "@/lib/format";
+
+export function DocumentItems({ doc }: { doc: Document }) {
+  // Historical documents retain their original amounts; never reprice them in the browser.
+  const detailed = doc.lineTotals?.length === doc.items.length;
+  const stateTax = doc.stateTaxLabel ?? "SGST";
+  return (
+    <div className="overflow-x-auto px-6 pt-6 sm:px-10 print:overflow-visible">
+      <table className={`w-full text-sm ${detailed ? "min-w-[650px] print:min-w-0 print:text-[10px]" : "min-w-[560px]"}`}>
+        <thead>
+          <tr className="border-b-2 border-foreground/80 text-left text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+            <th className="py-2 pr-2">#</th><th className="py-2">Item / HSN-SAC</th>
+            <th className="px-1 py-2 text-right">Qty / unit</th><th className="px-1 py-2 text-right">Rate</th>
+            {detailed && <th className="px-1 py-2 text-right">Discount</th>}
+            {detailed && <th className="px-1 py-2 text-right">Taxable</th>}
+            <th className="px-1 py-2 text-right">GST</th><th className="py-2 pl-1 text-right">{detailed ? "Total" : "Amount"}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {doc.items.map((it, i) => {
+            const t = detailed ? doc.lineTotals![i] : undefined;
+            return (
+              <tr key={i} className="border-b border-dashed align-top" data-testid={`printed-line-${i}`}>
+                <td className="py-3 pr-2 text-xs text-muted-foreground">{i + 1}</td>
+                <td className="max-w-[210px] break-words py-3">
+                  <div className="font-medium">{it.name}</div>
+                  <div className="mt-0.5 text-[10px] text-muted-foreground">HSN/SAC {it.hsn || "—"}</div>
+                  {it.kind === "charge" && <div className="text-[10px] text-muted-foreground">Additional charge</div>}
+                </td>
+                <td className="num px-1 py-3 text-right">{it.quantity}{it.unit && <div className="text-[10px] text-muted-foreground">{it.unit}</div>}</td>
+                <td className="num px-1 py-3 text-right">{inr(it.rate)}</td>
+                {t && <td className="num px-1 py-3 text-right">{it.discountPercent || 0}%<div className="text-[10px] text-muted-foreground">{inr(t.discountAmount)}</div></td>}
+                {t && <td className="num px-1 py-3 text-right">{inr(t.taxableAmount)}</td>}
+                <td className="num px-1 py-3 text-right text-[10px]">
+                  {doc.taxType === "no_gst" ? "—" : t ? (
+                    <div className="space-y-1">
+                      {doc.taxType === "interstate"
+                        ? <div>IGST {it.gstRate}%<div>{inr(t.igst)}</div></div>
+                        : <><div>CGST {it.gstRate / 2}%<div>{inr(t.cgst)}</div></div><div>{stateTax} {it.gstRate / 2}%<div>{inr(t.sgst)}</div></div></>}
+                    </div>
+                  ) : `${it.gstRate}%`}
+                </td>
+                <td className="num py-3 pl-1 text-right font-medium">{inr(t?.total ?? it.quantity * it.rate)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {doc.reverseCharge && <p className="mt-2 text-[10px] text-muted-foreground">GST is shown as the recipient’s reverse-charge liability and is not included in line totals or the amount payable to the supplier.</p>}
+    </div>
+  );
+}

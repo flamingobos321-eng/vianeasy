@@ -29,7 +29,7 @@ router.get("/reports", async (req, res): Promise<void> => {
   res.json(GetReportsResponse.parse({
     month, invoiced: sumMoney(period, (d) => d.total),
     collected: sumMoney(active.flatMap((d) => d.payments).filter((p) => p.date.startsWith(month)), (p) => p.amount),
-    taxable: sumMoney(period, (d) => d.subtotal), tax: sumMoney(period, (d) => d.cgst + d.sgst + d.igst),
+    taxable: sumMoney(period, (d) => d.subtotal), tax: sumMoney(period, (d) => d.reverseCharge ? 0 : d.cgst + d.sgst + d.igst),
     outstanding: sumMoney(active, (d) => d.balance),
     overdue: sumMoney(active.filter((d) => d.status === "overdue"), (d) => d.balance),
     documents: period, monthly: monthlySeries(docs),

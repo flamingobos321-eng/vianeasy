@@ -14,7 +14,7 @@ export default function Onboarding() {
   const create = useCreateWorkspace();
   const [err, setErr] = useState("");
 
-  if (ws.isLoading) return <div className="mx-auto max-w-xl p-10"><LoadingRows /></div>;
+  if (ws.isLoading) return <div className="mx-auto max-w-xl p-10"><div className="mb-6"><Logo /></div><LoadingRows /></div>;
   if (ws.data?.business) return <Redirect to="/dashboard" />;
 
   return (

@@ -7,11 +7,17 @@
  */
 import type { DocumentInput } from './documentInput';
 import type { DocumentPresentation } from './documentPresentation';
+import type { DocumentStateTaxLabel } from './documentStateTaxLabel';
 import type { DocumentStatus } from './documentStatus';
+import type { LineCalculation } from './lineCalculation';
 import type { Payment } from './payment';
 
 export type Document = DocumentInput & ({
   presentation?: DocumentPresentation;
+  calculationVersion?: number;
+  lineTotals?: LineCalculation[];
+  discountTotal?: number;
+  stateTaxLabel?: DocumentStateTaxLabel;
   id: string;
   number: string;
   customerName: string;
