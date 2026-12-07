@@ -16,8 +16,10 @@ export interface DocumentRow {
 export interface PaymentRow { id: string; business_id: string; document_id: string; amount_paise: number | string; date: string; data: string }
 export const unpack = <T>(s: string): T => JSON.parse(s) as T;
 export const businessView = (row: BusinessRow): Business => {
-  const { name, stateCode, email, phone, gstin, address, upiId, plan, logoUrl } = unpack<Business>(row.data);
-  return { id: row.id, createdAt: row.created_at, name, stateCode, email, phone, gstin, address, upiId, plan, logoUrl };
+  const { name, stateCode, email, phone, gstin, address, upiId, plan, logoUrl,
+    bankAccountHolder, bankName, bankAccountNumber, bankIfsc, bankBranch } = unpack<Business>(row.data);
+  return { id: row.id, createdAt: row.created_at, name, stateCode, email, phone, gstin, address, upiId, plan, logoUrl,
+    bankAccountHolder, bankName, bankAccountNumber, bankIfsc, bankBranch };
 };
 export function documentView(row: DocumentRow, payments: PaymentRow[] = []): Document {
   const data = unpack<Document>(row.data);

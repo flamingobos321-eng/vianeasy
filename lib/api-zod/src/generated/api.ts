@@ -6,6 +6,20 @@
  * OpenAPI spec version: 1.0.0
  */
 import * as zod from 'zod';
+export const getWorkspaceResponseBusinessOneOneBankAccountHolderMax = 120;
+
+export const getWorkspaceResponseBusinessOneOneBankNameMax = 120;
+
+export const getWorkspaceResponseBusinessOneOneBankAccountNumberMax = 40;
+
+
+export const getWorkspaceResponseBusinessOneOneBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
+export const getWorkspaceResponseBusinessOneOneBankIfscMax = 11;
+
+
+export const getWorkspaceResponseBusinessOneOneBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
+export const getWorkspaceResponseBusinessOneOneBankBranchMax = 120;
+
 
 
 export const getDemoDashboardResponseRecentDocumentsItemOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
@@ -253,7 +267,12 @@ export const GetWorkspaceResponse = zod.object({
   "phone": zod.string().max(getWorkspaceResponseBusinessOneOnePhoneMax).optional(),
   "gstin": zod.string().max(getWorkspaceResponseBusinessOneOneGstinMax).optional(),
   "address": zod.string().max(getWorkspaceResponseBusinessOneOneAddressMax).optional(),
-  "upiId": zod.string().max(getWorkspaceResponseBusinessOneOneUpiIdMax).optional()
+  "upiId": zod.string().max(getWorkspaceResponseBusinessOneOneUpiIdMax).optional(),
+  "bankAccountHolder": zod.string().max(getWorkspaceResponseBusinessOneOneBankAccountHolderMax).optional(),
+  "bankName": zod.string().max(getWorkspaceResponseBusinessOneOneBankNameMax).optional(),
+  "bankAccountNumber": zod.string().max(getWorkspaceResponseBusinessOneOneBankAccountNumberMax).regex(getWorkspaceResponseBusinessOneOneBankAccountNumberRegExp).optional(),
+  "bankIfsc": zod.string().max(getWorkspaceResponseBusinessOneOneBankIfscMax).regex(getWorkspaceResponseBusinessOneOneBankIfscRegExp).optional(),
+  "bankBranch": zod.string().max(getWorkspaceResponseBusinessOneOneBankBranchMax).optional()
 }).and(zod.object({
   "id": zod.string(),
   "logoUrl": zod.string().nullish(),
@@ -261,6 +280,20 @@ export const GetWorkspaceResponse = zod.object({
   "createdAt": zod.string()
 })),zod.null()])
 })
+export const createWorkspaceBodyBankAccountHolderMax = 120;
+
+export const createWorkspaceBodyBankNameMax = 120;
+
+export const createWorkspaceBodyBankAccountNumberMax = 40;
+
+
+export const createWorkspaceBodyBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
+export const createWorkspaceBodyBankIfscMax = 11;
+
+
+export const createWorkspaceBodyBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
+export const createWorkspaceBodyBankBranchMax = 120;
+
 
 
 export const createWorkspaceBodyNameMin = 2;
@@ -286,11 +319,30 @@ export const CreateWorkspaceBody = zod.object({
   "phone": zod.string().max(createWorkspaceBodyPhoneMax).optional(),
   "gstin": zod.string().max(createWorkspaceBodyGstinMax).optional(),
   "address": zod.string().max(createWorkspaceBodyAddressMax).optional(),
-  "upiId": zod.string().max(createWorkspaceBodyUpiIdMax).optional()
+  "upiId": zod.string().max(createWorkspaceBodyUpiIdMax).optional(),
+  "bankAccountHolder": zod.string().max(createWorkspaceBodyBankAccountHolderMax).optional(),
+  "bankName": zod.string().max(createWorkspaceBodyBankNameMax).optional(),
+  "bankAccountNumber": zod.string().max(createWorkspaceBodyBankAccountNumberMax).regex(createWorkspaceBodyBankAccountNumberRegExp).optional(),
+  "bankIfsc": zod.string().max(createWorkspaceBodyBankIfscMax).regex(createWorkspaceBodyBankIfscRegExp).optional(),
+  "bankBranch": zod.string().max(createWorkspaceBodyBankBranchMax).optional()
 })
 
 export const createWorkspaceResponseOneNameMin = 2;
 export const createWorkspaceResponseOneNameMax = 120;
+export const createWorkspaceResponseOneBankAccountHolderMax = 120;
+
+export const createWorkspaceResponseOneBankNameMax = 120;
+
+export const createWorkspaceResponseOneBankAccountNumberMax = 40;
+
+
+export const createWorkspaceResponseOneBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
+export const createWorkspaceResponseOneBankIfscMax = 11;
+
+
+export const createWorkspaceResponseOneBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
+export const createWorkspaceResponseOneBankBranchMax = 120;
+
 
 export const createWorkspaceResponseOneStateCodeRegExp = new RegExp('^\\d{2}$');
 export const createWorkspaceResponseOneEmailMax = 150;
@@ -312,13 +364,32 @@ export const CreateWorkspaceResponse = zod.object({
   "phone": zod.string().max(createWorkspaceResponseOnePhoneMax).optional(),
   "gstin": zod.string().max(createWorkspaceResponseOneGstinMax).optional(),
   "address": zod.string().max(createWorkspaceResponseOneAddressMax).optional(),
-  "upiId": zod.string().max(createWorkspaceResponseOneUpiIdMax).optional()
+  "upiId": zod.string().max(createWorkspaceResponseOneUpiIdMax).optional(),
+  "bankAccountHolder": zod.string().max(createWorkspaceResponseOneBankAccountHolderMax).optional(),
+  "bankName": zod.string().max(createWorkspaceResponseOneBankNameMax).optional(),
+  "bankAccountNumber": zod.string().max(createWorkspaceResponseOneBankAccountNumberMax).regex(createWorkspaceResponseOneBankAccountNumberRegExp).optional(),
+  "bankIfsc": zod.string().max(createWorkspaceResponseOneBankIfscMax).regex(createWorkspaceResponseOneBankIfscRegExp).optional(),
+  "bankBranch": zod.string().max(createWorkspaceResponseOneBankBranchMax).optional()
 }).and(zod.object({
   "id": zod.string(),
   "logoUrl": zod.string().nullish(),
   "plan": zod.enum(['free', 'pro']),
   "createdAt": zod.string()
 }))
+export const updateWorkspaceBodyBankAccountHolderMax = 120;
+
+export const updateWorkspaceBodyBankNameMax = 120;
+
+export const updateWorkspaceBodyBankAccountNumberMax = 40;
+
+
+export const updateWorkspaceBodyBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
+export const updateWorkspaceBodyBankIfscMax = 11;
+
+
+export const updateWorkspaceBodyBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
+export const updateWorkspaceBodyBankBranchMax = 120;
+
 
 
 export const updateWorkspaceBodyNameMin = 2;
@@ -344,11 +415,30 @@ export const UpdateWorkspaceBody = zod.object({
   "phone": zod.string().max(updateWorkspaceBodyPhoneMax).optional(),
   "gstin": zod.string().max(updateWorkspaceBodyGstinMax).optional(),
   "address": zod.string().max(updateWorkspaceBodyAddressMax).optional(),
-  "upiId": zod.string().max(updateWorkspaceBodyUpiIdMax).optional()
+  "upiId": zod.string().max(updateWorkspaceBodyUpiIdMax).optional(),
+  "bankAccountHolder": zod.string().max(updateWorkspaceBodyBankAccountHolderMax).optional(),
+  "bankName": zod.string().max(updateWorkspaceBodyBankNameMax).optional(),
+  "bankAccountNumber": zod.string().max(updateWorkspaceBodyBankAccountNumberMax).regex(updateWorkspaceBodyBankAccountNumberRegExp).optional(),
+  "bankIfsc": zod.string().max(updateWorkspaceBodyBankIfscMax).regex(updateWorkspaceBodyBankIfscRegExp).optional(),
+  "bankBranch": zod.string().max(updateWorkspaceBodyBankBranchMax).optional()
 })
 
 export const updateWorkspaceResponseOneNameMin = 2;
 export const updateWorkspaceResponseOneNameMax = 120;
+export const updateWorkspaceResponseOneBankAccountHolderMax = 120;
+
+export const updateWorkspaceResponseOneBankNameMax = 120;
+
+export const updateWorkspaceResponseOneBankAccountNumberMax = 40;
+
+
+export const updateWorkspaceResponseOneBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
+export const updateWorkspaceResponseOneBankIfscMax = 11;
+
+
+export const updateWorkspaceResponseOneBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
+export const updateWorkspaceResponseOneBankBranchMax = 120;
+
 
 export const updateWorkspaceResponseOneStateCodeRegExp = new RegExp('^\\d{2}$');
 export const updateWorkspaceResponseOneEmailMax = 150;
@@ -370,13 +460,32 @@ export const UpdateWorkspaceResponse = zod.object({
   "phone": zod.string().max(updateWorkspaceResponseOnePhoneMax).optional(),
   "gstin": zod.string().max(updateWorkspaceResponseOneGstinMax).optional(),
   "address": zod.string().max(updateWorkspaceResponseOneAddressMax).optional(),
-  "upiId": zod.string().max(updateWorkspaceResponseOneUpiIdMax).optional()
+  "upiId": zod.string().max(updateWorkspaceResponseOneUpiIdMax).optional(),
+  "bankAccountHolder": zod.string().max(updateWorkspaceResponseOneBankAccountHolderMax).optional(),
+  "bankName": zod.string().max(updateWorkspaceResponseOneBankNameMax).optional(),
+  "bankAccountNumber": zod.string().max(updateWorkspaceResponseOneBankAccountNumberMax).regex(updateWorkspaceResponseOneBankAccountNumberRegExp).optional(),
+  "bankIfsc": zod.string().max(updateWorkspaceResponseOneBankIfscMax).regex(updateWorkspaceResponseOneBankIfscRegExp).optional(),
+  "bankBranch": zod.string().max(updateWorkspaceResponseOneBankBranchMax).optional()
 }).and(zod.object({
   "id": zod.string(),
   "logoUrl": zod.string().nullish(),
   "plan": zod.enum(['free', 'pro']),
   "createdAt": zod.string()
 }))
+export const saveBusinessLogoResponseOneBankAccountHolderMax = 120;
+
+export const saveBusinessLogoResponseOneBankNameMax = 120;
+
+export const saveBusinessLogoResponseOneBankAccountNumberMax = 40;
+
+
+export const saveBusinessLogoResponseOneBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
+export const saveBusinessLogoResponseOneBankIfscMax = 11;
+
+
+export const saveBusinessLogoResponseOneBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
+export const saveBusinessLogoResponseOneBankBranchMax = 120;
+
 
 
 export const requestBusinessLogoUploadBodyNameMax = 200;
@@ -427,13 +536,32 @@ export const SaveBusinessLogoResponse = zod.object({
   "phone": zod.string().max(saveBusinessLogoResponseOnePhoneMax).optional(),
   "gstin": zod.string().max(saveBusinessLogoResponseOneGstinMax).optional(),
   "address": zod.string().max(saveBusinessLogoResponseOneAddressMax).optional(),
-  "upiId": zod.string().max(saveBusinessLogoResponseOneUpiIdMax).optional()
+  "upiId": zod.string().max(saveBusinessLogoResponseOneUpiIdMax).optional(),
+  "bankAccountHolder": zod.string().max(saveBusinessLogoResponseOneBankAccountHolderMax).optional(),
+  "bankName": zod.string().max(saveBusinessLogoResponseOneBankNameMax).optional(),
+  "bankAccountNumber": zod.string().max(saveBusinessLogoResponseOneBankAccountNumberMax).regex(saveBusinessLogoResponseOneBankAccountNumberRegExp).optional(),
+  "bankIfsc": zod.string().max(saveBusinessLogoResponseOneBankIfscMax).regex(saveBusinessLogoResponseOneBankIfscRegExp).optional(),
+  "bankBranch": zod.string().max(saveBusinessLogoResponseOneBankBranchMax).optional()
 }).and(zod.object({
   "id": zod.string(),
   "logoUrl": zod.string().nullish(),
   "plan": zod.enum(['free', 'pro']),
   "createdAt": zod.string()
 }))
+export const removeBusinessLogoResponseOneBankAccountHolderMax = 120;
+
+export const removeBusinessLogoResponseOneBankNameMax = 120;
+
+export const removeBusinessLogoResponseOneBankAccountNumberMax = 40;
+
+
+export const removeBusinessLogoResponseOneBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
+export const removeBusinessLogoResponseOneBankIfscMax = 11;
+
+
+export const removeBusinessLogoResponseOneBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
+export const removeBusinessLogoResponseOneBankBranchMax = 120;
+
 
 
 export const removeBusinessLogoResponseOneNameMin = 2;
@@ -459,7 +587,12 @@ export const RemoveBusinessLogoResponse = zod.object({
   "phone": zod.string().max(removeBusinessLogoResponseOnePhoneMax).optional(),
   "gstin": zod.string().max(removeBusinessLogoResponseOneGstinMax).optional(),
   "address": zod.string().max(removeBusinessLogoResponseOneAddressMax).optional(),
-  "upiId": zod.string().max(removeBusinessLogoResponseOneUpiIdMax).optional()
+  "upiId": zod.string().max(removeBusinessLogoResponseOneUpiIdMax).optional(),
+  "bankAccountHolder": zod.string().max(removeBusinessLogoResponseOneBankAccountHolderMax).optional(),
+  "bankName": zod.string().max(removeBusinessLogoResponseOneBankNameMax).optional(),
+  "bankAccountNumber": zod.string().max(removeBusinessLogoResponseOneBankAccountNumberMax).regex(removeBusinessLogoResponseOneBankAccountNumberRegExp).optional(),
+  "bankIfsc": zod.string().max(removeBusinessLogoResponseOneBankIfscMax).regex(removeBusinessLogoResponseOneBankIfscRegExp).optional(),
+  "bankBranch": zod.string().max(removeBusinessLogoResponseOneBankBranchMax).optional()
 }).and(zod.object({
   "id": zod.string(),
   "logoUrl": zod.string().nullish(),
@@ -1581,6 +1714,20 @@ export const getPublicDocumentResponseBusinessOneAddressMax = 500;
 
 export const getPublicDocumentResponseBusinessOneUpiIdMax = 100;
 
+export const getPublicDocumentResponseBusinessOneBankAccountHolderMax = 120;
+
+export const getPublicDocumentResponseBusinessOneBankNameMax = 120;
+
+export const getPublicDocumentResponseBusinessOneBankAccountNumberMax = 40;
+
+
+export const getPublicDocumentResponseBusinessOneBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
+export const getPublicDocumentResponseBusinessOneBankIfscMax = 11;
+
+
+export const getPublicDocumentResponseBusinessOneBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
+export const getPublicDocumentResponseBusinessOneBankBranchMax = 120;
+
 export const getPublicDocumentResponseCustomerNameMin = 2;
 export const getPublicDocumentResponseCustomerNameMax = 120;
 
@@ -1645,7 +1792,12 @@ export const GetPublicDocumentResponse = zod.object({
   "phone": zod.string().max(getPublicDocumentResponseBusinessOnePhoneMax).optional(),
   "gstin": zod.string().max(getPublicDocumentResponseBusinessOneGstinMax).optional(),
   "address": zod.string().max(getPublicDocumentResponseBusinessOneAddressMax).optional(),
-  "upiId": zod.string().max(getPublicDocumentResponseBusinessOneUpiIdMax).optional()
+  "upiId": zod.string().max(getPublicDocumentResponseBusinessOneUpiIdMax).optional(),
+  "bankAccountHolder": zod.string().max(getPublicDocumentResponseBusinessOneBankAccountHolderMax).optional(),
+  "bankName": zod.string().max(getPublicDocumentResponseBusinessOneBankNameMax).optional(),
+  "bankAccountNumber": zod.string().max(getPublicDocumentResponseBusinessOneBankAccountNumberMax).regex(getPublicDocumentResponseBusinessOneBankAccountNumberRegExp).optional(),
+  "bankIfsc": zod.string().max(getPublicDocumentResponseBusinessOneBankIfscMax).regex(getPublicDocumentResponseBusinessOneBankIfscRegExp).optional(),
+  "bankBranch": zod.string().max(getPublicDocumentResponseBusinessOneBankBranchMax).optional()
 }).and(zod.object({
   "id": zod.string(),
   "logoUrl": zod.string().nullish(),

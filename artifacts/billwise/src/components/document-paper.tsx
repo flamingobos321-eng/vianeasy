@@ -1,6 +1,7 @@
 import type { Business, CustomerInput, Document } from "@workspace/api-client-react";
 import { basePath, fmtDate, inr, stateName, TAX_LABEL, MODE_LABEL } from "@/lib/format";
 import { StatusPill } from "@/components/bits";
+import { CompanyBankDetails } from "./company-bank-details";
 
 type BizLike = Partial<Business> & { name: string };
 
@@ -71,6 +72,7 @@ export function DocumentPaper({ doc, business, customer }: { doc: Document; busi
       </div>
       <div className="grid gap-6 p-6 sm:grid-cols-[1fr_300px] sm:p-10">
         <div className="space-y-3 text-sm">
+          <CompanyBankDetails business={business} />
           <div className="text-xs text-muted-foreground">{TAX_LABEL[doc.taxType]} · rates {doc.inclusive ? "inclusive" : "exclusive"} of GST</div>
           {doc.notes && <div><div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Notes</div><p className="whitespace-pre-line">{doc.notes}</p></div>}
           {upiLink && (

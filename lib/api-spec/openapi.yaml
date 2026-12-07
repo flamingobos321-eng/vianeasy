@@ -406,6 +406,11 @@ components:
         gstin: { type: string, maxLength: 15 }
         address: { type: string, maxLength: 500 }
         upiId: { type: string, maxLength: 100 }
+        bankAccountHolder: { type: string, maxLength: 120 }
+        bankName: { type: string, maxLength: 120 }
+        bankAccountNumber: { type: string, maxLength: 40, pattern: '^[A-Za-z0-9 -]*$' }
+        bankIfsc: { type: string, maxLength: 11, pattern: '^([A-Za-z]{4}0[A-Za-z0-9]{6})?$' }
+        bankBranch: { type: string, maxLength: 120 }
     Business:
       allOf:
         - { $ref: "#/components/schemas/BusinessInput" }
