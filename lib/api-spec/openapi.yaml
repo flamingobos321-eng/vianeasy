@@ -1,0 +1,591 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 1.0.0
+  description: Billwise private business billing API. All money is INR, rounded to paise.
+servers:
+  - url: /api
+paths:
+  /demo/dashboard:
+    get:
+      operationId: getDemoDashboard
+      responses:
+        "200":
+          description: Read-only fictional example dashboard
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Dashboard" }
+  /demo/documents:
+    get:
+      operationId: listDemoDocuments
+      responses:
+        "200":
+          description: Read-only fictional documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Document" }
+  /demo/customers:
+    get:
+      operationId: listDemoCustomers
+      responses:
+        "200":
+          description: Read-only fictional customers
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Customer" }
+  /healthz:
+    get:
+      operationId: healthCheck
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+  /workspace:
+    get:
+      operationId: getWorkspace
+      responses:
+        "200":
+          description: Current business or null before onboarding
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [business]
+                properties:
+                  business:
+                    anyOf:
+                      - { $ref: "#/components/schemas/Business" }
+                      - { type: "null" }
+    post:
+      operationId: createWorkspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BusinessInput" }
+      responses:
+        "201":
+          description: Business created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Business" }
+    put:
+      operationId: updateWorkspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BusinessInput" }
+      responses:
+        "200":
+          description: Business saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Business" }
+  /workspace/logo/upload:
+    post:
+      operationId: requestBusinessLogoUpload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BusinessLogoUploadInput" }
+      responses:
+        "200":
+          description: Upload the image directly to this temporary URL, then save its uploadId
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BusinessLogoUploadTicket" }
+  /workspace/logo:
+    put:
+      operationId: saveBusinessLogo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BusinessLogoSaveInput" }
+      responses:
+        "200":
+          description: Validated business logo saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Business" }
+    delete:
+      operationId: removeBusinessLogo
+      responses:
+        "200":
+          description: Logo removed for future documents; existing document branding is retained
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Business" }
+  /workspace/logo/uploads/{uploadId}:
+    put:
+      operationId: uploadHostedBusinessLogo
+      description: Private upload transport for the Hostinger filesystem adapter only
+      parameters:
+        - in: path
+          name: uploadId
+          required: true
+          schema: { type: string, pattern: '^[a-f0-9]{32}$' }
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        "200":
+          description: Upload received
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Success" }
+  /business-logos/{businessId}/{logoId}:
+    get:
+      operationId: getBusinessLogo
+      description: Serves a sanitised logo used on shareable billing documents, never original uploads
+      parameters:
+        - in: path
+          name: businessId
+          required: true
+          schema: { type: string, format: uuid }
+        - in: path
+          name: logoId
+          required: true
+          schema: { type: string, pattern: '^[a-f0-9]{32}$' }
+      responses:
+        "200":
+          description: Business logo image
+          content:
+            image/webp:
+              schema: { type: string, format: binary }
+  /dashboard:
+    get:
+      operationId: getDashboard
+      responses:
+        "200":
+          description: Live summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Dashboard" }
+  /activity:
+    get:
+      operationId: getActivity
+      responses:
+        "200":
+          description: Recent business activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Activity" }
+  /customers:
+    get:
+      operationId: listCustomers
+      parameters:
+        - { name: search, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Customers with balances
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Customer" }
+    post:
+      operationId: createCustomer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerInput" }
+      responses:
+        "201":
+          description: Customer created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Customer" }
+  /customers/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    put:
+      operationId: updateCustomer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerInput" }
+      responses:
+        "200":
+          description: Customer saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Customer" }
+    delete:
+      operationId: deleteCustomer
+      responses:
+        "200":
+          description: Deleted if not used on documents
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Success" }
+  /customers/{id}/statement:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      operationId: getCustomerStatement
+      responses:
+        "200":
+          description: Statement
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Statement" }
+  /documents:
+    get:
+      operationId: listDocuments
+      parameters:
+        - { name: kind, in: query, schema: { type: string, enum: [invoice, quotation] } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: search, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Document" }
+    post:
+      operationId: createDocument
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DocumentInput" }
+      responses:
+        "201":
+          description: Document saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Document" }
+  /documents/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      operationId: getDocument
+      responses:
+        "200":
+          description: Document
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Document" }
+    put:
+      operationId: updateDocument
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DocumentInput" }
+      responses:
+        "200":
+          description: Document saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Document" }
+  /documents/{id}/action:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    post:
+      operationId: documentAction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DocumentActionInput" }
+      responses:
+        "200":
+          description: Updated, copied or converted document
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Document" }
+  /documents/{id}/payments:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    post:
+      operationId: recordPayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PaymentInput" }
+      responses:
+        "200":
+          description: Updated document
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Document" }
+  /reports:
+    get:
+      operationId: getReports
+      parameters:
+        - { name: month, in: query, schema: { type: string, pattern: '^\d{4}-\d{2}$' } }
+      responses:
+        "200":
+          description: Monthly report
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Report" }
+  /subscription:
+    get:
+      operationId: getSubscription
+      responses:
+        "200":
+          description: Plan and usage
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Subscription" }
+  /public/documents/{token}:
+    get:
+      operationId: getPublicDocument
+      parameters:
+        - { name: token, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Public document with limited business and customer data
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicDocument" }
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+    Success:
+      type: object
+      required: [success]
+      properties:
+        success: { type: boolean }
+    BusinessLogoUploadInput:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        size: { type: integer, minimum: 1, maximum: 2097152 }
+        contentType: { type: string, enum: [image/png, image/jpeg, image/webp] }
+    BusinessLogoUploadTicket:
+      type: object
+      required: [uploadId, uploadUrl]
+      properties:
+        uploadId: { type: string }
+        uploadUrl: { type: string }
+    BusinessLogoSaveInput:
+      type: object
+      required: [uploadId]
+      properties:
+        uploadId: { type: string, pattern: '^[a-f0-9]{32}$' }
+    BusinessInput:
+      type: object
+      required: [name, stateCode]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 120 }
+        stateCode: { type: string, pattern: '^\d{2}$' }
+        email: { type: string, maxLength: 150 }
+        phone: { type: string, maxLength: 15 }
+        gstin: { type: string, maxLength: 15 }
+        address: { type: string, maxLength: 500 }
+        upiId: { type: string, maxLength: 100 }
+    Business:
+      allOf:
+        - { $ref: "#/components/schemas/BusinessInput" }
+        - type: object
+          required: [id, plan, createdAt]
+          properties:
+            id: { type: string }
+            logoUrl:
+              type: string
+              nullable: true
+            plan: { type: string, enum: [free, pro] }
+            createdAt: { type: string }
+    CustomerInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 120 }
+        email: { type: string, maxLength: 150 }
+        phone: { type: string, maxLength: 15 }
+        gstin: { type: string, maxLength: 15 }
+        address: { type: string, maxLength: 500 }
+        stateCode: { type: string, maxLength: 2 }
+    Customer:
+      allOf:
+        - { $ref: "#/components/schemas/CustomerInput" }
+        - type: object
+          required: [id, balance, invoiced, paid, documentCount]
+          properties:
+            id: { type: string }
+            balance: { type: number }
+            invoiced: { type: number }
+            paid: { type: number }
+            documentCount: { type: integer }
+    LineInput:
+      type: object
+      required: [name, quantity, rate, gstRate]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 180 }
+        hsn: { type: string, maxLength: 8 }
+        quantity: { type: number, exclusiveMinimum: 0, maximum: 1000000 }
+        rate: { type: number, minimum: 0, maximum: 10000000 }
+        gstRate: { type: number, minimum: 0, maximum: 100 }
+    DocumentInput:
+      type: object
+      required: [kind, customerId, date, dueDate, taxType, inclusive, items]
+      properties:
+        kind: { type: string, enum: [invoice, quotation] }
+        customerId: { type: string }
+        date: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        dueDate: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        taxType: { type: string, enum: [same_state, interstate, no_gst] }
+        inclusive: { type: boolean }
+        items:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: { $ref: "#/components/schemas/LineInput" }
+        notes: { type: string, maxLength: 2000 }
+        initialPayment: { type: number, minimum: 0 }
+        paymentMode: { type: string, enum: [cash, upi, bank, other] }
+    PaymentInput:
+      type: object
+      required: [amount, mode, date]
+      properties:
+        amount: { type: number, exclusiveMinimum: 0 }
+        mode: { type: string, enum: [cash, upi, bank, other] }
+        date: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        note: { type: string, maxLength: 500 }
+    Payment:
+      allOf:
+        - { $ref: "#/components/schemas/PaymentInput" }
+        - type: object
+          required: [id]
+          properties:
+            id: { type: string }
+    DocumentActionInput:
+      type: object
+      required: [action]
+      properties:
+        action: { type: string, enum: [copy, convert, cancel, mark_sent] }
+    Document:
+      allOf:
+        - { $ref: "#/components/schemas/DocumentInput" }
+        - type: object
+          required: [id, number, customerName, status, subtotal, cgst, sgst, igst, total, paid, balance, token, payments]
+          properties:
+            id: { type: string }
+            number: { type: string }
+            customerName: { type: string }
+            status: { type: string, enum: [unpaid, part_paid, paid, overdue, open, invoiced, cancelled] }
+            subtotal: { type: number }
+            cgst: { type: number }
+            sgst: { type: number }
+            igst: { type: number }
+            total: { type: number }
+            paid: { type: number }
+            balance: { type: number }
+            token: { type: string }
+            convertedId: { type: ["string", "null"] }
+            sentAt: { type: ["string", "null"] }
+            payments:
+              type: array
+              items: { $ref: "#/components/schemas/Payment" }
+    Activity:
+      type: object
+      required: [id, text, date, type]
+      properties:
+        id: { type: string }
+        text: { type: string }
+        date: { type: string }
+        type: { type: string }
+    MonthlyPoint:
+      type: object
+      required: [month, invoiced, collected]
+      properties:
+        month: { type: string }
+        invoiced: { type: number }
+        collected: { type: number }
+    Dashboard:
+      type: object
+      required: [totalInvoiced, collected, outstanding, overdue, customerCount, invoiceCount, quotationCount, recentDocuments, topDebtors, monthly]
+      properties:
+        totalInvoiced: { type: number }
+        collected: { type: number }
+        outstanding: { type: number }
+        overdue: { type: number }
+        customerCount: { type: integer }
+        invoiceCount: { type: integer }
+        quotationCount: { type: integer }
+        recentDocuments:
+          type: array
+          items: { $ref: "#/components/schemas/Document" }
+        topDebtors:
+          type: array
+          items: { $ref: "#/components/schemas/Customer" }
+        monthly:
+          type: array
+          items: { $ref: "#/components/schemas/MonthlyPoint" }
+    Statement:
+      type: object
+      required: [customer, documents, total, paid, balance]
+      properties:
+        customer: { $ref: "#/components/schemas/Customer" }
+        documents:
+          type: array
+          items: { $ref: "#/components/schemas/Document" }
+        total: { type: number }
+        paid: { type: number }
+        balance: { type: number }
+    Report:
+      type: object
+      required: [month, invoiced, collected, taxable, tax, outstanding, overdue, documents, monthly]
+      properties:
+        month: { type: string }
+        invoiced: { type: number }
+        collected: { type: number }
+        taxable: { type: number }
+        tax: { type: number }
+        outstanding: { type: number }
+        overdue: { type: number }
+        documents:
+          type: array
+          items: { $ref: "#/components/schemas/Document" }
+        monthly:
+          type: array
+          items: { $ref: "#/components/schemas/MonthlyPoint" }
+    Subscription:
+      type: object
+      required: [plan, invoiceUsage, quotationUsage, limit, period, checkoutAvailable]
+      properties:
+        plan: { type: string, enum: [free, pro] }
+        invoiceUsage: { type: integer }
+        quotationUsage: { type: integer }
+        limit: { type: integer }
+        period: { type: string }
+        checkoutAvailable: { type: boolean }
+    PublicDocument:
+      type: object
+      required: [document, business, customer]
+      properties:
+        document: { $ref: "#/components/schemas/Document" }
+        business: { $ref: "#/components/schemas/Business" }
+        customer: { $ref: "#/components/schemas/CustomerInput" }

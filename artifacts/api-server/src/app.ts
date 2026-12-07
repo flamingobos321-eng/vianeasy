@@ -1,0 +1,104 @@
+import express, { type Express, type ErrorRequestHandler } from "express";
+import path from "node:path";
+import { existsSync } from "node:fs";
+import { clerkMiddleware, getAuth } from "@clerk/express";
+import { rateLimit, ipKeyGenerator } from "express-rate-limit";
+import { publishableKeyFromHost } from "@clerk/shared/keys";
+import { ZodError } from "zod";
+import pinoHttp from "pino-http";
+import router from "./routes";
+import { logger } from "./lib/logger";
+import { BillingError } from "./lib/billing-math";
+import { CLERK_PROXY_PATH, clerkProxyMiddleware, getClerkProxyHost } from "./middlewares/clerkProxyMiddleware";
+
+const app: Express = express();
+app.set("trust proxy", 1);
+
+app.use(
+  pinoHttp({
+    logger,
+    serializers: {
+      req(req) {
+        return {
+          id: req.id,
+          method: req.method,
+          url: req.url?.split("?")[0]?.replace(/(\/public\/documents\/)[^/]+/, "$1[redacted]"),
+        };
+      },
+      res(res) {
+        return {
+          statusCode: res.statusCode,
+        };
+      },
+    },
+  }),
+);
+app.disable("x-powered-by");
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("Cache-Control", "no-store");
+  next();
+});
+app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
+app.use(express.json({ limit: "256kb" }));
+app.use(express.urlencoded({ extended: true }));
+app.use((req, res, next) => {
+  if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+    if (req.headers["sec-fetch-site"] === "cross-site") {
+      res.status(403).json({ error: "Cross-site requests are not allowed." });
+      return;
+    }
+    const origin = req.get("origin");
+    if (origin) {
+      let host: string;
+      try { host = new URL(origin).host; } catch {
+        res.status(403).json({ error: "Invalid request origin." }); return;
+      }
+      if (host !== getClerkProxyHost(req)) {
+        res.status(403).json({ error: "Request origin does not match this application." }); return;
+      }
+    }
+  }
+  next();
+});
+app.use(clerkMiddleware((req) => ({
+  publishableKey: publishableKeyFromHost(getClerkProxyHost(req) ?? "", process.env.CLERK_PUBLISHABLE_KEY),
+})));
+app.use("/api", rateLimit({
+  windowMs: 60_000,
+  limit: 180,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  keyGenerator: (req) => getAuth(req).userId ?? ipKeyGenerator(req.ip ?? "127.0.0.1"),
+  message: { error: "Too many requests. Please wait a minute and try again." },
+}));
+
+app.use("/api", router);
+app.use("/api", (_req, res) => { res.status(404).json({ error: "Endpoint not found." }); });
+
+// Hostinger runs ONE process: it serves the built web app and API together.
+// In the development preview, Vite owns the web app instead.
+const webRoot = path.resolve(process.env.STATIC_DIR || "../billwise/dist/public");
+if (process.env.NODE_ENV === "production" && existsSync(path.join(webRoot, "index.html"))) {
+  app.use(express.static(webRoot, { index: false }));
+  app.get("/{*splat}", (_req, res) => {
+    res.sendFile(path.join(webRoot, "index.html"));
+  });
+}
+const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
+  if (err instanceof ZodError || err?.name === "ZodError") {
+    const issue = err.issues?.[0];
+    res.status(400).json({ error: issue ? `${issue.path.join(".") || "Input"}: ${issue.message}` : "Invalid request." });
+  } else if (err instanceof BillingError) {
+    res.status(err.status).json({ error: err.message });
+  } else if (err?.code === "23505" || err?.code === "ER_DUP_ENTRY") {
+    res.status(409).json({ error: "This record already exists. Refresh and try again." });
+  } else {
+    req.log.error({ name: err?.name, code: err?.code }, "Request failed");
+    res.status(500).json({ error: "Something went wrong. Please try again." });
+  }
+};
+app.use(errorHandler);
+
+export default app;

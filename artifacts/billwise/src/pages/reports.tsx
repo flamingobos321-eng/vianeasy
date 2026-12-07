@@ -1,0 +1,63 @@
+import { useState } from "react";
+import { useGetReports } from "@workspace/api-client-react";
+import { PageHeader, Panel, LoadingRows, ErrorState, Stat, EmptyState } from "@/components/bits";
+import { DocTable } from "@/components/doc-table";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { downloadCsv, errMsg, fmtMonth, inr, thisMonth } from "@/lib/format";
+import { Download } from "lucide-react";
+
+export default function ReportsPage() {
+  const [month, setMonth] = useState(thisMonth());
+  const rep = useGetReports({ month });
+  const r = rep.data;
+
+  function exportCsv() {
+    if (!r) return;
+    downloadCsv(`vianeasy-register-${r.month}.csv`, [
+      ["Number", "Kind", "Date", "Due", "Customer", "Tax type", "Taxable", "CGST", "SGST", "IGST", "Total", "Paid", "Balance", "Status"],
+      ...r.documents.map((d) => [d.number, d.kind, d.date, d.dueDate, d.customerName, d.taxType, d.subtotal, d.cgst, d.sgst, d.igst, d.total, d.paid, d.balance, d.status]),
+    ]);
+  }
+
+  return (
+    <>
+      <PageHeader eyebrow="Reports" title={fmtMonth(month)}>
+        <Input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className="w-44" data-testid="input-report-month" />
+        <Button variant="outline" onClick={exportCsv} disabled={!r || r.documents.length === 0} data-testid="button-export-csv"><Download className="h-4 w-4" />Export CSV</Button>
+      </PageHeader>
+      {rep.isLoading ? <Panel><LoadingRows rows={6} /></Panel> : rep.isError || !r ? <Panel><ErrorState message={errMsg(rep.error)} onRetry={() => rep.refetch()} /></Panel> : (
+        <div className="space-y-6">
+          <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <Stat label="Invoiced" value={inr(r.invoiced)} />
+            <Stat label="Taxable" value={inr(r.taxable)} />
+            <Stat label="GST" value={inr(r.tax)} />
+            <Stat label="Collected" value={inr(r.collected)} tone="good" />
+            <Stat label="Outstanding" value={inr(r.outstanding)} tone="accent" />
+            <Stat label="Overdue" value={inr(r.overdue)} tone="warn" />
+          </div>
+          <Panel title="Monthly summary">
+            {r.monthly.length === 0 ? <p className="p-5 text-sm text-muted-foreground">No history yet.</p> : (
+              <table className="w-full text-sm">
+                <thead><tr className="border-b text-left text-[11px] uppercase tracking-[0.12em] text-muted-foreground"><th className="px-5 py-2">Month</th><th className="py-2 text-right">Invoiced</th><th className="py-2 text-right">Collected</th><th className="px-5 py-2 text-right">Collection rate</th></tr></thead>
+                <tbody>
+                  {r.monthly.map((m) => (
+                    <tr key={m.month} className={`border-b border-dashed last:border-0 ${m.month === month ? "bg-secondary/60" : ""}`}>
+                      <td className="px-5 py-2.5"><button className="hover:text-accent" onClick={() => setMonth(m.month)}>{fmtMonth(m.month)}</button></td>
+                      <td className="num py-2.5 text-right">{inr(m.invoiced)}</td>
+                      <td className="num py-2.5 text-right">{inr(m.collected)}</td>
+                      <td className="num px-5 py-2.5 text-right">{m.invoiced > 0 ? `${((m.collected / m.invoiced) * 100).toFixed(1)}%` : "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </Panel>
+          <Panel title={`Documents in ${fmtMonth(month)}`}>
+            {r.documents.length === 0 ? <EmptyState title="Quiet month" body="No documents dated in this month." /> : <DocTable docs={r.documents} showKind />}
+          </Panel>
+        </div>
+      )}
+    </>
+  );
+}
