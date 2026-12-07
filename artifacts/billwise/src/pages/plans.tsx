@@ -1,5 +1,5 @@
 import { useGetSubscription } from "@workspace/api-client-react";
-import { BILLING_PLANS } from "@workspace/api-zod/plans";
+import { BILLING_PLANS, PRO_TRIAL_DAYS } from "@workspace/api-zod/plans";
 import { PageHeader, Panel, LoadingRows, ErrorState } from "@/components/bits";
 import { Progress } from "@/components/ui/progress";
 import { errMsg, fmtMonth } from "@/lib/format";
@@ -21,12 +21,14 @@ export default function PlansPage() {
   const subscription = sub.data;
   const entitlementStatus = subscription?.entitlementStatus ?? (subscription?.plan === "pro" ? "active" : "free");
   const expiresAt = subscription?.proExpiresAt ? new Date(subscription.proExpiresAt) : null;
+  const isTrial = entitlementStatus === "trialing";
+  const trialEnded = entitlementStatus === "expired" && !!subscription?.trialEndsAt && subscription.trialEndsAt === subscription.proExpiresAt;
 
   return (
     <main className="min-h-[100dvh] pb-8" data-testid="page-plans">
       <PageHeader
         eyebrow="Plan & usage"
-        title={subscription?.plan === "pro" ? "Your Pro plan" : "Plans that stay simple"}
+        title={isTrial ? "Your free Pro trial" : subscription?.plan === "pro" ? "Your Pro plan" : "Plans that stay simple"}
       />
       {sub.isLoading ? (
         <Panel className="mt-5"><LoadingRows /></Panel>
@@ -42,24 +44,26 @@ export default function PlansPage() {
                 </div>
                 <div>
                   <p className="font-semibold text-foreground" data-testid="text-plan-status">
-                    {entitlementStatus === "expired" ? "Pro access has expired" : subscription.plan === "pro" ? "Pro access is active" : "You’re on Free"}
+                    {trialEnded ? "Your Pro trial has ended" : isTrial ? `Your ${PRO_TRIAL_DAYS}-day Pro trial is active` : entitlementStatus === "expired" ? "Pro access has expired" : subscription.plan === "pro" ? "Pro access is active" : "You’re on Free"}
                   </p>
                   <p className="mt-0.5 max-w-2xl text-sm text-muted-foreground">
                     {entitlementStatus === "expired"
-                      ? "You’re back on Free: 10 invoices and 10 quotations per calendar month. Existing records remain available."
+                      ? "You’re back on Free: 10 invoices and 10 quotations per calendar month, including documents created during your trial. Nothing is charged automatically; existing records remain available."
+                      : isTrial
+                        ? "All Pro templates and allowances are included until the time below. You’ll return to Free automatically unless you have paid for Pro. No card or cancellation required; paid checkout is not yet available."
                       : subscription.plan === "pro"
                         ? "On expiry, new documents use the Free allowance. Your existing records remain accessible."
-                        : "Free is available now. Pro is coming soon and cannot be purchased or activated yet."}
+                        : "Your Free plan remains available. Seven-day Pro trials are only for newly created businesses; paid checkout is not yet available."}
                   </p>
                   {subscription.plan === "pro" && expiresAt && !Number.isNaN(expiresAt.getTime()) && (
                     <p className="mt-1 text-xs font-medium text-muted-foreground" data-testid="text-pro-expiry">
-                      Access through {expiresAt.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
+                      {isTrial ? "Trial ends " : "Access ends "}{expiresAt.toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" })}
                     </p>
                   )}
                 </div>
               </div>
               <span className={`w-fit rounded-full px-3 py-1 text-xs font-bold ${subscription.plan === "pro" && entitlementStatus === "active" ? "bg-[hsl(153_40%_92%)] text-[hsl(157_54%_28%)]" : entitlementStatus === "expired" ? "bg-[hsl(37_100%_93%)] text-[hsl(26_68%_37%)]" : "bg-card text-[hsl(211_67%_35%)]"}`}>
-                {subscription.plan === "pro" && entitlementStatus === "active" ? "Pro · active" : entitlementStatus === "expired" ? "Expired" : "Free · available"}
+                {isTrial ? "Pro · free trial" : subscription.plan === "pro" && entitlementStatus === "active" ? "Pro · active" : entitlementStatus === "expired" ? "Free · trial or Pro ended" : "Free · available"}
               </span>
             </div>
           </section>

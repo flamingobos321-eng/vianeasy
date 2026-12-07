@@ -1,4 +1,4 @@
-import { BILLING_PLANS, type DocumentTemplate } from "@workspace/api-zod/plans";
+import { BILLING_PLANS, PRO_TRIAL_DAYS, type DocumentTemplate } from "@workspace/api-zod/plans";
 import type { DocumentPresentation } from "@workspace/api-zod";
 import { BillingError } from "./billing-math";
 
@@ -9,26 +9,39 @@ function utcInstant(value: unknown) {
   return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 19) === value.slice(0, 19) ? timestamp : NaN;
 }
 
-/**
- * Stored only by trusted server-side billing code. No HTTP writer exists in this
- * foundation. Legacy `plan: pro` flags and client-supplied fields grant nothing.
- */
+const TRIAL_MS = PRO_TRIAL_DAYS * 24 * 60 * 60 * 1000;
+
+/** Called only at first workspace creation, never on login, read or update. */
+export function createProTrial(now = new Date()) {
+  return { version: 1, startedAt: now.toISOString(), endsAt: new Date(now.getTime() + TRIAL_MS).toISOString() };
+}
+
+/** Dates are server-owned. Legacy Pro flags and client fields grant nothing. */
 export function resolveEntitlement(data: unknown, now = new Date()) {
   const record = data as { _subscription?: {
     status?: unknown; plan?: unknown; currentPeriodStart?: unknown; currentPeriodEnd?: unknown;
-  } } | null;
+  }; _trial?: { version?: unknown; startedAt?: unknown; endsAt?: unknown } } | null;
   const sub = record?._subscription;
   const start = utcInstant(sub?.currentPeriodStart);
   const end = utcInstant(sub?.currentPeriodEnd);
   const valid = sub?.plan === "pro" && sub.status === "active" &&
     Number.isFinite(start) && Number.isFinite(end) && end > start;
-  const active = valid && start <= now.getTime() && end > now.getTime();
-  const plan = active ? "pro" : "free";
+  const activePaid = valid && start <= now.getTime() && end > now.getTime();
+  const trial = record?._trial;
+  const trialStart = utcInstant(trial?.startedAt);
+  const trialEnd = utcInstant(trial?.endsAt);
+  const validTrial = trial?.version === 1 && Number.isFinite(trialStart) &&
+    Number.isFinite(trialEnd) && trialEnd - trialStart === TRIAL_MS;
+  const activeTrial = validTrial && trialStart <= now.getTime() && trialEnd > now.getTime();
+  const plan = activePaid || activeTrial ? "pro" : "free";
+  const expired = (valid && end <= now.getTime()) || (validTrial && trialEnd <= now.getTime());
+  const expiresAt = activePaid ? end : activeTrial ? trialEnd : valid ? end : validTrial ? trialEnd : NaN;
   return {
     plan: plan as "free" | "pro",
     limit: BILLING_PLANS[plan].monthlyLimit,
-    entitlementStatus: (active ? "active" : valid && end <= now.getTime() ? "expired" : "free") as "active" | "expired" | "free",
-    proExpiresAt: valid ? new Date(end).toISOString() : null,
+    entitlementStatus: (activePaid ? "active" : activeTrial ? "trialing" : expired ? "expired" : "free") as "active" | "trialing" | "expired" | "free",
+    proExpiresAt: Number.isFinite(expiresAt) ? new Date(expiresAt).toISOString() : null,
+    trialEndsAt: validTrial ? new Date(trialEnd).toISOString() : null,
   };
 }
 

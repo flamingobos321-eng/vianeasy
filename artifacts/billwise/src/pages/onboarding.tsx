@@ -5,6 +5,7 @@ import { useCreateWorkspace, useGetWorkspace } from "@workspace/api-client-react
 import { BusinessForm } from "@/components/business-form";
 import { Logo, LoadingRows } from "@/components/bits";
 import { errMsg } from "@/lib/format";
+import { PRO_TRIAL_DAYS } from "@workspace/api-zod/plans";
 
 export default function Onboarding() {
   const qc = useQueryClient();
@@ -30,7 +31,10 @@ export default function Onboarding() {
         <div className="w-full max-w-xl rise">
           <div className="mb-8 lg:hidden"><Logo /></div>
           <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">Business setup</div>
-          <h1 className="mb-8 mt-1 font-display text-4xl font-semibold">Tell us about your business</h1>
+          <h1 className="mb-4 mt-1 font-display text-4xl font-semibold">Tell us about your business</h1>
+          <p className="mb-6 text-sm text-muted-foreground" data-testid="text-new-business-trial">
+            Creating your workspace starts your one-time {PRO_TRIAL_DAYS}-day Pro trial. No card or automatic charge. Afterwards, your business returns to Free unless paid Pro is active. Your existing documents stay accessible.
+          </p>
           <BusinessForm submitLabel="Create my books" pending={create.isPending} serverError={err}
             onSubmit={(data) => create.mutate({ data }, {
               onSuccess: () => { qc.invalidateQueries(); nav("/dashboard"); },

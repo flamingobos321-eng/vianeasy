@@ -8,13 +8,14 @@ import { build } from "esbuild";
 import type { Router } from "express";
 import { CreateDocumentBody, CreateWorkspaceBody, UpdateWorkspaceBody, type DocumentInput } from "@workspace/api-zod";
 import { BILLING_PLANS, PRO_PRICING } from "@workspace/api-zod/plans";
-import { resolveEntitlement, usageWindow } from "./plan-entitlements";
+import { createProTrial, resolveEntitlement, usageWindow } from "./plan-entitlements";
 import { sql } from "../db/connection";
 import { businessView, createDocument, createInTransaction, documentView, type BusinessRow, type DocumentRow } from "./billing-store";
 import { today } from "./billing-math";
 import documentsRouter from "../routes/documents";
 import insightsRouter from "../routes/insights";
 import customersRouter from "../routes/customers";
+import workspaceRouter from "../routes/workspace";
 
 after(async () => { await sql.destroy(); });
 const activeSubscription = () => ({
@@ -79,16 +80,93 @@ test("approved prices, effective entitlements, exact expiry boundaries and UTC m
 });
 
 test("client input cannot grant Pro, expiry or attribution privileges", () => {
-  const body = { name: "Test business", stateCode: "29", plan: "pro", _subscription: activeSubscription() };
+  const body = { name: "Test business", stateCode: "29", plan: "pro", _subscription: activeSubscription(), _trial: createProTrial(), trialEndsAt: "2099-01-01T00:00:00Z" };
   for (const schema of [CreateWorkspaceBody, UpdateWorkspaceBody]) {
     const parsed = schema.parse(body);
     assert.equal("plan" in parsed, false);
     assert.equal("_subscription" in parsed, false);
+    assert.equal("_trial" in parsed, false);
+    assert.equal("trialEndsAt" in parsed, false);
   }
   const parsed = CreateDocumentBody.parse({ kind: "invoice", customerId: "id", date: today(), dueDate: today(), taxType: "no_gst", inclusive: false,
     items: [{ name: "Service", quantity: 1, rate: 100, gstRate: 0 }], presentation: { showAttribution: false, template: "classic" } });
   assert.equal("presentation" in parsed, false);
   assert.equal(CreateDocumentBody.safeParse({ ...parsed, template: "unknown" }).success, false);
+});
+
+test("one seven-day trial has exact server boundaries and paid Pro takes precedence", () => {
+  const start = new Date("2026-12-07T12:34:56.789Z");
+  const trial = createProTrial(start);
+  assert.equal(Date.parse(trial.endsAt) - start.getTime(), 7 * 86400000);
+  const record = { _trial: trial };
+  assert.equal(resolveEntitlement(record, new Date(start.getTime() - 1)).plan, "free");
+  assert.equal(resolveEntitlement(record, start).entitlementStatus, "trialing");
+  assert.equal(resolveEntitlement(record, new Date(Date.parse(trial.endsAt) - 1)).limit, 200);
+  assert.equal(resolveEntitlement(record, new Date(trial.endsAt)).entitlementStatus, "expired");
+  assert.equal(resolveEntitlement(record, new Date(trial.endsAt)).plan, "free");
+  for (const bad of [
+    { ...trial, endsAt: "2099-01-01T00:00:00Z" },
+    { ...trial, version: 2 }, { ...trial, startedAt: "invalid" },
+  ]) assert.equal(resolveEntitlement({ _trial: bad }, start).plan, "free");
+  const sub = { plan: "pro", status: "active", currentPeriodStart: start.toISOString(), currentPeriodEnd: "2027-01-01T00:00:00.000Z" };
+  const paid = resolveEntitlement({ ...record, _subscription: sub }, new Date(trial.endsAt));
+  assert.equal(paid.plan, "pro"); assert.equal(paid.entitlementStatus, "active");
+  assert.equal(paid.proExpiresAt, sub.currentPeriodEnd);
+  // No backfill merely because a pre-existing business was recently created.
+  assert.equal(resolveEntitlement({ plan: "free", createdAt: start.toISOString() }, start).plan, "free");
+});
+
+test("only first workspace creation grants a trial; updates, reads and repeat creation cannot restart it", async () => {
+  const identity: BusinessRow = { id: randomUUID(), owner_id: `trial-test-${randomUUID()}`, data: "{}", next_invoice: 1, next_quotation: 1, created_at: new Date().toISOString() };
+  let row: BusinessRow | undefined;
+  try {
+    const body = { name: "New trial business", stateCode: "29", _trial: { ...createProTrial(), endsAt: "2099-01-01T00:00:00Z" } };
+    const created = await handle(workspaceRouter, "/workspace", "post", identity, body);
+    assert.equal(created.plan, "pro");
+    row = await sql<BusinessRow>("bw_businesses").where("owner_id", identity.owner_id).first();
+    assert.ok(row);
+    const trial = JSON.parse(row.data)._trial;
+    assert.equal(trial.startedAt, row.created_at);
+    assert.equal(Date.parse(trial.endsAt) - Date.parse(row.created_at), 7 * 86400000);
+    await assert.rejects(handle(workspaceRouter, "/workspace", "post", identity, body), /already have a business/);
+    await handle(workspaceRouter, "/workspace", "put", row, { ...body, name: "Updated name" });
+    const saved = (await sql<BusinessRow>("bw_businesses").where("id", row.id).first())!;
+    assert.deepEqual(JSON.parse(saved.data)._trial, trial);
+    const usage = await handle(insightsRouter, "/subscription", "get", saved);
+    assert.equal(usage.entitlementStatus, "trialing"); assert.equal(usage.trialEndsAt, trial.endsAt);
+    assert.equal(usage.checkoutAvailable, false); assert.equal(usage.limit, 200);
+    await handle(workspaceRouter, "/workspace", "get", saved);
+    assert.deepEqual(JSON.parse((await sql<BusinessRow>("bw_businesses").where("id", row.id).first())!.data)._trial, trial);
+  } finally {
+    if (row) {
+      await sql("bw_activity").where("business_id", row.id).delete();
+      await sql("bw_businesses").where("id", row.id).delete();
+    }
+  }
+});
+
+test("trial expiry restores Free without resetting usage or changing issued presentation", async () => {
+  await fixture(async (business, input) => {
+    business.data = JSON.stringify({ ...JSON.parse(business.data), _trial: createProTrial() });
+    await sql("bw_businesses").where("id", business.id).update({ data: business.data });
+    const issued = await createDocument(business.id, { ...input, template: "compact" });
+    assert.equal(documentView(issued).presentation?.showAttribution, false);
+    await sql("bw_documents").insert(Array.from({ length: 10 }, (_, i) => ({
+      ...issued, id: randomUUID(), token: randomBytes(32).toString("hex"), number: `TRIAL-${i}`,
+    })));
+    business.data = JSON.stringify({ ...JSON.parse(business.data), _trial: createProTrial(new Date(Date.now() - 8 * 86400000)) });
+    await sql("bw_businesses").where("id", business.id).update({ data: business.data });
+    const usage = await handle(insightsRouter, "/subscription", "get", business);
+    assert.equal(usage.plan, "free"); assert.equal(usage.limit, 10); assert.equal(usage.invoiceUsage, 11);
+    await assert.rejects(createDocument(business.id, input), /monthly allowance/);
+    const edited = await handle(documentsRouter, "/documents/:id", "put", business, { ...input, template: "standard" }, { id: issued.id });
+    assert.deepEqual(edited.presentation, { version: 1, template: "compact", showAttribution: false });
+    const publicDoc = await handle(documentsRouter, "/public/documents/:token", "get", business, {}, { token: issued.token });
+    assert.equal(publicDoc.document.presentation.showAttribution, false);
+    const newQuote = documentView(await createDocument(business.id, { ...input, kind: "quotation" }));
+    assert.equal(newQuote.presentation?.showAttribution, true);
+    await assert.rejects(handle(workspaceRouter, "/workspace", "post", business, { name: "Try again", stateCode: "29" }), /already have a business/);
+  });
 });
 
 test("Free quota is atomic, per kind and per creation month, including cancelled documents", async () => {
@@ -199,7 +277,7 @@ test("all templates render identical financial content and correct new/legacy at
   assert.match(module.exports.render(doc), /prepared with VianEasy/i);
   assert.ok(module.exports.render({ ...doc, kind: "quotation", presentation: { version: 1, template: "classic", showAttribution: false } }).includes("not valid for input tax credit"));
   const pricing = module.exports.pricing();
-  for (const text of ["₹99", "applicable GST", "Coming soon", "Nothing will be charged", "200 invoices", "10 invoices"]) assert.ok(pricing.includes(text), text);
+  for (const text of ["₹99", "applicable GST", "Paid checkout is coming soon", "No automatic charges", "7-day free trial", "200 invoices", "10 invoices"]) assert.ok(pricing.includes(text), text);
   const component = await readFile(`${frontend}src/components/pricing-comparison.tsx`, "utf8");
   assert.ok(component.includes('setCadence("yearly")')); assert.ok(component.includes("PRO_PRICING.yearly"));
   assert.ok(!/two months free|2 months free/i.test(pricing));

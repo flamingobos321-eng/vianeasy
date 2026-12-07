@@ -591,8 +591,9 @@ components:
       type: object
       required: [plan, invoiceUsage, quotationUsage, limit, period, checkoutAvailable]
       properties:
-        entitlementStatus: { type: string, enum: [free, active, expired] }
+        entitlementStatus: { type: string, enum: [free, active, trialing, expired] }
         proExpiresAt: { type: ["string", "null"] }
+        trialEndsAt: { type: ["string", "null"] }
         plan: { type: string, enum: [free, pro] }
         invoiceUsage: { type: integer }
         quotationUsage: { type: integer }

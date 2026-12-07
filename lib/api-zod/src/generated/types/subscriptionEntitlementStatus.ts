@@ -12,5 +12,6 @@ export type SubscriptionEntitlementStatus = typeof SubscriptionEntitlementStatus
 export const SubscriptionEntitlementStatus = {
   free: 'free',
   active: 'active',
+  trialing: 'trialing',
   expired: 'expired',
 } as const;

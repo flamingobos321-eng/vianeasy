@@ -23,7 +23,7 @@ export function DocumentTemplatePicker({ value, onChange, locked }: {
       <p className="text-xs text-muted-foreground">
         {locked ? "Issued documents retain their original template and attribution." : pro
           ? "Standard, Classic and Compact are included in Pro."
-          : <>Standard is included in Free. <Link href="/plans" className="underline underline-offset-2">Pro templates</Link> are not available to purchase yet.</>}
+          : <>Standard is included in Free. <Link href="/plans" className="underline underline-offset-2">View Pro plans and trial details</Link>. Paid checkout is not yet available.</>}
       </p>
     </div>
     {!locked && subscription.isError && <p role="status" className="mt-2 text-xs text-destructive">Could not check your plan. Standard remains available; refresh before choosing a Pro template.</p>}

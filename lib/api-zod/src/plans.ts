@@ -4,6 +4,7 @@ export const BILLING_PLANS = {
   pro: { name: "Pro", monthlyLimit: 200, templates: ["standard", "classic", "compact"] },
 } as const;
 export const PRO_PRICING = { monthly: 99, yearly: 999, annualSaving: 189, taxLabel: "+ applicable GST" } as const;
+export const PRO_TRIAL_DAYS = 7;
 export const DOCUMENT_TEMPLATES = [
   { id: "standard", name: "Standard", description: "The familiar balanced invoice layout." },
   { id: "classic", name: "Classic", description: "A restrained monochrome business document." },

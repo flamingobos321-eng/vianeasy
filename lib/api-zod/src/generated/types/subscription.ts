@@ -12,6 +12,8 @@ export interface Subscription {
   entitlementStatus?: SubscriptionEntitlementStatus;
   /** @nullable */
   proExpiresAt?: string | null;
+  /** @nullable */
+  trialEndsAt?: string | null;
   plan: SubscriptionPlan;
   invoiceUsage: number;
   quotationUsage: number;

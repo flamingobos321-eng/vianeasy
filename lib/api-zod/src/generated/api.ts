@@ -1730,8 +1730,9 @@ export const GetReportsResponse = zod.object({
 
 
 export const GetSubscriptionResponse = zod.object({
-  "entitlementStatus": zod.enum(['free', 'active', 'expired']).optional(),
+  "entitlementStatus": zod.enum(['free', 'active', 'trialing', 'expired']).optional(),
   "proExpiresAt": zod.string().nullish(),
+  "trialEndsAt": zod.string().nullish(),
   "plan": zod.enum(['free', 'pro']),
   "invoiceUsage": zod.int(),
   "quotationUsage": zod.int(),

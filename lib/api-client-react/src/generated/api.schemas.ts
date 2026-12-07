@@ -354,6 +354,7 @@ export type SubscriptionEntitlementStatus = typeof SubscriptionEntitlementStatus
 export const SubscriptionEntitlementStatus = {
   free: 'free',
   active: 'active',
+  trialing: 'trialing',
   expired: 'expired',
 } as const;
 
@@ -369,6 +370,8 @@ export interface Subscription {
   entitlementStatus?: SubscriptionEntitlementStatus;
   /** @nullable */
   proExpiresAt?: string | null;
+  /** @nullable */
+  trialEndsAt?: string | null;
   plan: SubscriptionPlan;
   invoiceUsage: number;
   quotationUsage: number;

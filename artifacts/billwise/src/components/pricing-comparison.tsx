@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { BILLING_PLANS, DOCUMENT_TEMPLATES, PRO_PRICING } from "@workspace/api-zod/plans";
+import { BILLING_PLANS, DOCUMENT_TEMPLATES, PRO_PRICING, PRO_TRIAL_DAYS } from "@workspace/api-zod/plans";
 import { Check, Clock3, FileText, LockKeyhole, Sparkles } from "lucide-react";
 import "./pricing-comparison.css";
 
 type PricingComparisonProps = {
   currentPlan?: "free" | "pro";
-  entitlementStatus?: "free" | "active" | "expired";
+  entitlementStatus?: "free" | "active" | "trialing" | "expired";
 };
 
 const commonFeatures = [
@@ -28,7 +28,7 @@ export default function PricingComparison({ currentPlan, entitlementStatus }: Pr
         <div className="pricing-heading-row">
           <div>
             <h2 id="pricing-title">Start free.<br /><span>Grow when you’re ready.</span></h2>
-            <p>Professional GST documents for one business and one owner. Pick the plan that fits the way you work.</p>
+            <p>New businesses start with {PRO_TRIAL_DAYS} days of Pro free when their workspace is created. No card required. Afterwards, switch automatically to Free unless you have paid for Pro.</p>
           </div>
           <div className="pricing-cadence" role="group" aria-label="Pro billing cadence">
             <button type="button" aria-pressed={cadence === "monthly"} onClick={() => setCadence("monthly")} data-testid="button-billing-monthly">Monthly</button>
@@ -49,7 +49,7 @@ export default function PricingComparison({ currentPlan, entitlementStatus }: Pr
             <span className="plan-status plan-status-available"><span />Available now</span>
           </div>
           <div className="pricing-price"><span className="price-zero">₹0</span><span className="price-period">/ month</span></div>
-          <p className="pricing-price-note">No card. No trial clock.</p>
+          <p className="pricing-price-note">Available without a card. Your fallback after the trial.</p>
           <div className="pricing-limit">
             <FileText aria-hidden="true" />
             <span><strong>{BILLING_PLANS.free.monthlyLimit} invoices</strong> and <strong>{BILLING_PLANS.free.monthlyLimit} quotations</strong> each month</span>
@@ -71,7 +71,7 @@ export default function PricingComparison({ currentPlan, entitlementStatus }: Pr
               <div className="pricing-plan-label">For a growing workload</div>
               <h3>Pro</h3>
             </div>
-            <span className="plan-status plan-status-coming"><Clock3 aria-hidden="true" />Coming soon</span>
+            <span className="plan-status plan-status-coming"><Clock3 aria-hidden="true" />{PRO_TRIAL_DAYS}-day free trial</span>
           </div>
           <div className="pricing-price" aria-live="polite" data-testid="text-pro-price">
             <span className="price-amount">₹{price}</span><span className="price-period">/ {cadence === "monthly" ? "month" : "year"}</span>
@@ -92,10 +92,10 @@ export default function PricingComparison({ currentPlan, entitlementStatus }: Pr
           </ul>
           <div className="coming-soon-note" role="status" data-testid="status-pro-coming-soon">
             <LockKeyhole aria-hidden="true" />
-            <span><strong>Not available to buy yet.</strong> Pro cannot be purchased or activated today. Nothing will be charged.</span>
+            <span><strong>Paid checkout is coming soon.</strong> New businesses receive one {PRO_TRIAL_DAYS}-day trial automatically. Existing businesses do not receive a new trial. No automatic charges; when the trial ends, unpaid businesses return to Free.</span>
           </div>
           {currentPlan === "pro" && <div className="current-plan-note" data-testid="status-current-pro">
-            {entitlementStatus === "expired" ? "Pro access has expired" : entitlementStatus === "active" ? "Your current plan" : "Pro plan"}
+            {entitlementStatus === "expired" ? "Pro access has expired" : entitlementStatus === "trialing" ? "Your free Pro trial" : entitlementStatus === "active" ? "Your current plan" : "Pro plan"}
           </div>}
         </article>
       </div>
@@ -108,7 +108,7 @@ export default function PricingComparison({ currentPlan, entitlementStatus }: Pr
 
       <div className="pricing-usage-note">
         <div className="usage-note-mark">i</div>
-        <p><strong>Your records stay yours.</strong> Existing invoices and quotations remain accessible after a limit is reached or Pro expires. Expired Pro returns to the Free allowance; only new creation is blocked when that monthly allowance is used.</p>
+        <p><strong>Your records stay yours.</strong> Existing invoices and quotations keep their appearance after Pro expires. Free allows {BILLING_PLANS.free.monthlyLimit} of each per calendar month, including documents created during the trial. Trial expiry does not reset usage; only new creation is blocked when the Free allowance is used.</p>
       </div>
     </section>
   );

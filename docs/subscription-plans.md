@@ -10,7 +10,11 @@
 
 ## Entitlements are server-owned
 
-Public workspace/document inputs cannot set plan, subscription dates or presentation permissions. Existing bare `plan: "pro"` values do not grant access. No activation endpoint, payment-success flow or public plan switch exists.
+Public workspace/document inputs cannot set plan, trial/subscription dates or presentation permissions. Existing bare `plan: "pro"` values do not grant access. No paid activation endpoint, payment-success flow or public plan switch exists.
+
+Only a newly created business workspace receives a server-created `_trial` record with `version: 1`, `startedAt` and `endsAt` exactly seven 24-hour days apart. It starts at workspace creation, not first invoice or later login. No card is required, and existing businesses are not backfilled. Updates preserve the record and repeated creation cannot restart a trial. Access is Pro while start <= now < end. At expiry, Free applies automatically unless a verified paid subscription is active. Active paid access takes precedence over the trial. This is evaluated on each server request; no scheduler, browser timer or database migration is needed.
+
+Trial usage counts towards the existing UTC calendar-month quota. Expiry never resets counters: a business that issued more than 10 invoices in its trial must wait for the next calendar month (or buy Pro once available) to create more invoices on Free. Reads, edits, payments, statements and existing issued presentation remain available.
 
 Future trusted billing code may store `_subscription` within the existing business JSON, with `plan: "pro"`, `status: "active"`, `currentPeriodStart` and `currentPeriodEnd` as valid UTC ISO instants. Access requires start <= now < end. Missing, invalid, future or expired records receive the Free allowance. This is an internal foundation, not an administrator UI or a request to edit production data.
 
@@ -30,7 +34,7 @@ New documents save a versioned presentation snapshot:
 
 ## Paid launch is not enabled
 
-Pricing is informational and clearly marked coming soon. Checkout remains unavailable, existing users are not upgraded and no money is collected. Free-only cancellation/refund wording remains accurate.
+Paid pricing is informational and checkout is clearly marked coming soon. A new workspace's seven-day trial is available without payment. Existing users are not upgraded, and no money is collected or automatically charged. Terms and cancellation disclosures explain the trial and automatic return to Free.
 
 Before enabling purchases:
 

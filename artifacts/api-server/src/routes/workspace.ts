@@ -7,6 +7,7 @@ import {
 import { sql } from "../db/connection";
 import { BillingError } from "../lib/billing-math";
 import { addActivity, businessView, type BusinessRow } from "../lib/billing-store";
+import { createProTrial } from "../lib/plan-entitlements";
 import { requireUser, requireBusiness, validateContact, type Context } from "./billing-context";
 
 const router = Router();
@@ -32,7 +33,8 @@ router.post("/workspace", async (req, res): Promise<void> => {
   const ctx = res.locals.billing as Context;
   const existing = await sql("bw_businesses").where("owner_id", ctx.userId).first();
   if (existing) throw new BillingError("You already have a business workspace.", 409);
-  const row: BusinessRow = { id: randomUUID(), owner_id: ctx.userId, data: JSON.stringify({ ...input, plan: "free" }), next_invoice: 1, next_quotation: 1, created_at: new Date().toISOString() };
+  const now = new Date();
+  const row: BusinessRow = { id: randomUUID(), owner_id: ctx.userId, data: JSON.stringify({ ...input, plan: "free", _trial: createProTrial(now) }), next_invoice: 1, next_quotation: 1, created_at: now.toISOString() };
   await sql.transaction(async (trx) => {
     await trx("bw_businesses").insert(row);
     await addActivity(trx, row.id, "Business workspace created", "business");
