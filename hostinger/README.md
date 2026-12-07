@@ -20,7 +20,10 @@ with equivalent build commands. The prepared directory has no workspace dependen
 
 - Build/install: `npm install` (the prepared bundle only, not this pnpm repository).
 - Start: `node dist/index.mjs`.
-- The host must inject `PORT`; the server does not listen on a second custom port.
+- The server uses the host's `PORT` when provided and otherwise defaults to 3000,
+  matching Hostinger's Express example. It listens on one port only. Confirm that
+  Hostinger routes to this port; do not replace a supplied host port with a fixed one.
+  Startup logs identify whether the port came from the environment or the default.
 - Node.js 22 or newer.
 - Set `NODE_ENV=production`, `DB_CLIENT=mysql2`, `STATIC_DIR=public`.
 - Set `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`.
