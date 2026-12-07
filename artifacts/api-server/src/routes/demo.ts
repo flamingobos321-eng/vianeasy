@@ -24,8 +24,9 @@ export function demoData() {
   const docs: Document[] = seeds.map((s, i) => {
     const input = {
       kind: i === 5 ? "quotation" as const : "invoice" as const, customerId: `demo-c${s.c}`,
-      date: day(s.age), dueDate: day(s.due), taxType: "same_state" as const, inclusive: false,
-      items: [{ name: s.name, hsn: "9983", quantity: 1, rate: s.rate, gstRate: 18 }], notes: "Fictional example. Read-only demo.",
+      date: day(s.age), dueDate: day(s.due), taxType: i === 3 ? "interstate" as const : "same_state" as const, inclusive: false,
+      items: [{ name: s.name, hsn: i === 1 ? "4820" : "9983", quantity: 1, rate: s.rate, gstRate: 18 }],
+      notes: "Fictional example. Read-only demo. The company and bank details are sample data, not valid for payments.",
     };
     const totals = calculate(input);
     const quotation = input.kind === "quotation";
@@ -42,7 +43,9 @@ export function demoData() {
     const invoices = docs.filter((d) => d.kind === "invoice" && d.customerId === `demo-c${i}`);
     return {
       id: `demo-c${i}`, name, email: `accounts@${["lotus", "greenfield", "coastal", "maple"][i]}.example`,
-      phone: "", stateCode: "29", balance: round(invoices.reduce((s, d) => s + d.balance, 0)),
+      phone: "", stateCode: i === 3 ? "27" : "29",
+      address: `${[24, 48, 72, 96][i]} Example ${["Studio Road", "Market Road", "Cafe Street", "Creative Park"][i]}\n${i === 3 ? "Mumbai, Maharashtra — 400001" : "Bengaluru, Karnataka — 560001"}`,
+      balance: round(invoices.reduce((s, d) => s + d.balance, 0)),
       invoiced: round(invoices.reduce((s, d) => s + d.total, 0)),
       paid: round(invoices.reduce((s, d) => s + d.paid, 0)), documentCount: invoices.length,
     };
