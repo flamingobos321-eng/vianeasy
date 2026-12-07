@@ -9,7 +9,7 @@
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "db:setup": "tsx src/db/migrate.ts",
-    "test": "tsx --test src/lib/billing.test.ts src/lib/business-logos.test.ts src/lib/server-port.test.ts"
+    "test": "tsx --test src/lib/billing.test.ts src/lib/business-logos.test.ts src/lib/server-port.test.ts ../../scripts/clerk-host.test.mjs"
   },
   "dependencies": {
     "@clerk/express": "^2.1.103",
