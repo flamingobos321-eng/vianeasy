@@ -1,6 +1,8 @@
 import { Link } from "wouter";
 import { ArrowRight, Check, Printer, Share2, Receipt, Landmark } from "lucide-react";
 import { Logo } from "@/components/bits";
+import { LegalLinks } from "@/components/legal-layout";
+import { OPERATOR } from "@/lib/legal-content";
 import CustomerTestimonials from "@/components/customer-testimonials";
 
 export default function Landing() {
@@ -104,7 +106,11 @@ export default function Landing() {
       <footer className="border-t">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-6 text-xs text-muted-foreground sm:flex-row">
           <Logo className="scale-90" />
-          <span>Built for Indian small businesses. Amounts in INR.</span>
+          <div className="space-y-3 text-center sm:text-right">
+            <LegalLinks className="justify-center sm:justify-end" />
+            <p>VianEasy is operated by {OPERATOR}.</p>
+            <p>Built for Indian small businesses. Amounts in INR.</p>
+          </div>
         </div>
       </footer>
     </div>

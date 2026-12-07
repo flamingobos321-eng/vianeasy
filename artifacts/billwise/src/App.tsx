@@ -27,6 +27,9 @@ import SettingsPage from "@/pages/settings";
 import PlansPage from "@/pages/plans";
 import PublicView from "@/pages/public-view";
 import DemoPage from "@/pages/demo";
+import LegalPage from "@/pages/legal";
+import { LegalLinks } from "@/components/legal-layout";
+import { legalPages, OPERATOR } from "@/lib/legal-content";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });
 
@@ -41,8 +44,14 @@ function PageMetadata() {
       "sign-in": "Sign in", "sign-up": "Create an account", view: "Shared document",
     };
     const section = location.split("/")[1] ?? "";
-    document.title = labels[section] ? `${labels[section]} — VianEasy` : "VianEasy — GST Billing Made Simple.";
-    document.querySelector('meta[name="robots"]')?.setAttribute("content", section ? "noindex, nofollow" : "index, follow");
+    const legal = legalPages.find((page) => page.path === location.replace(/\/$/, ""));
+    document.title = legal ? `${legal.title} — VianEasy` : labels[section] ? `${labels[section]} — VianEasy` : "VianEasy — GST Billing Made Simple.";
+    const description = legal?.description ?? "VianEasy — GST Billing Made Simple. Create GST invoices and quotations, record payments and track outstanding balances for your business.";
+    document.querySelector('meta[name="description"]')?.setAttribute("content", description);
+    document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
+    document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", description);
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", document.title);
+    document.querySelector('meta[name="robots"]')?.setAttribute("content", section && !legal ? "noindex, nofollow" : "index, follow");
     document.querySelector('meta[property="og:title"]')?.setAttribute("content", document.title);
   }, [location]);
   return null;
@@ -71,6 +80,8 @@ const clerkAppearance = {
   theme: shadcn,
   cssLayerName: "clerk",
   options: {
+    privacyPageUrl: `${basePath}/privacy-policy`,
+    termsPageUrl: `${basePath}/terms-of-service`,
     logoPlacement: "inside" as const,
     logoLinkUrl: basePath || "/",
     logoImageUrl: `${window.location.origin}${basePath}/wordmark.png`,
@@ -127,7 +138,13 @@ function AuthFrame({ children }: { children: ReactNode }) {
         </div>
         <span className="text-xs text-sidebar-foreground/50">Free for 10 invoices and 10 quotations a month.</span>
       </aside>
-      <div className="flex items-center justify-center px-4 py-10">{children}</div>
+      <div className="flex flex-col items-center justify-center gap-6 px-4 py-10">
+        {children}
+        <footer className="max-w-md text-center text-xs text-muted-foreground">
+          <LegalLinks className="justify-center" />
+          <p className="mt-3">VianEasy is operated by {OPERATOR}.</p>
+        </footer>
+      </div>
     </div>
   );
 }
@@ -236,6 +253,7 @@ function ClerkProviderWithRoutes() {
               <Route path="/sign-in/*?" component={SignInPage} />
               <Route path="/sign-up/*?" component={SignUpPage} />
               <Route path="/demo" component={DemoPage} />
+              {legalPages.map((page) => <Route key={page.path} path={page.path} component={LegalPage} />)}
               <Route path="/view/:token" component={PublicView} />
               <Route path="/onboarding" component={P.onboarding} />
               <Route path="/dashboard" component={P.dashboard} />

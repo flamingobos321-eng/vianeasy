@@ -1,0 +1,113 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Router, Route, Switch } from "wouter";
+import {
+  CONTACT_ADDRESS, CONTACT_EMAIL, LEGAL_DATE, LEGAL_DATE_ISO, OPERATOR, legalPages,
+} from "../src/lib/legal-content";
+
+const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const app = read("src/App.tsx");
+const content = legalPages.map((page) => `${page.introduction} ${page.sections.map((s) => `${s.heading} ${s.paragraphs.join(" ")}`).join(" ")}`).join(" ");
+
+describe("public legal information", () => {
+  it("publishes four complete pages at stable routes, including trailing-slash refresh URLs", () => {
+    assert.deepEqual(legalPages.map((page) => page.path), [
+      "/privacy-policy", "/terms-of-service", "/cancellation-refund-policy", "/contact",
+    ]);
+    for (const page of legalPages) {
+      assert.ok(page.description.length > 50);
+      assert.ok(page.sections.length >= 3);
+      assert.match(page.introduction, /VIAN TECHNOVATIONS LLP/);
+      for (const base of ["", "/billing"]) {
+        const renderRoute = (url: string) => renderToStaticMarkup(createElement(
+          Router, { base, ssrPath: `${base}${url}` },
+          createElement(Switch, null,
+            createElement(Route, { path: page.path }, "public legal page"),
+            createElement(Route, null, "not found")),
+        ));
+        assert.equal(renderRoute(page.path), "public legal page");
+        assert.equal(renderRoute(`${page.path}/`), "public legal page");
+        assert.equal(renderRoute(`${page.path}/other`), "not found");
+      }
+    }
+  });
+
+  it("keeps legal routes outside authentication and workspace gates", () => {
+    assert.match(app, /legalPages\.map\(\(page\) => <Route key=\{page\.path\} path=\{page\.path\} component=\{LegalPage\}/);
+    assert.doesNotMatch(app, /protectedPage\(LegalPage/);
+    const publicPage = read("src/pages/legal.tsx") + read("src/components/legal-layout.tsx");
+    assert.doesNotMatch(publicPage, /useGetWorkspace|useUser|useAuth|<Show|<Redirect|fetch\(/);
+    assert.match(app, /<WouterRouter base=\{basePath\}>/);
+    const server = readFileSync(new URL("../../api-server/src/app.ts", import.meta.url), "utf8");
+    assert.match(server, /app\.get\("\/\{\*splat\}"[\s\S]*?res\.sendFile\(path\.join\(webRoot, "index\.html"\)\)/);
+  });
+
+  it("uses the exact supplied operator, email and contact address without a contact form", () => {
+    assert.equal(OPERATOR, "VIAN TECHNOVATIONS LLP");
+    assert.equal(CONTACT_EMAIL, "hello@viantechnovations.com");
+    assert.equal(CONTACT_ADDRESS, "A-1103, Aksha Ambar, Moshi-Alandi Road, Dudulgaon, Pimpri-Chinchwad, Pune 413105");
+    const page = read("src/pages/legal.tsx");
+    assert.match(page, /href=\{`mailto:\$\{CONTACT_EMAIL\}`\}/);
+    assert.match(page, /Contact address: \{CONTACT_ADDRESS\}/);
+    assert.match(page, /<strong>\{OPERATOR\}<\/strong>/);
+    assert.doesNotMatch(page, /<form|<input|tel:/i);
+    assert.doesNotMatch(content, /registered office|phone|telephone|\+\d[\d\s-]{8,}/i);
+  });
+
+  it("contains final content and a fixed publication date, not visitor-relative dates", () => {
+    assert.equal(LEGAL_DATE, "7 December 2026");
+    assert.equal(LEGAL_DATE_ISO, "2026-12-07");
+    assert.doesNotMatch(content, /\bdraft\b|placeholder|lorem ipsum|example\.com|\bTODO\b|\bTBD\b|template|lawyer.approved|guaranteed compliant/i);
+    assert.match(read("src/pages/legal.tsx"), /date=\{LEGAL_DATE\}/);
+    assert.match(read("src/components/legal-layout.tsx"), /Effective/);
+    assert.match(read("src/components/legal-layout.tsx"), /Last updated/);
+  });
+
+  it("accurately distinguishes bookkeeping, free usage and unavailable subscriptions", () => {
+    for (const path of ["/terms-of-service", "/cancellation-refund-policy"]) {
+      const text = legalPages.find((page) => page.path === path)!.sections.flatMap((s) => s.paragraphs).join(" ");
+      assert.match(text, /10 invoices and 10 quotations per business per calendar month/);
+      assert.match(text, /Paid checkout is unavailable/);
+      assert.match(text, /no automatic recurring charges occur/i);
+      assert.match(text, /no VianEasy subscription fees (?:are )?presently refundable/i);
+      assert.match(text, /bookkeeping/);
+      assert.match(text, /cancelled.*count|cancelled records count/i);
+    }
+    assert.match(content, /not.*payment processor/);
+    assert.match(content, /Invoice Registration Portal \(IRP\)/);
+    assert.match(content, /mandatory.*rights/);
+  });
+
+  it("covers actual data, providers, sharing limitations and privacy requests", () => {
+    const text = legalPages[0].sections.flatMap((s) => s.paragraphs).join(" ");
+    for (const term of ["Clerk", "Hostinger", "MySQL", "Google Fonts", "Replit", "PostgreSQL", "App Storage", "bearer link", "WhatsApp", "UPI", "snapshots", "cookies", "backups", "under 18"]) {
+      assert.ok(text.includes(term), `missing privacy disclosure: ${term}`);
+    }
+    assert.match(text, /does not mean all production records.*stored by Replit/);
+    assert.match(text, /does not currently offer self-service share-link revocation/);
+    assert.match(text, /no self-service account-deletion or full-data-export/);
+    assert.match(text, /erasure is not guaranteed/);
+    assert.match(text, /We do not sell/);
+  });
+
+  it("exposes consistent links on landing, authentication and signed-in screens", () => {
+    for (const path of ["src/pages/landing.tsx", "src/components/app-shell.tsx", "src/App.tsx"]) {
+      const text = read(path);
+      assert.match(text, /<LegalLinks/);
+      assert.match(text, /VianEasy is operated by \{OPERATOR\}/);
+    }
+    const layout = read("src/components/legal-layout.tsx");
+    for (const page of legalPages) assert.ok(layout.includes(`href: "${page.path}"`));
+    assert.match(layout, /<Link[\s\S]*?href="\/"/);
+    assert.match(layout, /flex-wrap/);
+    assert.match(layout, /focus-visible:ring/);
+    assert.match(app, /privacyPageUrl: `\$\{basePath\}\/privacy-policy`/);
+    assert.match(app, /termsPageUrl: `\$\{basePath\}\/terms-of-service`/);
+    assert.match(app, /document\.title = legal \? `\$\{legal\.title\} — VianEasy`/);
+    assert.match(app, /legal\?\.description/);
+    assert.match(app, /section && !legal \? "noindex, nofollow" : "index, follow"/);
+  });
+});
