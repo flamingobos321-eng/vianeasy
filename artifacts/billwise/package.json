@@ -8,7 +8,9 @@
     "build": "vite build --config vite.config.ts",
     "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test:branding": "tsx --test tests/branding.test.ts"
+    "test:branding": "tsx --test tests/branding.test.ts",
+    "test:legal": "tsx --test tests/legal.test.ts",
+    "test:legal:browser": "node tests/legal-browser.mjs"
   },
   "devDependencies": {
     "@clerk/react": "^6.20.1",
