@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { ArrowRight, Printer, Share2, Receipt, Landmark } from "lucide-react";
+import { ArrowRight, Printer, Share2, Receipt, Landmark, FileSpreadsheet, MessageCircle, Download, Calculator } from "lucide-react";
 import { Logo } from "@/components/bits";
 import CustomerTestimonials from "@/components/customer-testimonials";
 import { LegalLinks } from "@/components/legal-layout";
@@ -85,6 +85,61 @@ export default function Landing() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="border-y border-[hsl(213_26%_88%)] bg-[hsl(210_42%_96%)]/70" aria-labelledby="month-end-heading" data-testid="section-monthly-register">
+        <div className="mx-auto grid max-w-6xl gap-9 px-5 py-14 md:grid-cols-[.82fr_1.18fr] md:items-center md:py-16">
+          <div>
+            <p className="eyebrow mb-3 text-primary">A clearer month-end</p>
+            <h2 id="month-end-heading" className="font-display text-3xl font-semibold leading-tight md:text-4xl">Know what came in.<br /><span className="text-primary">Know what is still due.</span></h2>
+            <p className="mt-4 max-w-lg text-muted-foreground">Record each payment against its invoice and keep the remaining balance visible. When it is time to review the month, export your register as a CSV for your own records or CA.</p>
+            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-foreground">
+              <span className="inline-flex items-center gap-2"><MessageCircle className="h-4 w-4 text-primary" /> WhatsApp when you choose</span>
+              <span className="inline-flex items-center gap-2"><Download className="h-4 w-4 text-primary" /> Print or save as PDF</span>
+            </div>
+            <p className="mt-3 text-xs text-muted-foreground">Sharing is always manual. VianEasy prepares the document or message; you decide when to send it.</p>
+          </div>
+          <div className="overflow-hidden rounded-xl border border-[hsl(213_26%_87%)] bg-card shadow-[0_18px_50px_-36px_hsl(212_45%_22%/.35)]">
+            <div className="flex items-center justify-between border-b px-4 py-3 sm:px-5">
+              <div>
+                <p className="text-xs font-semibold text-muted-foreground">EXAMPLE MONTHLY REGISTER</p>
+                <p className="mt-0.5 text-sm font-semibold">March · payment status</p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-[hsl(206_65%_95%)] px-2.5 py-1.5 text-xs font-semibold text-primary"><FileSpreadsheet className="h-3.5 w-3.5" /> CSV export</span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs" aria-label="Example monthly invoice register" data-testid="table-monthly-register">
+                <thead>
+                  <tr className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    <th scope="col" className="px-4 py-2.5 sm:px-5">Document</th>
+                    <th scope="col" className="px-2 py-2.5">Received</th>
+                    <th scope="col" className="px-4 py-2.5 text-right sm:px-5">Balance</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {[
+                ["INV-042 · Teak Interiors", "₹20,000", "₹11,594.50", "Part paid"],
+                ["INV-041 · Nila Electricals", "₹8,750", "₹0.00", "Paid"],
+                ["INV-039 · Aster Studio", "₹0", "₹6,490.00", "Unpaid"],
+                  ].map(([document, received, balance, status], index) => (
+                    <tr key={document} data-testid={`row-monthly-register-${index + 1}`}>
+                      <th scope="row" className="min-w-0 px-4 py-3 text-left font-medium sm:px-5">
+                        <span className="block truncate">{document}</span>
+                        <span className="mt-0.5 block text-[10px] font-normal text-muted-foreground sm:text-xs">{status}</span>
+                      </th>
+                      <td className="num whitespace-nowrap px-2 py-3 text-muted-foreground">{received}</td>
+                      <td className={`num whitespace-nowrap px-4 py-3 text-right font-semibold sm:px-5 ${balance === "₹0.00" ? "text-muted-foreground" : "text-foreground"}`}>{balance}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="flex items-center justify-between border-t bg-[hsl(210_38%_98%)] px-4 py-3 text-xs sm:px-5">
+              <span className="inline-flex items-center gap-2 text-muted-foreground"><Calculator className="h-4 w-4 text-primary" /> Balances update as payments are recorded</span>
+              <span className="num hidden font-semibold sm:inline">3 invoices</span>
+            </div>
+          </div>
+        </div>
       </section>
 
       <CustomerTestimonials />
