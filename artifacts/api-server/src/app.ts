@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { clerkMiddleware, getAuth } from "@clerk/express";
 import { rateLimit, ipKeyGenerator } from "express-rate-limit";
 import { publishableKeyFromHost } from "@clerk/shared/keys";
+import { canonicalClerkHost } from "./lib/clerk-host";
 import { ZodError } from "zod";
 import pinoHttp from "pino-http";
 import router from "./routes";
@@ -63,7 +64,7 @@ app.use((req, res, next) => {
   next();
 });
 app.use(clerkMiddleware((req) => ({
-  publishableKey: publishableKeyFromHost(getClerkProxyHost(req) ?? "", process.env.CLERK_PUBLISHABLE_KEY),
+  publishableKey: publishableKeyFromHost(canonicalClerkHost(getClerkProxyHost(req) ?? ""), process.env.CLERK_PUBLISHABLE_KEY),
 })));
 app.use("/api", rateLimit({
   windowMs: 60_000,
