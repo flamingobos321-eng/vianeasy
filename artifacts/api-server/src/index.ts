@@ -1,19 +1,9 @@
 import app from "./app";
 import { logger } from "./lib/logger";
+import { resolveServerPort } from "./lib/server-port";
 
 const rawPort = process.env["PORT"];
-
-if (!rawPort) {
-  throw new Error(
-    "PORT environment variable is required but was not provided.",
-  );
-}
-
-const port = Number(rawPort);
-
-if (Number.isNaN(port) || port <= 0) {
-  throw new Error(`Invalid PORT value: "${rawPort}"`);
-}
+const port = resolveServerPort(rawPort);
 
 app.listen(port, (err) => {
   if (err) {
@@ -21,5 +11,5 @@ app.listen(port, (err) => {
     process.exit(1);
   }
 
-  logger.info({ port }, "Server listening");
+  logger.info({ port, portSource: rawPort === undefined ? "default" : "environment" }, "Server listening");
 });
