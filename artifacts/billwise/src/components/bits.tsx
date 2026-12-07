@@ -4,20 +4,24 @@ import { STATUS_LABEL } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle } from "lucide-react";
+import { productBrandingAssetUrl } from "@/lib/product-branding-assets";
 
 export function Logo({ className, light }: { className?: string; light?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-2", className)}>
-      <svg viewBox="0 0 64 64" className="h-7 w-7 shrink-0" aria-hidden>
-        <rect width="64" height="64" rx="12" fill={light ? "#FFFFFF" : "#0467A4"} />
-        <path d="M18 14h22l8 8v28H18z" fill={light ? "#06375C" : "#FFFFFF"} />
-        <path d="M24 30h16M24 36h16M24 42h9" stroke={light ? "#FFFFFF" : "#0467A4"} strokeWidth="2.6" strokeLinecap="round" />
-        <circle cx="44" cy="46" r="9" fill="#0A9BC9" />
-        <path d="M40 46l3 3 5-6" stroke="#FFFFFF" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      <span className="flex flex-col">
-        <span className="font-display text-lg font-bold leading-tight tracking-tight">Vian<span className={light ? "" : "text-primary"}>Easy</span></span>
-        <span className="text-[10px] font-medium tracking-normal opacity-60">GST Billing Made Simple.</span>
+    <span
+      className={cn("inline-flex flex-col items-start gap-0.5", className)}
+      role="img"
+      aria-label="VianEasy — GST Billing Made Simple."
+    >
+      <span className={cn("inline-flex rounded-sm", light && "bg-white px-1.5 py-1")}>
+        <img
+          src={productBrandingAssetUrl("wordmark.png", import.meta.env.BASE_URL)}
+          alt=""
+          className="h-[30px] w-[134px] object-contain object-left"
+        />
+      </span>
+      <span className={cn("text-[10px] font-medium tracking-normal opacity-60", light && "text-sidebar-foreground")}>
+        GST Billing Made Simple.
       </span>
     </span>
   );
