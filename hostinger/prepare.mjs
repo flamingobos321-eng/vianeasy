@@ -21,6 +21,7 @@ for (const name of ["backup.mjs", "restore.mjs"]) {
 await cp(path.join(root, "hostinger/schema.sql"), path.join(out, "schema.sql"));
 await cp(path.join(root, "hostinger/README.md"), path.join(out, "README.md"));
 const source = JSON.parse(await readFile(path.join(root, "artifacts/api-server/package.json"), "utf8"));
+const workspace = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
 const deps = {};
 // Remaining imports are bundled by esbuild; these are deliberately external.
 for (const name of ["knex", "mysql2", "pg", "pino", "pino-pretty", "thread-stream", "sharp", "@google-cloud/storage", "google-auth-library"]) {
@@ -32,5 +33,7 @@ await writeFile(path.join(out, "package.json"), JSON.stringify({
   name: "billwise-hostinger", version: "1.0.0", private: true, type: "module",
   engines: { node: ">=22" }, scripts: { start: "node dist/index.mjs", backup: "node ops/backup.mjs" },
   dependencies: deps,
+  // npm installs this standalone package without pnpm's workspace overrides.
+  overrides: workspace.overrides,
 }, null, 2));
 process.stdout.write("Standalone upload prepared in generated-artifacts/hostinger-app\n");
