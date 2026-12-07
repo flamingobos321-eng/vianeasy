@@ -5,9 +5,13 @@
  * Billwise private business billing API. All money is INR, rounded to paise.
  * OpenAPI spec version: 1.0.0
  */
+import type { SubscriptionEntitlementStatus } from './subscriptionEntitlementStatus';
 import type { SubscriptionPlan } from './subscriptionPlan';
 
 export interface Subscription {
+  entitlementStatus?: SubscriptionEntitlementStatus;
+  /** @nullable */
+  proExpiresAt?: string | null;
   plan: SubscriptionPlan;
   invoiceUsage: number;
   quotationUsage: number;

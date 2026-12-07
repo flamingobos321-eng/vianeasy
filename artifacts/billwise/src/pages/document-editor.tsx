@@ -16,6 +16,8 @@ import { errMsg, inr, previewTotals, today, TAX_LABEL, MODE_LABEL } from "@/lib/
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { DocumentTemplatePicker } from "@/components/document-template-picker";
+import type { DocumentTemplate } from "@workspace/api-zod/plans";
 
 type Line = { key: number; name: string; hsn: string; quantity: string; rate: string; gstRate: string };
 const GST_RATES = ["0", "5", "12", "18", "28"];
@@ -45,6 +47,7 @@ export default function DocumentEditor() {
   const [inclusive, setInclusive] = useState(false);
   const [lines, setLines] = useState<Line[]>([newLine()]);
   const [notes, setNotes] = useState("");
+  const [template, setTemplate] = useState<DocumentTemplate>("standard");
   const [initialPayment, setInitialPayment] = useState("0");
   const [paymentMode, setPaymentMode] = useState<DocumentInputPaymentMode>("upi");
   const [errors, setErrors] = useState<string[]>([]);
@@ -55,6 +58,7 @@ export default function DocumentEditor() {
     const d = existing.data;
     if (d && init.current !== d.id) {
       init.current = d.id;
+      setTemplate(d.presentation?.template ?? "standard");
       setKind(d.kind); setCustomerId(d.customerId); setDate(d.date); setDueDate(d.dueDate);
       setTaxType(d.taxType); setTaxTouched(true); setInclusive(d.inclusive); setNotes(d.notes ?? "");
       setLines(d.items.map((it) => ({ key: ++k, name: it.name, hsn: it.hsn ?? "", quantity: String(it.quantity), rate: String(it.rate), gstRate: String(it.gstRate) })));
@@ -92,7 +96,7 @@ export default function DocumentEditor() {
     if (ip > t.total + 0.001) e.push("Initial payment cannot exceed the total.");
     setErrors(e);
     if (e.length) return;
-    const data: DocumentInput = { kind, customerId, date, dueDate, taxType, inclusive, items, notes: notes || undefined, initialPayment: ip, ...(ip > 0 ? { paymentMode } : {}) };
+    const data: DocumentInput = { template, kind, customerId, date, dueDate, taxType, inclusive, items, notes: notes || undefined, initialPayment: ip, ...(ip > 0 ? { paymentMode } : {}) };
     const opts = {
       onSuccess: (d: { id: string; number: string }) => { qc.invalidateQueries(); toast({ title: isEdit ? "Saved" : `${d.number} created` }); nav(`/documents/${d.id}`); },
       onError: (err: unknown) => setErrors([errMsg(err)]),
@@ -107,6 +111,7 @@ export default function DocumentEditor() {
 
   return (
     <>
+      <DocumentTemplatePicker value={template} onChange={setTemplate} locked={isEdit} />
       <Link href={isEdit ? `/documents/${id}` : kind === "quotation" ? "/quotations" : "/invoices"} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Back</Link>
       <PageHeader eyebrow={isEdit ? existing.data?.number : "Draft"} title={isEdit ? `Edit ${label}` : `New ${label}`}>
         {!isEdit && (

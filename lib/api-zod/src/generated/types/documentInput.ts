@@ -8,9 +8,11 @@
 import type { DocumentInputKind } from './documentInputKind';
 import type { DocumentInputPaymentMode } from './documentInputPaymentMode';
 import type { DocumentInputTaxType } from './documentInputTaxType';
+import type { DocumentInputTemplate } from './documentInputTemplate';
 import type { LineInput } from './lineInput';
 
 export interface DocumentInput {
+  template?: DocumentInputTemplate;
   kind: DocumentInputKind;
   customerId: string;
   /** @pattern ^\d{4}-\d{2}-\d{2}$ */

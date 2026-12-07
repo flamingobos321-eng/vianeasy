@@ -3,10 +3,11 @@ import {
   GetDashboardResponse, GetActivityResponse, GetReportsQueryParams, GetReportsResponse, GetSubscriptionResponse,
 } from "@workspace/api-zod";
 import { sql } from "../db/connection";
-import { allDocuments, customerViews, businessView } from "../lib/billing-store";
+import { allDocuments, customerViews } from "../lib/billing-store";
 import { activeInvoices, dashboardSummary, monthlySeries, sumMoney } from "../lib/billing-summary";
 import { today, BillingError } from "../lib/billing-math";
 import { requireUser, requireBusiness, businessId, type Context } from "./billing-context";
+import { resolveEntitlement, usageWindow } from "../lib/plan-entitlements";
 
 const router = Router();
 router.use(["/dashboard", "/activity", "/reports", "/subscription"], requireUser, requireBusiness);
@@ -36,11 +37,12 @@ router.get("/reports", async (req, res): Promise<void> => {
 });
 router.get("/subscription", async (_req, res): Promise<void> => {
   const ctx = res.locals.billing as Context;
-  const period = today().slice(0, 7);
+  const window = usageWindow();
+  const entitlement = resolveEntitlement(JSON.parse(ctx.business!.data));
   const usage = await sql("bw_documents").where("business_id", ctx.business!.id)
-    .where("created_at", ">=", `${period}-01`).select("kind").count({ count: "*" }).groupBy("kind") as { kind: string; count: string | number }[];
+    .where("created_at", ">=", window.start).where("created_at", "<", window.end).select("kind").count({ count: "*" }).groupBy("kind") as { kind: string; count: string | number }[];
   res.json(GetSubscriptionResponse.parse({
-    plan: businessView(ctx.business!).plan, period, limit: 10,
+    ...entitlement, period: window.period,
     invoiceUsage: Number(usage.find((u) => u.kind === "invoice")?.count ?? 0),
     quotationUsage: Number(usage.find((u) => u.kind === "quotation")?.count ?? 0),
     checkoutAvailable: false,

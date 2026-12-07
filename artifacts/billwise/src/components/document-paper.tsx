@@ -2,6 +2,8 @@ import type { Business, CustomerInput, Document } from "@workspace/api-client-re
 import { basePath, fmtDate, inr, stateName, TAX_LABEL, MODE_LABEL } from "@/lib/format";
 import { StatusPill } from "@/components/bits";
 import { CompanyBankDetails } from "./company-bank-details";
+import { DocumentAttribution } from "./document-attribution";
+import styles from "./document-templates.module.css";
 
 type BizLike = Partial<Business> & { name: string };
 
@@ -12,18 +14,18 @@ export function DocumentPaper({ doc, business, customer }: { doc: Document; busi
     ? `upi://pay?pa=${encodeURIComponent(business.upiId)}&pn=${encodeURIComponent(business.name)}&am=${doc.balance.toFixed(2)}&cu=INR&tn=${encodeURIComponent(doc.number)}`
     : null;
   return (
-    <article className="print-sheet relative mx-auto max-w-[820px] overflow-hidden rounded-lg border bg-card text-card-foreground shadow-[0_30px_60px_-40px_hsl(228_40%_14%/.5)]" data-testid="doc-paper">
-      <div className="h-1.5 bg-[linear-gradient(90deg,hsl(var(--primary))_0_70%,hsl(var(--accent))_70%)]" />
+    <article className={`${styles.sheet} print-sheet relative mx-auto max-w-[820px] overflow-hidden rounded-lg border bg-card text-card-foreground shadow-[0_30px_60px_-40px_hsl(228_40%_14%/.5)]`} data-template={doc.presentation?.template ?? "standard"} data-testid="doc-paper">
+      <div data-document-accent className="h-1.5 bg-[linear-gradient(90deg,hsl(var(--primary))_0_70%,hsl(var(--accent))_70%)]" />
       {doc.status === "cancelled" && (
         <div className="stamp pointer-events-none absolute right-10 top-24 rounded px-4 py-1 font-display text-2xl font-bold uppercase text-accent/70">Cancelled</div>
       )}
       {doc.status === "paid" && (
         <div className="stamp pointer-events-none absolute right-10 top-24 rounded px-4 py-1 font-display text-2xl font-bold uppercase text-[hsl(160_45%_30%)]/70">Paid</div>
       )}
-      <div className="grid gap-6 p-6 sm:grid-cols-2 sm:p-10">
+      <div data-document-header data-document-section className="grid gap-6 p-6 sm:grid-cols-2 sm:p-10">
         <div>
           {business?.logoUrl && <img src={`${basePath}${business.logoUrl}`} alt={`${business.name} logo`} className="mb-4 max-h-20 max-w-[220px] object-contain object-left" loading="eager" data-testid="image-document-business-logo" />}
-          <div className="font-display text-2xl font-semibold">{business?.name ?? "—"}</div>
+          <div data-business-name className="font-display text-2xl font-semibold">{business?.name ?? "—"}</div>
           <div className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{business?.address}</div>
           <div className="mt-2 space-y-0.5 text-xs text-muted-foreground">
             {business?.gstin && <div>GSTIN <span className="num text-foreground">{business.gstin}</span></div>}
@@ -70,7 +72,7 @@ export function DocumentPaper({ doc, business, customer }: { doc: Document; busi
           </tbody>
         </table>
       </div>
-      <div className="grid gap-6 p-6 sm:grid-cols-[1fr_300px] sm:p-10">
+      <div data-document-section className="grid gap-6 p-6 sm:grid-cols-[1fr_300px] sm:p-10">
         <div className="space-y-3 text-sm">
           <CompanyBankDetails business={business} />
           <div className="text-xs text-muted-foreground">{TAX_LABEL[doc.taxType]} · rates {doc.inclusive ? "inclusive" : "exclusive"} of GST</div>
@@ -96,7 +98,10 @@ export function DocumentPaper({ doc, business, customer }: { doc: Document; busi
           {!isQuote && <><Row k="Paid" v={inr(doc.paid)} /><div className="flex justify-between font-semibold text-accent"><dt className="font-sans">Balance due</dt><dd data-testid="text-doc-balance">{inr(doc.balance)}</dd></div></>}
         </dl>
       </div>
-      <div className="border-t px-6 py-3 text-[10px] uppercase tracking-[0.18em] text-muted-foreground sm:px-10">Computer-generated document · prepared with VianEasy</div>
+      {(doc.presentation?.showAttribution || !doc.presentation || isQuote) && <footer className="border-t px-6 py-3 text-[10px] text-muted-foreground sm:px-10">
+        {doc.presentation?.showAttribution ? <DocumentAttribution /> : !doc.presentation ? <span>Computer-generated document · prepared with VianEasy</span> : null}
+        {isQuote && doc.presentation && <p>Quotation — not a tax invoice; not valid for input tax credit</p>}
+      </footer>}
     </article>
   );
 }

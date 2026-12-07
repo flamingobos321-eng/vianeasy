@@ -457,6 +457,7 @@ components:
       type: object
       required: [kind, customerId, date, dueDate, taxType, inclusive, items]
       properties:
+        template: { type: string, enum: [standard, classic, compact] }
         kind: { type: string, enum: [invoice, quotation] }
         customerId: { type: string }
         date: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
@@ -497,6 +498,7 @@ components:
         - type: object
           required: [id, number, customerName, status, subtotal, cgst, sgst, igst, total, paid, balance, token, payments]
           properties:
+            presentation: { $ref: "#/components/schemas/DocumentPresentation" }
             id: { type: string }
             number: { type: string }
             customerName: { type: string }
@@ -514,6 +516,13 @@ components:
             payments:
               type: array
               items: { $ref: "#/components/schemas/Payment" }
+    DocumentPresentation:
+      type: object
+      required: [version, template, showAttribution]
+      properties:
+        version: { type: integer, enum: [1] }
+        template: { type: string, enum: [standard, classic, compact] }
+        showAttribution: { type: boolean }
     Activity:
       type: object
       required: [id, text, date, type]
@@ -553,6 +562,7 @@ components:
       type: object
       required: [customer, documents, total, paid, balance]
       properties:
+        showAttribution: { type: boolean }
         customer: { $ref: "#/components/schemas/Customer" }
         documents:
           type: array
@@ -581,6 +591,8 @@ components:
       type: object
       required: [plan, invoiceUsage, quotationUsage, limit, period, checkoutAvailable]
       properties:
+        entitlementStatus: { type: string, enum: [free, active, expired] }
+        proExpiresAt: { type: ["string", "null"] }
         plan: { type: string, enum: [free, pro] }
         invoiceUsage: { type: integer }
         quotationUsage: { type: integer }

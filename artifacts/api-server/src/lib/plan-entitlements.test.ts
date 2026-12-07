@@ -1,0 +1,206 @@
+import { after, test } from "node:test";
+import assert from "node:assert/strict";
+import { randomBytes, randomUUID } from "node:crypto";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import { readFile } from "node:fs/promises";
+import { build } from "esbuild";
+import type { Router } from "express";
+import { CreateDocumentBody, CreateWorkspaceBody, UpdateWorkspaceBody, type DocumentInput } from "@workspace/api-zod";
+import { BILLING_PLANS, PRO_PRICING } from "@workspace/api-zod/plans";
+import { resolveEntitlement, usageWindow } from "./plan-entitlements";
+import { sql } from "../db/connection";
+import { businessView, createDocument, createInTransaction, documentView, type BusinessRow, type DocumentRow } from "./billing-store";
+import { today } from "./billing-math";
+import documentsRouter from "../routes/documents";
+import insightsRouter from "../routes/insights";
+import customersRouter from "../routes/customers";
+
+after(async () => { await sql.destroy(); });
+const activeSubscription = () => ({
+  plan: "pro", status: "active",
+  currentPeriodStart: new Date(Date.now() - 86400000).toISOString(),
+  currentPeriodEnd: new Date(Date.now() + 86400000).toISOString(),
+});
+
+// Execute real final route handlers with isolated fixture contexts. Production
+// auth middleware is not changed or bypassed in any running application.
+async function handle(router: Router, path: string, method: string, business: BusinessRow, body = {}, params = {}) {
+  const route = (router as any).stack.find((layer: any) => layer.route?.path === path && layer.route.methods[method])?.route;
+  assert.ok(route, `${method} ${path}`);
+  let result: any;
+  const response: any = { locals: { billing: { userId: business.owner_id, business } },
+    json(value: unknown) { result = value; return response; }, status() { return response; }, setHeader() {} };
+  await route.stack.at(-1).handle({ body, params, query: {} }, response, (error: unknown) => { if (error) throw error; });
+  return result;
+}
+
+async function fixture(run: (business: BusinessRow, input: DocumentInput) => Promise<void>) {
+  const id = randomUUID(), customerId = randomUUID();
+  const business: BusinessRow = {
+    id, owner_id: `plan-test-${id}`, data: JSON.stringify({ name: "Plan test business", stateCode: "29", plan: "free" }),
+    next_invoice: 1, next_quotation: 1, created_at: new Date().toISOString(),
+  };
+  try {
+    await sql("bw_businesses").insert(business);
+    await sql("bw_customers").insert({ id: customerId, business_id: id, name: "Plan test buyer", data: JSON.stringify({ name: "Plan test buyer", stateCode: "29" }) });
+    await run(business, { kind: "invoice", customerId, date: today(), dueDate: today(), taxType: "no_gst", inclusive: false,
+      items: [{ name: "Service", quantity: 1, rate: 100, gstRate: 0 }] });
+  } finally {
+    for (const table of ["bw_activity", "bw_payments", "bw_documents", "bw_customers"]) await sql(table).where("business_id", id).delete();
+    await sql("bw_businesses").where("id", id).delete();
+  }
+}
+
+async function setPro(business: BusinessRow, expired = false) {
+  const sub = activeSubscription();
+  if (expired) {
+    sub.currentPeriodStart = new Date(Date.now() - 172800000).toISOString();
+    sub.currentPeriodEnd = new Date(Date.now() - 86400000).toISOString();
+  }
+  business.data = JSON.stringify({ ...JSON.parse(business.data), _subscription: sub });
+  await sql("bw_businesses").where("id", business.id).update({ data: business.data });
+}
+
+test("approved prices, effective entitlements, exact expiry boundaries and UTC month windows", () => {
+  assert.equal(PRO_PRICING.monthly * 12 - PRO_PRICING.yearly, PRO_PRICING.annualSaving);
+  assert.equal(BILLING_PLANS.pro.monthlyLimit, 200);
+  assert.equal(resolveEntitlement({ plan: "pro" }).plan, "free");
+  const sub = { plan: "pro", status: "active", currentPeriodStart: "2026-12-01T00:00:00.000Z", currentPeriodEnd: "2027-01-01T00:00:00.000Z" };
+  assert.equal(resolveEntitlement({ _subscription: sub }, new Date(sub.currentPeriodStart)).plan, "pro");
+  assert.equal(resolveEntitlement({ _subscription: sub }, new Date(sub.currentPeriodEnd)).entitlementStatus, "expired");
+  assert.equal(resolveEntitlement({ _subscription: sub }, new Date("2026-11-30T23:59:59Z")).plan, "free");
+  for (const bad of [{ ...sub, status: "cancelled" }, { ...sub, currentPeriodEnd: "invalid" }, { ...sub, currentPeriodEnd: "2027-02-30T00:00:00Z" }, { ...sub, currentPeriodEnd: sub.currentPeriodStart }]) {
+    assert.equal(resolveEntitlement({ _subscription: bad }, new Date("2026-12-02")).plan, "free");
+  }
+  assert.deepEqual(usageWindow(new Date("2026-12-31T23:59:59Z")), {
+    start: "2026-12-01T00:00:00.000Z", end: "2027-01-01T00:00:00.000Z", period: "2026-12",
+  });
+});
+
+test("client input cannot grant Pro, expiry or attribution privileges", () => {
+  const body = { name: "Test business", stateCode: "29", plan: "pro", _subscription: activeSubscription() };
+  for (const schema of [CreateWorkspaceBody, UpdateWorkspaceBody]) {
+    const parsed = schema.parse(body);
+    assert.equal("plan" in parsed, false);
+    assert.equal("_subscription" in parsed, false);
+  }
+  const parsed = CreateDocumentBody.parse({ kind: "invoice", customerId: "id", date: today(), dueDate: today(), taxType: "no_gst", inclusive: false,
+    items: [{ name: "Service", quantity: 1, rate: 100, gstRate: 0 }], presentation: { showAttribution: false, template: "classic" } });
+  assert.equal("presentation" in parsed, false);
+  assert.equal(CreateDocumentBody.safeParse({ ...parsed, template: "unknown" }).success, false);
+});
+
+test("Free quota is atomic, per kind and per creation month, including cancelled documents", async () => {
+  await fixture(async (business, input) => {
+    const first = await createDocument(business.id, input);
+    const old = { ...first, id: randomUUID(), token: randomBytes(32).toString("hex"), number: "OLD", created_at: "2020-01-01T00:00:00.000Z" };
+    const future = { ...old, id: randomUUID(), token: randomBytes(32).toString("hex"), number: "FUTURE", created_at: "2099-01-01T00:00:00.000Z" };
+    await sql("bw_documents").insert([old, future]);
+    await Promise.all(Array.from({ length: 8 }, () => createDocument(business.id, input)));
+    await sql("bw_documents").where("id", first.id).update({ state: "cancelled" });
+    const results = await Promise.allSettled([createDocument(business.id, input), createDocument(business.id, input)]);
+    assert.equal(results.filter((result) => result.status === "fulfilled").length, 1);
+    const count = await sql("bw_documents").where("business_id", business.id).where("created_at", ">=", usageWindow().start).where("created_at", "<", usageWindow().end).count({ count: "*" }).first();
+    assert.equal(Number(count?.count), 10);
+    const quote = await createDocument(business.id, { ...input, kind: "quotation" });
+    assert.equal(documentView(quote).presentation?.showAttribution, true);
+    const usage = await handle(insightsRouter, "/subscription", "get", business);
+    assert.equal(usage.invoiceUsage, 10); assert.equal(usage.quotationUsage, 1); assert.equal(usage.limit, 10);
+    assert.equal(usage.checkoutAvailable, false);
+    await assert.rejects(handle(documentsRouter, "/documents/:id/action", "post", business, { action: "convert" }, { id: quote.id }), /allowance/);
+    await assert.rejects(handle(documentsRouter, "/documents/:id/action", "post", business, { action: "copy" }, { id: first.id }), /allowance/);
+    // Quota blocks creation, not reads, edits or manual payments.
+    const row = await sql<DocumentRow>("bw_documents").where("business_id", business.id).whereNot("id", first.id).where("number", "like", "INV-%").first();
+    const edited = await handle(documentsRouter, "/documents/:id", "put", business, { ...input, notes: "Allowed at quota", template: "classic" }, { id: row!.id });
+    assert.equal(edited.presentation.template, "standard");
+    const payment = await handle(documentsRouter, "/documents/:id/payments", "post", business, { amount: 1, mode: "cash", date: today() }, { id: row!.id });
+    assert.equal(payment.paid, 1);
+    const publicView = await handle(documentsRouter, "/public/documents/:token", "get", business, {}, { token: row!.token });
+    assert.equal(publicView.document.presentation.showAttribution, true);
+    assert.equal(publicView.document.payments[0].note, undefined);
+  });
+});
+
+test("Pro is capped at 200, expiry downgrades creation only, issued branding survives edit/copy/conversion", async () => {
+  await fixture(async (business, input) => {
+    await assert.rejects(createDocument(business.id, { ...input, template: "classic" }), /active Pro/);
+    await setPro(business);
+    assert.equal(businessView(business).plan, "pro");
+    const first = await createDocument(business.id, { ...input, template: "classic" });
+    const compact = await createDocument(business.id, { ...input, template: "compact", kind: "quotation" });
+    assert.deepEqual(documentView(first).presentation, { version: 1, template: "classic", showAttribution: false });
+    // Fill to 199 with fixture-only inserts, then race the final two creations.
+    const rows = Array.from({ length: 198 }, (_, i) => ({ ...first, id: randomUUID(), token: randomBytes(32).toString("hex"), number: `SEED-${i}` }));
+    await sql("bw_documents").insert(rows);
+    const results = await Promise.allSettled([createDocument(business.id, input), createDocument(business.id, input)]);
+    assert.equal(results.filter((result) => result.status === "fulfilled").length, 1);
+    assert.equal((await handle(insightsRouter, "/subscription", "get", business)).limit, 200);
+    const statement = await handle(customersRouter, "/customers/:id/statement", "get", business, {}, { id: input.customerId });
+    assert.equal(statement.showAttribution, false);
+    await setPro(business, true);
+    const usage = await handle(insightsRouter, "/subscription", "get", business);
+    assert.equal(usage.plan, "free"); assert.equal(usage.entitlementStatus, "expired"); assert.equal(usage.limit, 10);
+    await assert.rejects(createDocument(business.id, input), /allowance/);
+    const edited = await handle(documentsRouter, "/documents/:id", "put", business, { ...input, template: "standard", notes: "After expiry" }, { id: first.id });
+    assert.equal(edited.presentation.template, "classic"); assert.equal(edited.presentation.showAttribution, false);
+    const publicView = await handle(documentsRouter, "/public/documents/:token", "get", business, {}, { token: first.token });
+    assert.equal(publicView.document.presentation.showAttribution, false);
+    assert.equal((await handle(customersRouter, "/customers/:id/statement", "get", business, {}, { id: input.customerId })).showAttribution, true);
+    // A fresh quotation copy uses Free attribution and Standard, not old paid rights.
+    const copied = await handle(documentsRouter, "/documents/:id/action", "post", business, { action: "copy" }, { id: compact.id });
+    assert.deepEqual(copied.presentation, { version: 1, template: "standard", showAttribution: true });
+    // Quota resets by creation month, even if document date remains historical.
+    await sql("bw_documents").where("business_id", business.id).where("kind", "invoice").update({ created_at: "2020-01-01T00:00:00.000Z" });
+    const converted = await handle(documentsRouter, "/documents/:id/action", "post", business, { action: "convert" }, { id: compact.id });
+    assert.equal(converted.kind, "invoice"); assert.equal(converted.presentation.showAttribution, true);
+    const again = await handle(documentsRouter, "/documents/:id/action", "post", business, { action: "convert" }, { id: compact.id });
+    assert.equal(again.id, converted.id);
+    // A tenant other than the fixture cannot read or modify the issued document.
+    await assert.rejects(handle(documentsRouter, "/documents/:id", "get", { ...business, id: randomUUID() }, {}, { id: first.id }), /not found/);
+  });
+});
+
+test("legacy documents stay unversioned after edits, even when business plan changes", async () => {
+  await fixture(async (business, input) => {
+    const first = await createDocument(business.id, input);
+    const data = JSON.parse(first.data); delete data.presentation; delete data.template;
+    await sql("bw_documents").where("id", first.id).update({ data: JSON.stringify(data) });
+    await setPro(business);
+    const edited = await handle(documentsRouter, "/documents/:id", "put", business, { ...input, template: "compact" }, { id: first.id });
+    assert.equal(edited.presentation, undefined); assert.equal(edited.template, undefined);
+    // Internal callers also acquire the business lock; no unguarded quota path.
+    const second = await sql.transaction((trx) => createInTransaction(trx, business, input));
+    assert.equal(documentView(second).presentation?.showAttribution, false);
+  });
+});
+
+test("all templates render identical financial content and correct new/legacy attribution", async () => {
+  const frontend = fileURLToPath(new URL("../../../billwise/", import.meta.url));
+  const built = await build({
+    stdin: { contents: `import {createElement} from "react";import {renderToStaticMarkup} from "react-dom/server";
+      import {DocumentPaper} from "./src/components/document-paper";import Pricing from "./src/components/pricing-comparison";
+      export const render=(doc)=>renderToStaticMarkup(createElement(DocumentPaper,{doc,business:{name:"Example Company",bankAccountNumber:"000001"}}));
+      export const pricing=()=>renderToStaticMarkup(createElement(Pricing));`, resolveDir: frontend, loader: "tsx" },
+    bundle: true, platform: "node", format: "cjs", write: false, jsx: "automatic",
+    tsconfig: `${frontend}tsconfig.json`, outdir: "/tmp/plan-render-tests", define: { "import.meta.env.BASE_URL": '"/"' },
+  });
+  const module = { exports: {} as { render: (doc: unknown) => string; pricing: () => string } };
+  new Function("require", "module", "exports", built.outputFiles.find((file) => file.path.endsWith(".js"))!.text)(createRequire(import.meta.url), module, module.exports);
+  const doc = { id: "id", kind: "invoice", status: "unpaid", number: "INV-TEST", customerName: "Buyer", date: today(), dueDate: today(),
+    taxType: "no_gst", inclusive: false, total: 100, subtotal: 100, cgst: 0, sgst: 0, igst: 0, paid: 0, balance: 100,
+    items: [{ name: "Service", quantity: 1, rate: 100, gstRate: 0 }], payments: [] };
+  for (const template of ["standard", "classic", "compact"]) {
+    const html = module.exports.render({ ...doc, presentation: { version: 1, template, showAttribution: false } });
+    assert.ok(html.includes(`data-template="${template}"`)); assert.ok(html.includes("INV-TEST")); assert.ok(html.includes("100.00"));
+    assert.ok(html.includes("000001")); assert.ok(!html.includes("Created with VianEasy")); assert.ok(!html.includes("Prepared with VianEasy"));
+  }
+  assert.ok(module.exports.render({ ...doc, presentation: { version: 1, template: "standard", showAttribution: true } }).includes("Created with VianEasy"));
+  assert.match(module.exports.render(doc), /prepared with VianEasy/i);
+  assert.ok(module.exports.render({ ...doc, kind: "quotation", presentation: { version: 1, template: "classic", showAttribution: false } }).includes("not valid for input tax credit"));
+  const pricing = module.exports.pricing();
+  for (const text of ["₹99", "applicable GST", "Coming soon", "Nothing will be charged", "200 invoices", "10 invoices"]) assert.ok(pricing.includes(text), text);
+  const component = await readFile(`${frontend}src/components/pricing-comparison.tsx`, "utf8");
+  assert.ok(component.includes('setCadence("yearly")')); assert.ok(component.includes("PRO_PRICING.yearly"));
+  assert.ok(!/two months free|2 months free/i.test(pricing));
+});

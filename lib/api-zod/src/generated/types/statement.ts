@@ -9,6 +9,7 @@ import type { Customer } from './customer';
 import type { Document } from './document';
 
 export interface Statement {
+  showAttribution?: boolean;
   customer: Customer;
   documents: Document[];
   total: number;

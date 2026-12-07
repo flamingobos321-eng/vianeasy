@@ -84,6 +84,7 @@ export const legalPages: LegalPageContent[] = [
       ] },
       { heading: "Free allowance and no platform charges", paragraphs: [
         "The current Free plan allows 10 invoices and 10 quotations per business per calendar month. Copies and cancelled records count towards usage. Limits reset each calendar month; cancellation does not restore the allowance used. Creating a document may be blocked once its monthly limit is reached.",
+        "New Free invoices and quotations include a small VianEasy attribution, and current Free customer statements include it as well. Your own business logo and details remain available. Issued documents retain their saved presentation; reaching a usage limit does not remove access to existing records. Pro pricing may be displayed for information, but Pro cannot currently be purchased or activated.",
         "No paid subscriptions are currently sold. Paid checkout is unavailable, no automatic recurring charges occur, and recording a customer payment does not purchase a VianEasy plan. There are no VianEasy subscription fees presently refundable. Any future paid offering would require separately disclosed pricing and applicable terms before purchase; these terms do not authorise a future charge.",
       ] },
       { heading: "Customer payments and disputes", paragraphs: [
