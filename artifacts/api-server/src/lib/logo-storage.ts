@@ -33,7 +33,7 @@ export async function issueLogoUpload(businessId: string, uploadId: string) {
       uploadUrl: `/api/workspace/logo/uploads/${uploadId}`,
     };
   }
-  const uploadUrl = await objects.getObjectEntityUploadURL();
+  const uploadUrl = await objects.getObjectEntityUploadURL(`uploads/logo-staging/${businessId}/${uploadId}`);
   return { uploadUrl, objectPath: objects.normalizeObjectEntityPath(uploadUrl) };
 }
 export async function writeHostedUpload(objectPath: string, data: Buffer): Promise<void> {

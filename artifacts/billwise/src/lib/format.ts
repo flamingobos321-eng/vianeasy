@@ -64,12 +64,15 @@ export const STATES: [string, string][] = [
 export const stateName = (code?: string) => STATES.find(([c]) => c === code)?.[1] ?? (code || "—");
 
 /** Client-side preview only. The server computes the authoritative figures. */
-export function previewTotals(items: LineInput[], taxType: string, inclusive: boolean) {
-  let subtotal = 0, cgst = 0, sgst = 0, igst = 0;
+export function previewTotals(items: LineInput[], taxType: string, inclusive: boolean, reverseCharge = false) {
+  let subtotal = 0, cgst = 0, sgst = 0, igst = 0, discountTotal = 0;
   const paise = (n: Decimal) => n.mul(100).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).toNumber();
   for (const it of items) {
     const finite = (n: number) => Number.isFinite(n) && n >= 0 ? n : 0;
-    const amt = new Decimal(finite(it.quantity)).mul(finite(it.rate));
+    const gross = paise(new Decimal(finite(it.quantity)).mul(finite(it.rate)));
+    const discount = new Decimal(gross).mul(Math.min(100, finite(it.discountPercent ?? 0))).div(100).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).toNumber();
+    discountTotal += discount;
+    const amt = new Decimal(gross - discount).div(100);
     const rate = new Decimal(taxType === "no_gst" ? 0 : finite(it.gstRate)).div(100);
     const taxable = inclusive ? amt.div(rate.add(1)) : amt;
     const basePaise = paise(taxable);
@@ -82,9 +85,11 @@ export function previewTotals(items: LineInput[], taxType: string, inclusive: bo
   }
   return {
     subtotal: subtotal / 100, cgst: cgst / 100, sgst: sgst / 100, igst: igst / 100,
-    total: (subtotal + cgst + sgst + igst) / 100,
+    total: (subtotal + (reverseCharge ? 0 : cgst + sgst + igst)) / 100, discountTotal: discountTotal / 100,
   };
 }
+export const getStateTaxLabel = (code?: string): "SGST" | "UTGST" =>
+  ["04", "26", "31", "35", "38", "97"].includes(code ?? "") ? "UTGST" : "SGST";
 
 export function errMsg(e: unknown): string {
   if (!e) return "Something went wrong";

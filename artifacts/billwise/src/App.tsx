@@ -25,6 +25,7 @@ import CollectionsPage from "@/pages/collections";
 import ReportsPage from "@/pages/reports";
 import SettingsPage from "@/pages/settings";
 import PlansPage from "@/pages/plans";
+import SubscriptionInvoicePage from "@/pages/subscription-invoice";
 import PublicView from "@/pages/public-view";
 import DemoPage from "@/pages/demo";
 import LegalPage from "@/pages/legal";
@@ -220,6 +221,7 @@ const P = {
   reports: protectedPage(ReportsPage),
   settings: protectedPage(SettingsPage),
   plans: protectedPage(PlansPage),
+  subscriptionInvoice: protectedPage(SubscriptionInvoicePage),
 };
 
 function RoutedErrorBoundary({ children }: { children: ReactNode }) {
@@ -267,6 +269,7 @@ function ClerkProviderWithRoutes() {
               <Route path="/collections" component={P.collections} />
               <Route path="/reports" component={P.reports} />
               <Route path="/settings" component={P.settings} />
+              <Route path="/plans/invoices/:id" component={P.subscriptionInvoice} />
               <Route path="/plans" component={P.plans} />
               <Route component={NotFound} />
             </Switch>

@@ -10,6 +10,7 @@ import { businessView, createDocument, unpack, type BusinessRow } from "./billin
 import { today } from "./billing-math";
 import { beginLogoUpload, finishLogoUpload, normaliseLogo, pendingLogo, removeLogo, type LogoBusinessData } from "./business-logos";
 import { deleteLogoObject, readLogoObject, writeHostedUpload } from "./logo-storage";
+import { cleanupHostedLogoUploads, LOGO_STAGING_RETENTION_MS } from "./logo-cleanup";
 
 const png = () => sharp({ create: { width: 120, height: 40, channels: 4, background: "#0467a4" } }).png().toBuffer();
 test("logo validation rejects scripts, corrupt input and re-encodes accepted images", async () => {
@@ -73,6 +74,45 @@ test("logo ownership, persistence, snapshot retention and external-host storage"
     await writeHostedUpload(hostedPath, image);
     assert.deepEqual(await readLogoObject(hostedPath), image);
     await assert.rejects(() => writeHostedUpload("/objects/uploads/../../public/injected", image), /Invalid/);
+    const uploadHosted = async () => {
+      const row = await sql<BusinessRow>("bw_businesses").where("id", id).first();
+      const data = unpack<LogoBusinessData>(row!.data);
+      delete data._logoUploadRequestedAt;
+      await sql("bw_businesses").where("id", id).update({ data: JSON.stringify(data) });
+      const ticket = await beginLogoUpload(id, { name: "hosted.png", contentType: "image/png", size: image.length });
+      const pending = await sql<BusinessRow>("bw_businesses").where("id", id).first();
+      const objectPath = pendingLogo(pending!, ticket.uploadId).path;
+      await writeHostedUpload(objectPath, image);
+      return { ticket, objectPath };
+    };
+    // Ticket replacement must not make abandoned files invisible to cleanup.
+    const abandoned = await uploadHosted();
+    const firstHosted = await uploadHosted();
+    const firstLogo = await finishLogoUpload(id, firstHosted.ticket.uploadId);
+    const snapshots = [];
+    for (const kind of ["invoice", "quotation"] as const) {
+      snapshots.push(await createDocument(id, {
+        kind, customerId, date: today(), dueDate: today(), inclusive: false, taxType: "no_gst",
+        items: [{ name: "Snapshot test", quantity: 1, rate: 100, gstRate: 0 }],
+      }));
+    }
+    const replacement = await uploadHosted();
+    const currentLogo = await finishLogoUpload(id, replacement.ticket.uploadId);
+    const retained = await sql<BusinessRow>("bw_businesses").where("id", id).first();
+    const localAssets = Object.values(unpack<LogoBusinessData>(retained!.data)._logoAssets!).filter((p) => p !== asset);
+    assert.equal(localAssets.length, 2);
+    assert.notEqual(firstLogo.logoUrl, currentLogo.logoUrl);
+    assert.equal(await cleanupHostedLogoUploads(Date.now() + LOGO_STAGING_RETENTION_MS + 60_000), 2);
+    await assert.rejects(() => readLogoObject(abandoned.objectPath), { code: "ENOENT" });
+    for (const objectPath of localAssets) assert.ok((await readLogoObject(objectPath)).length > 0);
+    for (const snapshot of snapshots) {
+      const original = await sql("bw_documents").where("id", snapshot.id).first();
+      assert.equal(unpack<{ _business: { logoUrl: string } }>(original.data)._business.logoUrl, firstLogo.logoUrl);
+    }
+    assert.equal(businessView(retained!).logoUrl, currentLogo.logoUrl);
+    await removeLogo(id);
+    assert.equal(await cleanupHostedLogoUploads(Date.now() + LOGO_STAGING_RETENTION_MS + 60_000), 0);
+    for (const objectPath of localAssets) assert.ok((await readLogoObject(objectPath)).length > 0);
   } finally {
     if (originalDriver === undefined) delete process.env.LOGO_STORAGE_DRIVER;
     else process.env.LOGO_STORAGE_DRIVER = originalDriver;

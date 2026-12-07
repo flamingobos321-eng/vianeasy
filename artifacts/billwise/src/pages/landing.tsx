@@ -1,10 +1,10 @@
 import { Link } from "wouter";
 import { ArrowRight, Printer, Share2, Receipt, Landmark } from "lucide-react";
 import { Logo } from "@/components/bits";
-import PricingComparison from "@/components/pricing-comparison";
+import CustomerTestimonials from "@/components/customer-testimonials";
 import { LegalLinks } from "@/components/legal-layout";
 import { OPERATOR } from "@/lib/legal-content";
-import CustomerTestimonials from "@/components/customer-testimonials";
+import PricingComparison from "@/components/pricing-comparison";
 
 export default function Landing() {
   return (

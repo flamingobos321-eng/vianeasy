@@ -14,6 +14,11 @@ export const getDemoDashboardResponseRecentDocumentsItemOneItemsItemNameMax = 18
 
 export const getDemoDashboardResponseRecentDocumentsItemOneItemsItemHsnMax = 8;
 
+export const getDemoDashboardResponseRecentDocumentsItemOneItemsItemUnitMax = 16;
+
+export const getDemoDashboardResponseRecentDocumentsItemOneItemsItemDiscountPercentMin = 0;
+export const getDemoDashboardResponseRecentDocumentsItemOneItemsItemDiscountPercentMax = 100;
+
 export const getDemoDashboardResponseRecentDocumentsItemOneItemsItemQuantityExclusiveMin = 0;
 export const getDemoDashboardResponseRecentDocumentsItemOneItemsItemQuantityMax = 1000000;
 
@@ -26,6 +31,22 @@ export const getDemoDashboardResponseRecentDocumentsItemOneItemsItemGstRateMax =
 export const getDemoDashboardResponseRecentDocumentsItemOneItemsMax = 100;
 
 export const getDemoDashboardResponseRecentDocumentsItemOneNotesMax = 2000;
+
+export const getDemoDashboardResponseRecentDocumentsItemOnePlaceOfSupplyMax = 2;
+
+export const getDemoDashboardResponseRecentDocumentsItemOneDeliveryNameMax = 120;
+
+export const getDemoDashboardResponseRecentDocumentsItemOneDeliveryAddressMax = 500;
+
+export const getDemoDashboardResponseRecentDocumentsItemOneDeliveryStateCodeMax = 2;
+
+export const getDemoDashboardResponseRecentDocumentsItemOnePaymentTermsMax = 1000;
+
+export const getDemoDashboardResponseRecentDocumentsItemOneDeliveryTermsMax = 1000;
+
+export const getDemoDashboardResponseRecentDocumentsItemOneAuthorisedSignatoryMax = 100;
+
+export const getDemoDashboardResponseRecentDocumentsItemOneSignatoryDesignationMax = 100;
 
 export const getDemoDashboardResponseRecentDocumentsItemOneInitialPaymentMin = 0;
 
@@ -68,11 +89,25 @@ export const GetDemoDashboardResponse = zod.object({
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(getDemoDashboardResponseRecentDocumentsItemOneItemsItemNameMax),
   "hsn": zod.string().max(getDemoDashboardResponseRecentDocumentsItemOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(getDemoDashboardResponseRecentDocumentsItemOneItemsItemUnitMax).optional(),
+  "discountPercent": zod.number().min(getDemoDashboardResponseRecentDocumentsItemOneItemsItemDiscountPercentMin).max(getDemoDashboardResponseRecentDocumentsItemOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(getDemoDashboardResponseRecentDocumentsItemOneItemsItemQuantityExclusiveMin).max(getDemoDashboardResponseRecentDocumentsItemOneItemsItemQuantityMax),
   "rate": zod.number().min(getDemoDashboardResponseRecentDocumentsItemOneItemsItemRateMin).max(getDemoDashboardResponseRecentDocumentsItemOneItemsItemRateMax),
   "gstRate": zod.number().min(getDemoDashboardResponseRecentDocumentsItemOneItemsItemGstRateMin).max(getDemoDashboardResponseRecentDocumentsItemOneItemsItemGstRateMax)
 })).min(1).max(getDemoDashboardResponseRecentDocumentsItemOneItemsMax),
   "notes": zod.string().max(getDemoDashboardResponseRecentDocumentsItemOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(getDemoDashboardResponseRecentDocumentsItemOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(getDemoDashboardResponseRecentDocumentsItemOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(getDemoDashboardResponseRecentDocumentsItemOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(getDemoDashboardResponseRecentDocumentsItemOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(getDemoDashboardResponseRecentDocumentsItemOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(getDemoDashboardResponseRecentDocumentsItemOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(getDemoDashboardResponseRecentDocumentsItemOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(getDemoDashboardResponseRecentDocumentsItemOneSignatoryDesignationMax).optional(),
   "initialPayment": zod.number().min(getDemoDashboardResponseRecentDocumentsItemOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
@@ -81,6 +116,18 @@ export const GetDemoDashboardResponse = zod.object({
   "template": zod.enum(['standard', 'classic', 'compact']),
   "showAttribution": zod.boolean()
 }).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -132,6 +179,11 @@ export const listDemoDocumentsResponseOneItemsItemNameMax = 180;
 
 export const listDemoDocumentsResponseOneItemsItemHsnMax = 8;
 
+export const listDemoDocumentsResponseOneItemsItemUnitMax = 16;
+
+export const listDemoDocumentsResponseOneItemsItemDiscountPercentMin = 0;
+export const listDemoDocumentsResponseOneItemsItemDiscountPercentMax = 100;
+
 export const listDemoDocumentsResponseOneItemsItemQuantityExclusiveMin = 0;
 export const listDemoDocumentsResponseOneItemsItemQuantityMax = 1000000;
 
@@ -144,6 +196,22 @@ export const listDemoDocumentsResponseOneItemsItemGstRateMax = 100;
 export const listDemoDocumentsResponseOneItemsMax = 100;
 
 export const listDemoDocumentsResponseOneNotesMax = 2000;
+
+export const listDemoDocumentsResponseOnePlaceOfSupplyMax = 2;
+
+export const listDemoDocumentsResponseOneDeliveryNameMax = 120;
+
+export const listDemoDocumentsResponseOneDeliveryAddressMax = 500;
+
+export const listDemoDocumentsResponseOneDeliveryStateCodeMax = 2;
+
+export const listDemoDocumentsResponseOnePaymentTermsMax = 1000;
+
+export const listDemoDocumentsResponseOneDeliveryTermsMax = 1000;
+
+export const listDemoDocumentsResponseOneAuthorisedSignatoryMax = 100;
+
+export const listDemoDocumentsResponseOneSignatoryDesignationMax = 100;
 
 export const listDemoDocumentsResponseOneInitialPaymentMin = 0;
 
@@ -165,11 +233,25 @@ export const ListDemoDocumentsResponseItem = zod.object({
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(listDemoDocumentsResponseOneItemsItemNameMax),
   "hsn": zod.string().max(listDemoDocumentsResponseOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(listDemoDocumentsResponseOneItemsItemUnitMax).optional(),
+  "discountPercent": zod.number().min(listDemoDocumentsResponseOneItemsItemDiscountPercentMin).max(listDemoDocumentsResponseOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(listDemoDocumentsResponseOneItemsItemQuantityExclusiveMin).max(listDemoDocumentsResponseOneItemsItemQuantityMax),
   "rate": zod.number().min(listDemoDocumentsResponseOneItemsItemRateMin).max(listDemoDocumentsResponseOneItemsItemRateMax),
   "gstRate": zod.number().min(listDemoDocumentsResponseOneItemsItemGstRateMin).max(listDemoDocumentsResponseOneItemsItemGstRateMax)
 })).min(1).max(listDemoDocumentsResponseOneItemsMax),
   "notes": zod.string().max(listDemoDocumentsResponseOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(listDemoDocumentsResponseOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(listDemoDocumentsResponseOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(listDemoDocumentsResponseOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(listDemoDocumentsResponseOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(listDemoDocumentsResponseOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(listDemoDocumentsResponseOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(listDemoDocumentsResponseOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(listDemoDocumentsResponseOneSignatoryDesignationMax).optional(),
   "initialPayment": zod.number().min(listDemoDocumentsResponseOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
@@ -178,6 +260,18 @@ export const ListDemoDocumentsResponseItem = zod.object({
   "template": zod.enum(['standard', 'classic', 'compact']),
   "showAttribution": zod.boolean()
 }).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -648,6 +742,11 @@ export const getDashboardResponseRecentDocumentsItemOneItemsItemNameMax = 180;
 
 export const getDashboardResponseRecentDocumentsItemOneItemsItemHsnMax = 8;
 
+export const getDashboardResponseRecentDocumentsItemOneItemsItemUnitMax = 16;
+
+export const getDashboardResponseRecentDocumentsItemOneItemsItemDiscountPercentMin = 0;
+export const getDashboardResponseRecentDocumentsItemOneItemsItemDiscountPercentMax = 100;
+
 export const getDashboardResponseRecentDocumentsItemOneItemsItemQuantityExclusiveMin = 0;
 export const getDashboardResponseRecentDocumentsItemOneItemsItemQuantityMax = 1000000;
 
@@ -660,6 +759,22 @@ export const getDashboardResponseRecentDocumentsItemOneItemsItemGstRateMax = 100
 export const getDashboardResponseRecentDocumentsItemOneItemsMax = 100;
 
 export const getDashboardResponseRecentDocumentsItemOneNotesMax = 2000;
+
+export const getDashboardResponseRecentDocumentsItemOnePlaceOfSupplyMax = 2;
+
+export const getDashboardResponseRecentDocumentsItemOneDeliveryNameMax = 120;
+
+export const getDashboardResponseRecentDocumentsItemOneDeliveryAddressMax = 500;
+
+export const getDashboardResponseRecentDocumentsItemOneDeliveryStateCodeMax = 2;
+
+export const getDashboardResponseRecentDocumentsItemOnePaymentTermsMax = 1000;
+
+export const getDashboardResponseRecentDocumentsItemOneDeliveryTermsMax = 1000;
+
+export const getDashboardResponseRecentDocumentsItemOneAuthorisedSignatoryMax = 100;
+
+export const getDashboardResponseRecentDocumentsItemOneSignatoryDesignationMax = 100;
 
 export const getDashboardResponseRecentDocumentsItemOneInitialPaymentMin = 0;
 
@@ -702,11 +817,25 @@ export const GetDashboardResponse = zod.object({
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(getDashboardResponseRecentDocumentsItemOneItemsItemNameMax),
   "hsn": zod.string().max(getDashboardResponseRecentDocumentsItemOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(getDashboardResponseRecentDocumentsItemOneItemsItemUnitMax).optional(),
+  "discountPercent": zod.number().min(getDashboardResponseRecentDocumentsItemOneItemsItemDiscountPercentMin).max(getDashboardResponseRecentDocumentsItemOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(getDashboardResponseRecentDocumentsItemOneItemsItemQuantityExclusiveMin).max(getDashboardResponseRecentDocumentsItemOneItemsItemQuantityMax),
   "rate": zod.number().min(getDashboardResponseRecentDocumentsItemOneItemsItemRateMin).max(getDashboardResponseRecentDocumentsItemOneItemsItemRateMax),
   "gstRate": zod.number().min(getDashboardResponseRecentDocumentsItemOneItemsItemGstRateMin).max(getDashboardResponseRecentDocumentsItemOneItemsItemGstRateMax)
 })).min(1).max(getDashboardResponseRecentDocumentsItemOneItemsMax),
   "notes": zod.string().max(getDashboardResponseRecentDocumentsItemOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(getDashboardResponseRecentDocumentsItemOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(getDashboardResponseRecentDocumentsItemOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(getDashboardResponseRecentDocumentsItemOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(getDashboardResponseRecentDocumentsItemOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(getDashboardResponseRecentDocumentsItemOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(getDashboardResponseRecentDocumentsItemOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(getDashboardResponseRecentDocumentsItemOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(getDashboardResponseRecentDocumentsItemOneSignatoryDesignationMax).optional(),
   "initialPayment": zod.number().min(getDashboardResponseRecentDocumentsItemOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
@@ -715,6 +844,18 @@ export const GetDashboardResponse = zod.object({
   "template": zod.enum(['standard', 'classic', 'compact']),
   "showAttribution": zod.boolean()
 }).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -951,6 +1092,11 @@ export const getCustomerStatementResponseDocumentsItemOneItemsItemNameMax = 180;
 
 export const getCustomerStatementResponseDocumentsItemOneItemsItemHsnMax = 8;
 
+export const getCustomerStatementResponseDocumentsItemOneItemsItemUnitMax = 16;
+
+export const getCustomerStatementResponseDocumentsItemOneItemsItemDiscountPercentMin = 0;
+export const getCustomerStatementResponseDocumentsItemOneItemsItemDiscountPercentMax = 100;
+
 export const getCustomerStatementResponseDocumentsItemOneItemsItemQuantityExclusiveMin = 0;
 export const getCustomerStatementResponseDocumentsItemOneItemsItemQuantityMax = 1000000;
 
@@ -963,6 +1109,22 @@ export const getCustomerStatementResponseDocumentsItemOneItemsItemGstRateMax = 1
 export const getCustomerStatementResponseDocumentsItemOneItemsMax = 100;
 
 export const getCustomerStatementResponseDocumentsItemOneNotesMax = 2000;
+
+export const getCustomerStatementResponseDocumentsItemOnePlaceOfSupplyMax = 2;
+
+export const getCustomerStatementResponseDocumentsItemOneDeliveryNameMax = 120;
+
+export const getCustomerStatementResponseDocumentsItemOneDeliveryAddressMax = 500;
+
+export const getCustomerStatementResponseDocumentsItemOneDeliveryStateCodeMax = 2;
+
+export const getCustomerStatementResponseDocumentsItemOnePaymentTermsMax = 1000;
+
+export const getCustomerStatementResponseDocumentsItemOneDeliveryTermsMax = 1000;
+
+export const getCustomerStatementResponseDocumentsItemOneAuthorisedSignatoryMax = 100;
+
+export const getCustomerStatementResponseDocumentsItemOneSignatoryDesignationMax = 100;
 
 export const getCustomerStatementResponseDocumentsItemOneInitialPaymentMin = 0;
 
@@ -1000,11 +1162,25 @@ export const GetCustomerStatementResponse = zod.object({
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(getCustomerStatementResponseDocumentsItemOneItemsItemNameMax),
   "hsn": zod.string().max(getCustomerStatementResponseDocumentsItemOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(getCustomerStatementResponseDocumentsItemOneItemsItemUnitMax).optional(),
+  "discountPercent": zod.number().min(getCustomerStatementResponseDocumentsItemOneItemsItemDiscountPercentMin).max(getCustomerStatementResponseDocumentsItemOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(getCustomerStatementResponseDocumentsItemOneItemsItemQuantityExclusiveMin).max(getCustomerStatementResponseDocumentsItemOneItemsItemQuantityMax),
   "rate": zod.number().min(getCustomerStatementResponseDocumentsItemOneItemsItemRateMin).max(getCustomerStatementResponseDocumentsItemOneItemsItemRateMax),
   "gstRate": zod.number().min(getCustomerStatementResponseDocumentsItemOneItemsItemGstRateMin).max(getCustomerStatementResponseDocumentsItemOneItemsItemGstRateMax)
 })).min(1).max(getCustomerStatementResponseDocumentsItemOneItemsMax),
   "notes": zod.string().max(getCustomerStatementResponseDocumentsItemOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(getCustomerStatementResponseDocumentsItemOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(getCustomerStatementResponseDocumentsItemOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(getCustomerStatementResponseDocumentsItemOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(getCustomerStatementResponseDocumentsItemOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(getCustomerStatementResponseDocumentsItemOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(getCustomerStatementResponseDocumentsItemOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(getCustomerStatementResponseDocumentsItemOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(getCustomerStatementResponseDocumentsItemOneSignatoryDesignationMax).optional(),
   "initialPayment": zod.number().min(getCustomerStatementResponseDocumentsItemOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
@@ -1013,6 +1189,18 @@ export const GetCustomerStatementResponse = zod.object({
   "template": zod.enum(['standard', 'classic', 'compact']),
   "showAttribution": zod.boolean()
 }).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -1054,6 +1242,11 @@ export const listDocumentsResponseOneItemsItemNameMax = 180;
 
 export const listDocumentsResponseOneItemsItemHsnMax = 8;
 
+export const listDocumentsResponseOneItemsItemUnitMax = 16;
+
+export const listDocumentsResponseOneItemsItemDiscountPercentMin = 0;
+export const listDocumentsResponseOneItemsItemDiscountPercentMax = 100;
+
 export const listDocumentsResponseOneItemsItemQuantityExclusiveMin = 0;
 export const listDocumentsResponseOneItemsItemQuantityMax = 1000000;
 
@@ -1066,6 +1259,22 @@ export const listDocumentsResponseOneItemsItemGstRateMax = 100;
 export const listDocumentsResponseOneItemsMax = 100;
 
 export const listDocumentsResponseOneNotesMax = 2000;
+
+export const listDocumentsResponseOnePlaceOfSupplyMax = 2;
+
+export const listDocumentsResponseOneDeliveryNameMax = 120;
+
+export const listDocumentsResponseOneDeliveryAddressMax = 500;
+
+export const listDocumentsResponseOneDeliveryStateCodeMax = 2;
+
+export const listDocumentsResponseOnePaymentTermsMax = 1000;
+
+export const listDocumentsResponseOneDeliveryTermsMax = 1000;
+
+export const listDocumentsResponseOneAuthorisedSignatoryMax = 100;
+
+export const listDocumentsResponseOneSignatoryDesignationMax = 100;
 
 export const listDocumentsResponseOneInitialPaymentMin = 0;
 
@@ -1087,11 +1296,25 @@ export const ListDocumentsResponseItem = zod.object({
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(listDocumentsResponseOneItemsItemNameMax),
   "hsn": zod.string().max(listDocumentsResponseOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(listDocumentsResponseOneItemsItemUnitMax).optional(),
+  "discountPercent": zod.number().min(listDocumentsResponseOneItemsItemDiscountPercentMin).max(listDocumentsResponseOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(listDocumentsResponseOneItemsItemQuantityExclusiveMin).max(listDocumentsResponseOneItemsItemQuantityMax),
   "rate": zod.number().min(listDocumentsResponseOneItemsItemRateMin).max(listDocumentsResponseOneItemsItemRateMax),
   "gstRate": zod.number().min(listDocumentsResponseOneItemsItemGstRateMin).max(listDocumentsResponseOneItemsItemGstRateMax)
 })).min(1).max(listDocumentsResponseOneItemsMax),
   "notes": zod.string().max(listDocumentsResponseOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(listDocumentsResponseOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(listDocumentsResponseOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(listDocumentsResponseOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(listDocumentsResponseOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(listDocumentsResponseOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(listDocumentsResponseOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(listDocumentsResponseOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(listDocumentsResponseOneSignatoryDesignationMax).optional(),
   "initialPayment": zod.number().min(listDocumentsResponseOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
@@ -1100,6 +1323,18 @@ export const ListDocumentsResponseItem = zod.object({
   "template": zod.enum(['standard', 'classic', 'compact']),
   "showAttribution": zod.boolean()
 }).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -1132,6 +1367,11 @@ export const createDocumentBodyItemsItemNameMax = 180;
 
 export const createDocumentBodyItemsItemHsnMax = 8;
 
+export const createDocumentBodyItemsItemUnitMax = 16;
+
+export const createDocumentBodyItemsItemDiscountPercentMin = 0;
+export const createDocumentBodyItemsItemDiscountPercentMax = 100;
+
 export const createDocumentBodyItemsItemQuantityExclusiveMin = 0;
 export const createDocumentBodyItemsItemQuantityMax = 1000000;
 
@@ -1144,6 +1384,22 @@ export const createDocumentBodyItemsItemGstRateMax = 100;
 export const createDocumentBodyItemsMax = 100;
 
 export const createDocumentBodyNotesMax = 2000;
+
+export const createDocumentBodyPlaceOfSupplyMax = 2;
+
+export const createDocumentBodyDeliveryNameMax = 120;
+
+export const createDocumentBodyDeliveryAddressMax = 500;
+
+export const createDocumentBodyDeliveryStateCodeMax = 2;
+
+export const createDocumentBodyPaymentTermsMax = 1000;
+
+export const createDocumentBodyDeliveryTermsMax = 1000;
+
+export const createDocumentBodyAuthorisedSignatoryMax = 100;
+
+export const createDocumentBodySignatoryDesignationMax = 100;
 
 export const createDocumentBodyInitialPaymentMin = 0;
 
@@ -1160,11 +1416,25 @@ export const CreateDocumentBody = zod.object({
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(createDocumentBodyItemsItemNameMax),
   "hsn": zod.string().max(createDocumentBodyItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(createDocumentBodyItemsItemUnitMax).optional(),
+  "discountPercent": zod.number().min(createDocumentBodyItemsItemDiscountPercentMin).max(createDocumentBodyItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(createDocumentBodyItemsItemQuantityExclusiveMin).max(createDocumentBodyItemsItemQuantityMax),
   "rate": zod.number().min(createDocumentBodyItemsItemRateMin).max(createDocumentBodyItemsItemRateMax),
   "gstRate": zod.number().min(createDocumentBodyItemsItemGstRateMin).max(createDocumentBodyItemsItemGstRateMax)
 })).min(1).max(createDocumentBodyItemsMax),
   "notes": zod.string().max(createDocumentBodyNotesMax).optional(),
+  "placeOfSupply": zod.string().max(createDocumentBodyPlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(createDocumentBodyDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(createDocumentBodyDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(createDocumentBodyDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(createDocumentBodyPaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(createDocumentBodyDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(createDocumentBodyAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(createDocumentBodySignatoryDesignationMax).optional(),
   "initialPayment": zod.number().min(createDocumentBodyInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 })
@@ -1174,6 +1444,11 @@ export const createDocumentResponseOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}
 export const createDocumentResponseOneItemsItemNameMax = 180;
 
 export const createDocumentResponseOneItemsItemHsnMax = 8;
+
+export const createDocumentResponseOneItemsItemUnitMax = 16;
+
+export const createDocumentResponseOneItemsItemDiscountPercentMin = 0;
+export const createDocumentResponseOneItemsItemDiscountPercentMax = 100;
 
 export const createDocumentResponseOneItemsItemQuantityExclusiveMin = 0;
 export const createDocumentResponseOneItemsItemQuantityMax = 1000000;
@@ -1187,6 +1462,22 @@ export const createDocumentResponseOneItemsItemGstRateMax = 100;
 export const createDocumentResponseOneItemsMax = 100;
 
 export const createDocumentResponseOneNotesMax = 2000;
+
+export const createDocumentResponseOnePlaceOfSupplyMax = 2;
+
+export const createDocumentResponseOneDeliveryNameMax = 120;
+
+export const createDocumentResponseOneDeliveryAddressMax = 500;
+
+export const createDocumentResponseOneDeliveryStateCodeMax = 2;
+
+export const createDocumentResponseOnePaymentTermsMax = 1000;
+
+export const createDocumentResponseOneDeliveryTermsMax = 1000;
+
+export const createDocumentResponseOneAuthorisedSignatoryMax = 100;
+
+export const createDocumentResponseOneSignatoryDesignationMax = 100;
 
 export const createDocumentResponseOneInitialPaymentMin = 0;
 
@@ -1208,11 +1499,25 @@ export const CreateDocumentResponse = zod.object({
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(createDocumentResponseOneItemsItemNameMax),
   "hsn": zod.string().max(createDocumentResponseOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(createDocumentResponseOneItemsItemUnitMax).optional(),
+  "discountPercent": zod.number().min(createDocumentResponseOneItemsItemDiscountPercentMin).max(createDocumentResponseOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(createDocumentResponseOneItemsItemQuantityExclusiveMin).max(createDocumentResponseOneItemsItemQuantityMax),
   "rate": zod.number().min(createDocumentResponseOneItemsItemRateMin).max(createDocumentResponseOneItemsItemRateMax),
   "gstRate": zod.number().min(createDocumentResponseOneItemsItemGstRateMin).max(createDocumentResponseOneItemsItemGstRateMax)
 })).min(1).max(createDocumentResponseOneItemsMax),
   "notes": zod.string().max(createDocumentResponseOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(createDocumentResponseOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(createDocumentResponseOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(createDocumentResponseOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(createDocumentResponseOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(createDocumentResponseOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(createDocumentResponseOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(createDocumentResponseOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(createDocumentResponseOneSignatoryDesignationMax).optional(),
   "initialPayment": zod.number().min(createDocumentResponseOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
@@ -1221,6 +1526,18 @@ export const CreateDocumentResponse = zod.object({
   "template": zod.enum(['standard', 'classic', 'compact']),
   "showAttribution": zod.boolean()
 }).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -1256,6 +1573,11 @@ export const getDocumentResponseOneItemsItemNameMax = 180;
 
 export const getDocumentResponseOneItemsItemHsnMax = 8;
 
+export const getDocumentResponseOneItemsItemUnitMax = 16;
+
+export const getDocumentResponseOneItemsItemDiscountPercentMin = 0;
+export const getDocumentResponseOneItemsItemDiscountPercentMax = 100;
+
 export const getDocumentResponseOneItemsItemQuantityExclusiveMin = 0;
 export const getDocumentResponseOneItemsItemQuantityMax = 1000000;
 
@@ -1268,6 +1590,22 @@ export const getDocumentResponseOneItemsItemGstRateMax = 100;
 export const getDocumentResponseOneItemsMax = 100;
 
 export const getDocumentResponseOneNotesMax = 2000;
+
+export const getDocumentResponseOnePlaceOfSupplyMax = 2;
+
+export const getDocumentResponseOneDeliveryNameMax = 120;
+
+export const getDocumentResponseOneDeliveryAddressMax = 500;
+
+export const getDocumentResponseOneDeliveryStateCodeMax = 2;
+
+export const getDocumentResponseOnePaymentTermsMax = 1000;
+
+export const getDocumentResponseOneDeliveryTermsMax = 1000;
+
+export const getDocumentResponseOneAuthorisedSignatoryMax = 100;
+
+export const getDocumentResponseOneSignatoryDesignationMax = 100;
 
 export const getDocumentResponseOneInitialPaymentMin = 0;
 
@@ -1289,11 +1627,25 @@ export const GetDocumentResponse = zod.object({
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(getDocumentResponseOneItemsItemNameMax),
   "hsn": zod.string().max(getDocumentResponseOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(getDocumentResponseOneItemsItemUnitMax).optional(),
+  "discountPercent": zod.number().min(getDocumentResponseOneItemsItemDiscountPercentMin).max(getDocumentResponseOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(getDocumentResponseOneItemsItemQuantityExclusiveMin).max(getDocumentResponseOneItemsItemQuantityMax),
   "rate": zod.number().min(getDocumentResponseOneItemsItemRateMin).max(getDocumentResponseOneItemsItemRateMax),
   "gstRate": zod.number().min(getDocumentResponseOneItemsItemGstRateMin).max(getDocumentResponseOneItemsItemGstRateMax)
 })).min(1).max(getDocumentResponseOneItemsMax),
   "notes": zod.string().max(getDocumentResponseOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(getDocumentResponseOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(getDocumentResponseOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(getDocumentResponseOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(getDocumentResponseOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(getDocumentResponseOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(getDocumentResponseOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(getDocumentResponseOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(getDocumentResponseOneSignatoryDesignationMax).optional(),
   "initialPayment": zod.number().min(getDocumentResponseOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
@@ -1302,6 +1654,18 @@ export const GetDocumentResponse = zod.object({
   "template": zod.enum(['standard', 'classic', 'compact']),
   "showAttribution": zod.boolean()
 }).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -1337,6 +1701,11 @@ export const updateDocumentBodyItemsItemNameMax = 180;
 
 export const updateDocumentBodyItemsItemHsnMax = 8;
 
+export const updateDocumentBodyItemsItemUnitMax = 16;
+
+export const updateDocumentBodyItemsItemDiscountPercentMin = 0;
+export const updateDocumentBodyItemsItemDiscountPercentMax = 100;
+
 export const updateDocumentBodyItemsItemQuantityExclusiveMin = 0;
 export const updateDocumentBodyItemsItemQuantityMax = 1000000;
 
@@ -1349,6 +1718,22 @@ export const updateDocumentBodyItemsItemGstRateMax = 100;
 export const updateDocumentBodyItemsMax = 100;
 
 export const updateDocumentBodyNotesMax = 2000;
+
+export const updateDocumentBodyPlaceOfSupplyMax = 2;
+
+export const updateDocumentBodyDeliveryNameMax = 120;
+
+export const updateDocumentBodyDeliveryAddressMax = 500;
+
+export const updateDocumentBodyDeliveryStateCodeMax = 2;
+
+export const updateDocumentBodyPaymentTermsMax = 1000;
+
+export const updateDocumentBodyDeliveryTermsMax = 1000;
+
+export const updateDocumentBodyAuthorisedSignatoryMax = 100;
+
+export const updateDocumentBodySignatoryDesignationMax = 100;
 
 export const updateDocumentBodyInitialPaymentMin = 0;
 
@@ -1365,11 +1750,25 @@ export const UpdateDocumentBody = zod.object({
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(updateDocumentBodyItemsItemNameMax),
   "hsn": zod.string().max(updateDocumentBodyItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(updateDocumentBodyItemsItemUnitMax).optional(),
+  "discountPercent": zod.number().min(updateDocumentBodyItemsItemDiscountPercentMin).max(updateDocumentBodyItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(updateDocumentBodyItemsItemQuantityExclusiveMin).max(updateDocumentBodyItemsItemQuantityMax),
   "rate": zod.number().min(updateDocumentBodyItemsItemRateMin).max(updateDocumentBodyItemsItemRateMax),
   "gstRate": zod.number().min(updateDocumentBodyItemsItemGstRateMin).max(updateDocumentBodyItemsItemGstRateMax)
 })).min(1).max(updateDocumentBodyItemsMax),
   "notes": zod.string().max(updateDocumentBodyNotesMax).optional(),
+  "placeOfSupply": zod.string().max(updateDocumentBodyPlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(updateDocumentBodyDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(updateDocumentBodyDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(updateDocumentBodyDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(updateDocumentBodyPaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(updateDocumentBodyDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(updateDocumentBodyAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(updateDocumentBodySignatoryDesignationMax).optional(),
   "initialPayment": zod.number().min(updateDocumentBodyInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 })
@@ -1379,6 +1778,11 @@ export const updateDocumentResponseOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}
 export const updateDocumentResponseOneItemsItemNameMax = 180;
 
 export const updateDocumentResponseOneItemsItemHsnMax = 8;
+
+export const updateDocumentResponseOneItemsItemUnitMax = 16;
+
+export const updateDocumentResponseOneItemsItemDiscountPercentMin = 0;
+export const updateDocumentResponseOneItemsItemDiscountPercentMax = 100;
 
 export const updateDocumentResponseOneItemsItemQuantityExclusiveMin = 0;
 export const updateDocumentResponseOneItemsItemQuantityMax = 1000000;
@@ -1392,6 +1796,22 @@ export const updateDocumentResponseOneItemsItemGstRateMax = 100;
 export const updateDocumentResponseOneItemsMax = 100;
 
 export const updateDocumentResponseOneNotesMax = 2000;
+
+export const updateDocumentResponseOnePlaceOfSupplyMax = 2;
+
+export const updateDocumentResponseOneDeliveryNameMax = 120;
+
+export const updateDocumentResponseOneDeliveryAddressMax = 500;
+
+export const updateDocumentResponseOneDeliveryStateCodeMax = 2;
+
+export const updateDocumentResponseOnePaymentTermsMax = 1000;
+
+export const updateDocumentResponseOneDeliveryTermsMax = 1000;
+
+export const updateDocumentResponseOneAuthorisedSignatoryMax = 100;
+
+export const updateDocumentResponseOneSignatoryDesignationMax = 100;
 
 export const updateDocumentResponseOneInitialPaymentMin = 0;
 
@@ -1413,11 +1833,25 @@ export const UpdateDocumentResponse = zod.object({
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(updateDocumentResponseOneItemsItemNameMax),
   "hsn": zod.string().max(updateDocumentResponseOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(updateDocumentResponseOneItemsItemUnitMax).optional(),
+  "discountPercent": zod.number().min(updateDocumentResponseOneItemsItemDiscountPercentMin).max(updateDocumentResponseOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(updateDocumentResponseOneItemsItemQuantityExclusiveMin).max(updateDocumentResponseOneItemsItemQuantityMax),
   "rate": zod.number().min(updateDocumentResponseOneItemsItemRateMin).max(updateDocumentResponseOneItemsItemRateMax),
   "gstRate": zod.number().min(updateDocumentResponseOneItemsItemGstRateMin).max(updateDocumentResponseOneItemsItemGstRateMax)
 })).min(1).max(updateDocumentResponseOneItemsMax),
   "notes": zod.string().max(updateDocumentResponseOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(updateDocumentResponseOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(updateDocumentResponseOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(updateDocumentResponseOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(updateDocumentResponseOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(updateDocumentResponseOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(updateDocumentResponseOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(updateDocumentResponseOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(updateDocumentResponseOneSignatoryDesignationMax).optional(),
   "initialPayment": zod.number().min(updateDocumentResponseOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
@@ -1426,6 +1860,18 @@ export const UpdateDocumentResponse = zod.object({
   "template": zod.enum(['standard', 'classic', 'compact']),
   "showAttribution": zod.boolean()
 }).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -1465,6 +1911,11 @@ export const documentActionResponseOneItemsItemNameMax = 180;
 
 export const documentActionResponseOneItemsItemHsnMax = 8;
 
+export const documentActionResponseOneItemsItemUnitMax = 16;
+
+export const documentActionResponseOneItemsItemDiscountPercentMin = 0;
+export const documentActionResponseOneItemsItemDiscountPercentMax = 100;
+
 export const documentActionResponseOneItemsItemQuantityExclusiveMin = 0;
 export const documentActionResponseOneItemsItemQuantityMax = 1000000;
 
@@ -1477,6 +1928,22 @@ export const documentActionResponseOneItemsItemGstRateMax = 100;
 export const documentActionResponseOneItemsMax = 100;
 
 export const documentActionResponseOneNotesMax = 2000;
+
+export const documentActionResponseOnePlaceOfSupplyMax = 2;
+
+export const documentActionResponseOneDeliveryNameMax = 120;
+
+export const documentActionResponseOneDeliveryAddressMax = 500;
+
+export const documentActionResponseOneDeliveryStateCodeMax = 2;
+
+export const documentActionResponseOnePaymentTermsMax = 1000;
+
+export const documentActionResponseOneDeliveryTermsMax = 1000;
+
+export const documentActionResponseOneAuthorisedSignatoryMax = 100;
+
+export const documentActionResponseOneSignatoryDesignationMax = 100;
 
 export const documentActionResponseOneInitialPaymentMin = 0;
 
@@ -1498,11 +1965,25 @@ export const DocumentActionResponse = zod.object({
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(documentActionResponseOneItemsItemNameMax),
   "hsn": zod.string().max(documentActionResponseOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(documentActionResponseOneItemsItemUnitMax).optional(),
+  "discountPercent": zod.number().min(documentActionResponseOneItemsItemDiscountPercentMin).max(documentActionResponseOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(documentActionResponseOneItemsItemQuantityExclusiveMin).max(documentActionResponseOneItemsItemQuantityMax),
   "rate": zod.number().min(documentActionResponseOneItemsItemRateMin).max(documentActionResponseOneItemsItemRateMax),
   "gstRate": zod.number().min(documentActionResponseOneItemsItemGstRateMin).max(documentActionResponseOneItemsItemGstRateMax)
 })).min(1).max(documentActionResponseOneItemsMax),
   "notes": zod.string().max(documentActionResponseOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(documentActionResponseOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(documentActionResponseOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(documentActionResponseOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(documentActionResponseOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(documentActionResponseOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(documentActionResponseOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(documentActionResponseOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(documentActionResponseOneSignatoryDesignationMax).optional(),
   "initialPayment": zod.number().min(documentActionResponseOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
@@ -1511,6 +1992,18 @@ export const DocumentActionResponse = zod.object({
   "template": zod.enum(['standard', 'classic', 'compact']),
   "showAttribution": zod.boolean()
 }).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -1560,6 +2053,11 @@ export const recordPaymentResponseOneItemsItemNameMax = 180;
 
 export const recordPaymentResponseOneItemsItemHsnMax = 8;
 
+export const recordPaymentResponseOneItemsItemUnitMax = 16;
+
+export const recordPaymentResponseOneItemsItemDiscountPercentMin = 0;
+export const recordPaymentResponseOneItemsItemDiscountPercentMax = 100;
+
 export const recordPaymentResponseOneItemsItemQuantityExclusiveMin = 0;
 export const recordPaymentResponseOneItemsItemQuantityMax = 1000000;
 
@@ -1572,6 +2070,22 @@ export const recordPaymentResponseOneItemsItemGstRateMax = 100;
 export const recordPaymentResponseOneItemsMax = 100;
 
 export const recordPaymentResponseOneNotesMax = 2000;
+
+export const recordPaymentResponseOnePlaceOfSupplyMax = 2;
+
+export const recordPaymentResponseOneDeliveryNameMax = 120;
+
+export const recordPaymentResponseOneDeliveryAddressMax = 500;
+
+export const recordPaymentResponseOneDeliveryStateCodeMax = 2;
+
+export const recordPaymentResponseOnePaymentTermsMax = 1000;
+
+export const recordPaymentResponseOneDeliveryTermsMax = 1000;
+
+export const recordPaymentResponseOneAuthorisedSignatoryMax = 100;
+
+export const recordPaymentResponseOneSignatoryDesignationMax = 100;
 
 export const recordPaymentResponseOneInitialPaymentMin = 0;
 
@@ -1593,11 +2107,25 @@ export const RecordPaymentResponse = zod.object({
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(recordPaymentResponseOneItemsItemNameMax),
   "hsn": zod.string().max(recordPaymentResponseOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(recordPaymentResponseOneItemsItemUnitMax).optional(),
+  "discountPercent": zod.number().min(recordPaymentResponseOneItemsItemDiscountPercentMin).max(recordPaymentResponseOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(recordPaymentResponseOneItemsItemQuantityExclusiveMin).max(recordPaymentResponseOneItemsItemQuantityMax),
   "rate": zod.number().min(recordPaymentResponseOneItemsItemRateMin).max(recordPaymentResponseOneItemsItemRateMax),
   "gstRate": zod.number().min(recordPaymentResponseOneItemsItemGstRateMin).max(recordPaymentResponseOneItemsItemGstRateMax)
 })).min(1).max(recordPaymentResponseOneItemsMax),
   "notes": zod.string().max(recordPaymentResponseOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(recordPaymentResponseOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(recordPaymentResponseOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(recordPaymentResponseOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(recordPaymentResponseOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(recordPaymentResponseOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(recordPaymentResponseOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(recordPaymentResponseOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(recordPaymentResponseOneSignatoryDesignationMax).optional(),
   "initialPayment": zod.number().min(recordPaymentResponseOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
@@ -1606,6 +2134,18 @@ export const RecordPaymentResponse = zod.object({
   "template": zod.enum(['standard', 'classic', 'compact']),
   "showAttribution": zod.boolean()
 }).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -1644,6 +2184,11 @@ export const getReportsResponseDocumentsItemOneItemsItemNameMax = 180;
 
 export const getReportsResponseDocumentsItemOneItemsItemHsnMax = 8;
 
+export const getReportsResponseDocumentsItemOneItemsItemUnitMax = 16;
+
+export const getReportsResponseDocumentsItemOneItemsItemDiscountPercentMin = 0;
+export const getReportsResponseDocumentsItemOneItemsItemDiscountPercentMax = 100;
+
 export const getReportsResponseDocumentsItemOneItemsItemQuantityExclusiveMin = 0;
 export const getReportsResponseDocumentsItemOneItemsItemQuantityMax = 1000000;
 
@@ -1656,6 +2201,22 @@ export const getReportsResponseDocumentsItemOneItemsItemGstRateMax = 100;
 export const getReportsResponseDocumentsItemOneItemsMax = 100;
 
 export const getReportsResponseDocumentsItemOneNotesMax = 2000;
+
+export const getReportsResponseDocumentsItemOnePlaceOfSupplyMax = 2;
+
+export const getReportsResponseDocumentsItemOneDeliveryNameMax = 120;
+
+export const getReportsResponseDocumentsItemOneDeliveryAddressMax = 500;
+
+export const getReportsResponseDocumentsItemOneDeliveryStateCodeMax = 2;
+
+export const getReportsResponseDocumentsItemOnePaymentTermsMax = 1000;
+
+export const getReportsResponseDocumentsItemOneDeliveryTermsMax = 1000;
+
+export const getReportsResponseDocumentsItemOneAuthorisedSignatoryMax = 100;
+
+export const getReportsResponseDocumentsItemOneSignatoryDesignationMax = 100;
 
 export const getReportsResponseDocumentsItemOneInitialPaymentMin = 0;
 
@@ -1685,11 +2246,25 @@ export const GetReportsResponse = zod.object({
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(getReportsResponseDocumentsItemOneItemsItemNameMax),
   "hsn": zod.string().max(getReportsResponseDocumentsItemOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(getReportsResponseDocumentsItemOneItemsItemUnitMax).optional(),
+  "discountPercent": zod.number().min(getReportsResponseDocumentsItemOneItemsItemDiscountPercentMin).max(getReportsResponseDocumentsItemOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(getReportsResponseDocumentsItemOneItemsItemQuantityExclusiveMin).max(getReportsResponseDocumentsItemOneItemsItemQuantityMax),
   "rate": zod.number().min(getReportsResponseDocumentsItemOneItemsItemRateMin).max(getReportsResponseDocumentsItemOneItemsItemRateMax),
   "gstRate": zod.number().min(getReportsResponseDocumentsItemOneItemsItemGstRateMin).max(getReportsResponseDocumentsItemOneItemsItemGstRateMax)
 })).min(1).max(getReportsResponseDocumentsItemOneItemsMax),
   "notes": zod.string().max(getReportsResponseDocumentsItemOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(getReportsResponseDocumentsItemOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(getReportsResponseDocumentsItemOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(getReportsResponseDocumentsItemOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(getReportsResponseDocumentsItemOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(getReportsResponseDocumentsItemOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(getReportsResponseDocumentsItemOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(getReportsResponseDocumentsItemOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(getReportsResponseDocumentsItemOneSignatoryDesignationMax).optional(),
   "initialPayment": zod.number().min(getReportsResponseDocumentsItemOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
@@ -1698,6 +2273,18 @@ export const GetReportsResponse = zod.object({
   "template": zod.enum(['standard', 'classic', 'compact']),
   "showAttribution": zod.boolean()
 }).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -1742,6 +2329,149 @@ export const GetSubscriptionResponse = zod.object({
 })
 
 
+export const listSubscriptionInvoicesResponseNumberMax = 16;
+
+export const listSubscriptionInvoicesResponseSellerNameMin = 2;
+export const listSubscriptionInvoicesResponseSellerNameMax = 191;
+
+export const listSubscriptionInvoicesResponseSellerAddressMin = 5;
+export const listSubscriptionInvoicesResponseSellerAddressMax = 2000;
+
+export const listSubscriptionInvoicesResponseSellerStateCodeRegExp = new RegExp('^\\d{2}$');
+export const listSubscriptionInvoicesResponseBuyerNameMin = 2;
+export const listSubscriptionInvoicesResponseBuyerNameMax = 191;
+
+export const listSubscriptionInvoicesResponseBuyerAddressMin = 5;
+export const listSubscriptionInvoicesResponseBuyerAddressMax = 2000;
+
+export const listSubscriptionInvoicesResponseBuyerStateCodeRegExp = new RegExp('^\\d{2}$');
+
+export const listSubscriptionInvoicesResponseCgstPaiseMin = 0;
+
+export const listSubscriptionInvoicesResponseSgstPaiseMin = 0;
+
+export const listSubscriptionInvoicesResponseIgstPaiseMin = 0;
+
+export const listSubscriptionInvoicesResponseTaxPaiseMin = 0;
+
+
+
+
+export const ListSubscriptionInvoicesResponseItem = zod.object({
+  "id": zod.string(),
+  "number": zod.string().max(listSubscriptionInvoicesResponseNumberMax),
+  "issuedOn": zod.string(),
+  "issuedAt": zod.string(),
+  "serviceStart": zod.string(),
+  "serviceEnd": zod.string(),
+  "kind": zod.enum(['tax_invoice']),
+  "status": zod.enum(['paid']),
+  "currency": zod.enum(['INR']),
+  "policyVersion": zod.string(),
+  "seller": zod.object({
+  "name": zod.string().min(listSubscriptionInvoicesResponseSellerNameMin).max(listSubscriptionInvoicesResponseSellerNameMax),
+  "address": zod.string().min(listSubscriptionInvoicesResponseSellerAddressMin).max(listSubscriptionInvoicesResponseSellerAddressMax),
+  "stateCode": zod.string().regex(listSubscriptionInvoicesResponseSellerStateCodeRegExp),
+  "gstin": zod.string().nullable()
+}),
+  "buyer": zod.object({
+  "name": zod.string().min(listSubscriptionInvoicesResponseBuyerNameMin).max(listSubscriptionInvoicesResponseBuyerNameMax),
+  "address": zod.string().min(listSubscriptionInvoicesResponseBuyerAddressMin).max(listSubscriptionInvoicesResponseBuyerAddressMax),
+  "stateCode": zod.string().regex(listSubscriptionInvoicesResponseBuyerStateCodeRegExp),
+  "gstin": zod.string().nullable()
+}),
+  "cadence": zod.enum(['monthly', 'yearly']),
+  "basePaise": zod.int().min(1),
+  "cgstPaise": zod.int().min(listSubscriptionInvoicesResponseCgstPaiseMin),
+  "sgstPaise": zod.int().min(listSubscriptionInvoicesResponseSgstPaiseMin),
+  "igstPaise": zod.int().min(listSubscriptionInvoicesResponseIgstPaiseMin),
+  "taxPaise": zod.int().min(listSubscriptionInvoicesResponseTaxPaiseMin),
+  "totalPaise": zod.int().min(1),
+  "rateBasisPoints": zod.int(),
+  "sac": zod.string(),
+  "placeOfSupplyStateCode": zod.string(),
+  "paymentId": zod.string(),
+  "paymentCapturedAt": zod.string(),
+  "paymentProvider": zod.enum(['razorpay']),
+  "reverseCharge": zod.boolean(),
+  "calculationVersion": zod.int()
+})
+export const ListSubscriptionInvoicesResponse = zod.array(ListSubscriptionInvoicesResponseItem)
+
+
+export const GetSubscriptionInvoiceParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const getSubscriptionInvoiceResponseNumberMax = 16;
+
+export const getSubscriptionInvoiceResponseSellerNameMin = 2;
+export const getSubscriptionInvoiceResponseSellerNameMax = 191;
+
+export const getSubscriptionInvoiceResponseSellerAddressMin = 5;
+export const getSubscriptionInvoiceResponseSellerAddressMax = 2000;
+
+export const getSubscriptionInvoiceResponseSellerStateCodeRegExp = new RegExp('^\\d{2}$');
+export const getSubscriptionInvoiceResponseBuyerNameMin = 2;
+export const getSubscriptionInvoiceResponseBuyerNameMax = 191;
+
+export const getSubscriptionInvoiceResponseBuyerAddressMin = 5;
+export const getSubscriptionInvoiceResponseBuyerAddressMax = 2000;
+
+export const getSubscriptionInvoiceResponseBuyerStateCodeRegExp = new RegExp('^\\d{2}$');
+
+export const getSubscriptionInvoiceResponseCgstPaiseMin = 0;
+
+export const getSubscriptionInvoiceResponseSgstPaiseMin = 0;
+
+export const getSubscriptionInvoiceResponseIgstPaiseMin = 0;
+
+export const getSubscriptionInvoiceResponseTaxPaiseMin = 0;
+
+
+
+
+export const GetSubscriptionInvoiceResponse = zod.object({
+  "id": zod.string(),
+  "number": zod.string().max(getSubscriptionInvoiceResponseNumberMax),
+  "issuedOn": zod.string(),
+  "issuedAt": zod.string(),
+  "serviceStart": zod.string(),
+  "serviceEnd": zod.string(),
+  "kind": zod.enum(['tax_invoice']),
+  "status": zod.enum(['paid']),
+  "currency": zod.enum(['INR']),
+  "policyVersion": zod.string(),
+  "seller": zod.object({
+  "name": zod.string().min(getSubscriptionInvoiceResponseSellerNameMin).max(getSubscriptionInvoiceResponseSellerNameMax),
+  "address": zod.string().min(getSubscriptionInvoiceResponseSellerAddressMin).max(getSubscriptionInvoiceResponseSellerAddressMax),
+  "stateCode": zod.string().regex(getSubscriptionInvoiceResponseSellerStateCodeRegExp),
+  "gstin": zod.string().nullable()
+}),
+  "buyer": zod.object({
+  "name": zod.string().min(getSubscriptionInvoiceResponseBuyerNameMin).max(getSubscriptionInvoiceResponseBuyerNameMax),
+  "address": zod.string().min(getSubscriptionInvoiceResponseBuyerAddressMin).max(getSubscriptionInvoiceResponseBuyerAddressMax),
+  "stateCode": zod.string().regex(getSubscriptionInvoiceResponseBuyerStateCodeRegExp),
+  "gstin": zod.string().nullable()
+}),
+  "cadence": zod.enum(['monthly', 'yearly']),
+  "basePaise": zod.int().min(1),
+  "cgstPaise": zod.int().min(getSubscriptionInvoiceResponseCgstPaiseMin),
+  "sgstPaise": zod.int().min(getSubscriptionInvoiceResponseSgstPaiseMin),
+  "igstPaise": zod.int().min(getSubscriptionInvoiceResponseIgstPaiseMin),
+  "taxPaise": zod.int().min(getSubscriptionInvoiceResponseTaxPaiseMin),
+  "totalPaise": zod.int().min(1),
+  "rateBasisPoints": zod.int(),
+  "sac": zod.string(),
+  "placeOfSupplyStateCode": zod.string(),
+  "paymentId": zod.string(),
+  "paymentCapturedAt": zod.string(),
+  "paymentProvider": zod.enum(['razorpay']),
+  "reverseCharge": zod.boolean(),
+  "calculationVersion": zod.int()
+})
+
+
 export const GetPublicDocumentParams = zod.object({
   "token": zod.coerce.string()
 })
@@ -1751,6 +2481,11 @@ export const getPublicDocumentResponseDocumentOneDueDateRegExp = new RegExp('^\\
 export const getPublicDocumentResponseDocumentOneItemsItemNameMax = 180;
 
 export const getPublicDocumentResponseDocumentOneItemsItemHsnMax = 8;
+
+export const getPublicDocumentResponseDocumentOneItemsItemUnitMax = 16;
+
+export const getPublicDocumentResponseDocumentOneItemsItemDiscountPercentMin = 0;
+export const getPublicDocumentResponseDocumentOneItemsItemDiscountPercentMax = 100;
 
 export const getPublicDocumentResponseDocumentOneItemsItemQuantityExclusiveMin = 0;
 export const getPublicDocumentResponseDocumentOneItemsItemQuantityMax = 1000000;
@@ -1764,6 +2499,22 @@ export const getPublicDocumentResponseDocumentOneItemsItemGstRateMax = 100;
 export const getPublicDocumentResponseDocumentOneItemsMax = 100;
 
 export const getPublicDocumentResponseDocumentOneNotesMax = 2000;
+
+export const getPublicDocumentResponseDocumentOnePlaceOfSupplyMax = 2;
+
+export const getPublicDocumentResponseDocumentOneDeliveryNameMax = 120;
+
+export const getPublicDocumentResponseDocumentOneDeliveryAddressMax = 500;
+
+export const getPublicDocumentResponseDocumentOneDeliveryStateCodeMax = 2;
+
+export const getPublicDocumentResponseDocumentOnePaymentTermsMax = 1000;
+
+export const getPublicDocumentResponseDocumentOneDeliveryTermsMax = 1000;
+
+export const getPublicDocumentResponseDocumentOneAuthorisedSignatoryMax = 100;
+
+export const getPublicDocumentResponseDocumentOneSignatoryDesignationMax = 100;
 
 export const getPublicDocumentResponseDocumentOneInitialPaymentMin = 0;
 
@@ -1827,11 +2578,25 @@ export const GetPublicDocumentResponse = zod.object({
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(getPublicDocumentResponseDocumentOneItemsItemNameMax),
   "hsn": zod.string().max(getPublicDocumentResponseDocumentOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(getPublicDocumentResponseDocumentOneItemsItemUnitMax).optional(),
+  "discountPercent": zod.number().min(getPublicDocumentResponseDocumentOneItemsItemDiscountPercentMin).max(getPublicDocumentResponseDocumentOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(getPublicDocumentResponseDocumentOneItemsItemQuantityExclusiveMin).max(getPublicDocumentResponseDocumentOneItemsItemQuantityMax),
   "rate": zod.number().min(getPublicDocumentResponseDocumentOneItemsItemRateMin).max(getPublicDocumentResponseDocumentOneItemsItemRateMax),
   "gstRate": zod.number().min(getPublicDocumentResponseDocumentOneItemsItemGstRateMin).max(getPublicDocumentResponseDocumentOneItemsItemGstRateMax)
 })).min(1).max(getPublicDocumentResponseDocumentOneItemsMax),
   "notes": zod.string().max(getPublicDocumentResponseDocumentOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(getPublicDocumentResponseDocumentOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(getPublicDocumentResponseDocumentOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(getPublicDocumentResponseDocumentOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(getPublicDocumentResponseDocumentOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(getPublicDocumentResponseDocumentOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(getPublicDocumentResponseDocumentOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(getPublicDocumentResponseDocumentOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(getPublicDocumentResponseDocumentOneSignatoryDesignationMax).optional(),
   "initialPayment": zod.number().min(getPublicDocumentResponseDocumentOneInitialPaymentMin).optional(),
   "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
 }).and(zod.object({
@@ -1840,6 +2605,18 @@ export const GetPublicDocumentResponse = zod.object({
   "template": zod.enum(['standard', 'classic', 'compact']),
   "showAttribution": zod.boolean()
 }).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),

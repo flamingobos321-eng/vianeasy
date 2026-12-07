@@ -1,3 +1,5 @@
+export { SUBSCRIPTION_SELLER } from "@workspace/api-zod/subscription-billing";
+
 export const OPERATOR = "VIAN TECHNOVATIONS LLP";
 export const CONTACT_EMAIL = "hello@viantechnovations.com";
 export const CONTACT_ADDRESS = "A-1103, Aksha Ambar, Moshi-Alandi Road, Dudulgaon, Pimpri-Chinchwad, Pune 413105";
@@ -43,6 +45,7 @@ export const legalPages: LegalPageContent[] = [
       { heading: "Providers, disclosures and processing locations", paragraphs: [
         "The production service uses Hostinger for application hosting and its configured MySQL data storage, Clerk for authentication, and Google Fonts to load web fonts. Production logo storage uses the configured private persistent filesystem on the hosting service. Font requests expose technical request information, such as IP address and browser information, to Google; they do not send your invoice records as font-request content.",
         "Development and preview environments run on Replit and may use PostgreSQL and Replit App Storage for preview data and logos. This does not mean all production records or production logos are stored by Replit. If you enter real information into a preview, the preview's providers process it.",
+        "Paid checkout is unavailable. Razorpay has been selected for future subscription payments but is not yet connected. When checkout opens, Razorpay will process payment information under its own terms and privacy notice. We will share the billing/contact and order information needed to complete your purchase and retain subscription billing details, payment/order/refund references, amounts, statuses and tax invoices for service, reconciliation and legal record keeping. Do not send card details, payment passwords or authentication codes to VianEasy support. No subscription card information or mandate is currently collected by VianEasy. Bank and UPI information in your own customer documents is separate from VianEasy subscription billing.",
         "Providers process the information needed for their functions and may operate in India or other countries. Their own terms and privacy notices also apply to their services. We may disclose information to service providers supporting operations, to comply with lawful requests or legal obligations, to protect rights and safety, or as part of a business transfer subject to applicable safeguards and notice where required. We do not make your private workspace generally public.",
       ] },
       { heading: "Cookies and similar technologies", paragraphs: [
@@ -92,6 +95,12 @@ export const legalPages: LegalPageContent[] = [
         "Payment entries are bookkeeping records of money you say you received outside VianEasy, not payments collected, verified, held or transferred by us. Bank and UPI details on your documents belong to the relevant business. You and your customer are responsible for actual transactions, settlement, disputes and any merchant/customer refunds.",
         "VianEasy does not currently implement a refund or credit-note workflow. An invoice with recorded payments cannot be cancelled through the supported cancellation action. See the Cancellation & Refund Policy for the distinction between document cancellation and platform subscriptions.",
       ] },
+      { heading: "Pro pricing, renewal and subscription documents", paragraphs: [
+        "Pro is priced at ₹99 per month or ₹999 paid upfront for a year, per business, plus 18% GST for ordinary domestic Indian subscriptions: ₹116.82 monthly or ₹1,178.82 yearly including GST. Monthly and yearly plans have the same features. Maharashtra place of supply attracts CGST 9% and SGST 9%; other Indian states attract IGST 18%. Provide accurate billing name, address, state and GSTIN where registered. Overseas, SEZ and other special tax treatments are not offered through this launch setup.",
+        "Paid checkout is unavailable. The following paid-service terms apply only when purchases are enabled: each purchase covers the period shown before payment, renewals are manual, and no automatic debit or recurring mandate is authorised. Razorpay is the selected payment provider, not yet connected. Before payment, review the business, billing period, tax components and final total; payment is not authorised by viewing this page.",
+        "After a verified captured subscription payment, a seller-issued tax invoice and payment receipt will be available in Plans under Subscription invoices & receipts, with a print/Save as PDF option. These are separate from the invoices you create for your customers, without consuming your document allowance. Existing subscription invoices use their saved billing details and totals rather than later changes to business settings.",
+        "Existing issued customer documents retain their saved business, customer and presentation details. A later plan change does not rewrite those snapshots. Support is available through the contact email; we do not promise 24/7 support, a fixed response or resolution deadline, or an uptime service-level agreement.",
+      ] },
       { heading: "Acceptable use and sharing", paragraphs: [
         "Do not use the service for fraud, unlawful transactions, impersonation, infringement, harassment or unauthorised disclosure of personal information. Do not upload malicious content, probe other users' accounts, bypass quotas or security restrictions, disrupt availability or attempt unauthorised access.",
         "You control whether to disclose a document link. Anyone holding a bearer link can view and forward the document without authentication, including visible customer, business, bank or UPI information. Cancellation does not revoke a link, and no self-service link-revocation control is currently provided. WhatsApp links prepare a message for you; you decide whether to send it. Do not treat a share action as proof of delivery or acceptance.",
@@ -119,12 +128,22 @@ export const legalPages: LegalPageContent[] = [
     path: "/cancellation-refund-policy",
     title: "Cancellation & Refund Policy",
     description: "VianEasy is currently free: no paid checkout, recurring subscription charges or platform fees to refund.",
-    introduction: "This policy describes the current free-only position of VianEasy, operated by VIAN TECHNOVATIONS LLP, and distinguishes platform use from your own customer transactions.",
+    introduction: "This policy describes the current no-sales position and approved paid-launch terms of VianEasy, operated by VIAN TECHNOVATIONS LLP, and distinguishes platform subscriptions from your own customer transactions.",
     sections: [
       { heading: "No paid subscriptions or recurring charges", paragraphs: [
         "VianEasy currently provides a Free plan with 10 invoices and 10 quotations per business per calendar month. Paid checkout is unavailable. No paid subscriptions are currently sold, and no automatic recurring charges occur.",
         "New business workspaces receive a one-time seven-day Pro trial from workspace creation, without a card. The trial does not auto-renew or charge a fee. Unless paid Pro is active, the business automatically returns to Free after seven days; no cancellation request is required. Existing businesses do not receive this trial retroactively.",
         "There is no paid VianEasy subscription to cancel and no VianEasy subscription fees are presently refundable. You do not need to submit a cancellation request to avoid a future recurring charge. These statements describe the current service, not a waiver of any mandatory legal rights.",
+        "Pro prices for ordinary domestic Indian subscriptions are ₹99 monthly plus ₹17.82 GST (₹116.82 total), or ₹999 paid upfront yearly plus ₹179.82 GST (₹1,178.82 total). The paid-service rules below have been selected for launch but do not mean checkout is available or that a payment has occurred.",
+      ] },
+      { heading: "Manual renewals and cancellation after paid launch", paragraphs: [
+        "Renewals will be manual: there is no automatic renewal or automatic debit. To stop renewal, do not buy another period; no cancellation fee applies. Unless the purchase is fully refunded, Pro access continues through the purchased period, then returns to Free limits. Existing records remain accessible; only new creation is restricted when the applicable allowance is used.",
+        "If a subscription is fully refunded, the entitlement purchased by that payment ends after the refund is confirmed. A refund request alone does not end access, and separately paid, unrefunded periods are not removed. Signing out, cancelling a customer invoice or requesting account closure does not itself request a subscription refund.",
+      ] },
+      { heading: "Subscription refund eligibility after paid launch", paragraphs: [
+        "You may request a full refund, including the GST charged, within seven calendar days of the first successful Pro purchase for your business. This includes a first annual purchase. After that window, there are no routine prorated refunds for unused time or a change of mind, except where required by applicable law. Renewal purchases do not restart the first-purchase window.",
+        "Duplicate or incorrect charges and paid-but-not-activated access should be reported for investigation. We will refund duplicate or incorrect amounts where established. For an activation failure we will restore the purchased access or provide an appropriate refund, without overriding mandatory rights. Your statutory rights remain unaffected by this policy.",
+        "Email hello@viantechnovations.com with your account/business details and a non-sensitive payment reference. Do not send full card details, bank credentials, passwords or authentication codes. Approved refunds will be returned through Razorpay to the original payment method where supported. Bank-credit timing depends on the payment method and banking partners; any estimate supplied is not a guaranteed credit date. Contact us if a confirmed refund has not arrived within the estimate given for it.",
       ] },
       { heading: "Stopping use or requesting account closure", paragraphs: [
         "You can stop using VianEasy at any time without a platform cancellation fee. Signing out or discontinuing use does not automatically close your account or delete business and customer records. Send account-closure or personal-information requests to hello@viantechnovations.com.",
@@ -140,7 +159,7 @@ export const legalPages: LegalPageContent[] = [
       ] },
       { heading: "Unexpected charges, future changes and help", paragraphs: [
         "If you see a charge you believe came from VianEasy, email hello@viantechnovations.com with a description and non-sensitive reference information so we can investigate. Do not send full card details, bank credentials, passwords or authentication codes. Contact your payment provider promptly about suspected unauthorised transactions.",
-        "Any future paid offering will have its pricing and applicable cancellation/refund terms disclosed before purchase; this policy does not invent or authorise future plan terms or charges. Updates will be published with a revised date. Your mandatory rights under applicable law remain unaffected.",
+        "The paid-launch terms above do not enable payments. Purchases will remain unavailable until the payment flow is ready, and the applicable terms, tax breakdown and final total must be disclosed before any purchase. Updates will be published with a revised date. Your mandatory rights under applicable law remain unaffected.",
       ] },
     ],
   },
@@ -152,6 +171,7 @@ export const legalPages: LegalPageContent[] = [
     sections: [
       { heading: "Product and account support", paragraphs: [
         "Email hello@viantechnovations.com with a short description of your question, the account email involved and relevant non-sensitive document references. Include an error message or a redacted screenshot if it helps explain the issue. Do not send passwords, authentication codes, full payment credentials or unnecessary customer information.",
+        "For VianEasy subscription billing questions, use the same support email and quote the subscription invoice number or a non-sensitive Razorpay payment reference. Subscription invoices belong to VIAN TECHNOVATIONS LLP and are separate from invoices created by businesses using the app. Checkout is not available yet.",
       ] },
       { heading: "Privacy and legal enquiries", paragraphs: [
         "Use the same email for information-access, correction, deletion or account-closure requests and other legal concerns. Describe the request and your relationship to the account or records. We may need to verify identity and authority before acting. The Privacy Policy explains retention and request handling.",

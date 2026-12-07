@@ -5,7 +5,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Router, Route, Switch } from "wouter";
 import {
-  CONTACT_ADDRESS, CONTACT_EMAIL, LEGAL_DATE, LEGAL_DATE_ISO, OPERATOR, legalPages,
+  CONTACT_ADDRESS, CONTACT_EMAIL, LEGAL_DATE, LEGAL_DATE_ISO, OPERATOR, SUBSCRIPTION_SELLER, legalPages,
 } from "../src/lib/legal-content";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -64,6 +64,35 @@ describe("public legal information", () => {
     assert.match(read("src/pages/legal.tsx"), /date=\{LEGAL_DATE\}/);
     assert.match(read("src/components/legal-layout.tsx"), /Effective/);
     assert.match(read("src/components/legal-layout.tsx"), /Last updated/);
+  });
+
+  it("separates certificate billing particulars from the existing contact address", () => {
+    assert.equal(SUBSCRIPTION_SELLER.legalName, OPERATOR);
+    assert.equal(SUBSCRIPTION_SELLER.gstin, "27ABDFV3473G1ZZ");
+    assert.equal(SUBSCRIPTION_SELLER.registrationType, "Regular");
+    assert.equal(SUBSCRIPTION_SELLER.stateCode, "27");
+    assert.match(SUBSCRIPTION_SELLER.registeredAddress, /Maharashtra 412105$/);
+    const page = read("src/pages/legal.tsx");
+    assert.match(page, /GSTIN: \{SUBSCRIPTION_SELLER.gstin\}/);
+    assert.match(page, /Registered billing address: \{SUBSCRIPTION_SELLER.registeredAddress\}/);
+    assert.doesNotMatch(page, /gstcervian|<iframe|<embed/);
+  });
+
+  it("publishes approved pricing and launch policies without claiming payments are live", () => {
+    assert.match(content, /₹99 per month or ₹999 paid upfront for a year/);
+    assert.match(content, /plus 18% GST/);
+    assert.match(content, /₹116.82 monthly or ₹1,178.82 yearly/);
+    assert.match(content, /renewals are manual/);
+    assert.match(content, /within seven calendar days/);
+    assert.match(content, /Renewal purchases do not restart/);
+    assert.match(content, /Razorpay.*not yet connected/);
+    assert.match(content, /without consuming your document allowance/);
+    assert.match(content, /does not rewrite those snapshots/);
+    assert.doesNotMatch(content, /Stripe|Whop|guaranteed refund|legally approved/i);
+    const pricing = read("src/components/pricing-comparison.tsx");
+    assert.match(pricing, /GST 18%/);
+    assert.match(pricing, /Total ₹/);
+    assert.match(pricing, /will not use your invoice allowance/);
   });
 
   it("accurately distinguishes bookkeeping, free usage and unavailable subscriptions", () => {

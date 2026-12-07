@@ -1,5 +1,6 @@
 import { sql } from "./connection";
 import { logger } from "../lib/logger";
+import { ensureSubscriptionBillingSchema } from "./subscription-billing-schema";
 
 // Explicit operator command, never run automatically at application startup.
 async function migrate() {
@@ -67,6 +68,7 @@ async function migrate() {
       t.index(["business_id", "date"]);
     });
   }
+  await ensureSubscriptionBillingSchema(sql);
 }
 
 migrate()

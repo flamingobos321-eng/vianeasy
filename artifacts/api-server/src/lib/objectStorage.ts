@@ -111,7 +111,7 @@ export class ObjectStorageService {
     return new Response(webStream, { headers });
   }
 
-  async getObjectEntityUploadURL(): Promise<string> {
+  async getObjectEntityUploadURL(relativePath?: string): Promise<string> {
     const privateObjectDir = this.getPrivateObjectDir();
     if (!privateObjectDir) {
       throw new Error(
@@ -121,7 +121,10 @@ export class ObjectStorageService {
     }
 
     const objectId = randomUUID();
-    const fullPath = `${privateObjectDir}/uploads/${objectId}`;
+    if (relativePath && !/^uploads\/logo-staging\/[a-f0-9-]+\/[a-f0-9]{32}$/.test(relativePath)) {
+      throw new Error("Invalid staging upload path");
+    }
+    const fullPath = `${privateObjectDir}/${relativePath ?? `uploads/${objectId}`}`;
 
     const { bucketName, objectName } = parseObjectPath(fullPath);
 

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { BILLING_PLANS, DOCUMENT_TEMPLATES, PRO_PRICING, PRO_TRIAL_DAYS } from "@workspace/api-zod/plans";
+import { SUBSCRIPTION_TAX } from "@workspace/api-zod/subscription-billing";
 import { Check, Clock3, FileText, LockKeyhole, Sparkles } from "lucide-react";
 import "./pricing-comparison.css";
 
@@ -19,6 +20,8 @@ const commonFeatures = [
 export default function PricingComparison({ currentPlan, entitlementStatus }: PricingComparisonProps) {
   const [cadence, setCadence] = useState<"monthly" | "yearly">("monthly");
   const price = cadence === "monthly" ? PRO_PRICING.monthly : PRO_PRICING.yearly;
+  const taxPaise = Math.round(price * SUBSCRIPTION_TAX.rateBasisPoints / 100);
+  const money = (paise: number) => (paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const freeTemplate = DOCUMENT_TEMPLATES.find((template) => template.id === BILLING_PLANS.free.templates[0]);
 
   return (
@@ -94,6 +97,12 @@ export default function PricingComparison({ currentPlan, entitlementStatus }: Pr
             <LockKeyhole aria-hidden="true" />
             <span><strong>Paid checkout is coming soon.</strong> New businesses receive one {PRO_TRIAL_DAYS}-day trial automatically. Existing businesses do not receive a new trial. No automatic charges; when the trial ends, unpaid businesses return to Free.</span>
           </div>
+          <p className="pricing-price-note" data-testid="text-subscription-total">
+            Base ₹{money(price * 100)} + GST 18% ₹{money(taxPaise)} = <strong>Total ₹{money(price * 100 + taxPaise)}</strong>.
+            {" "}For Indian domestic purchases: Maharashtra place of supply uses CGST 9% + SGST 9%; other states use IGST 18%.
+            {" "}Manual renewal only. First purchase has a 7-day refund window once sales open.
+            {" "}Subscription invoices are separate from your customer documents and will not use your invoice allowance.
+          </p>
           {currentPlan === "pro" && <div className="current-plan-note" data-testid="status-current-pro">
             {entitlementStatus === "expired" ? "Pro access has expired" : entitlementStatus === "trialing" ? "Your free Pro trial" : entitlementStatus === "active" ? "Your current plan" : "Pro plan"}
           </div>}

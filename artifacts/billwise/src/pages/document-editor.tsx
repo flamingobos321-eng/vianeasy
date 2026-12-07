@@ -3,26 +3,26 @@ import { Link, useLocation, useParams, useSearch } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useCreateDocument, useUpdateDocument, useGetDocument, useListCustomers, useGetWorkspace, getGetDocumentQueryKey,
-  type DocumentInputTaxType, type DocumentInputPaymentMode, type DocumentInput,
+  type DocumentInputTaxType, type DocumentInputPaymentMode, type DocumentInput, type LineInput,
 } from "@workspace/api-client-react";
 import { PageHeader, Panel, LoadingRows, ErrorState, Field } from "@/components/bits";
 import { CustomerDialog } from "@/components/dialogs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { errMsg, inr, previewTotals, today, TAX_LABEL, MODE_LABEL } from "@/lib/format";
+import { errMsg, inr, previewTotals, getStateTaxLabel, today, TAX_LABEL, MODE_LABEL } from "@/lib/format";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Pencil, Plus, Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LineRow, UqcDatalist, newLine, nextKey, type Line, type LineKind } from "@/components/editor/line-items";
+import { SupplyPanel, TermsPanel, type Supply, type Terms } from "@/components/editor/supply-panel";
 import { DocumentTemplatePicker } from "@/components/document-template-picker";
 import type { DocumentTemplate } from "@workspace/api-zod/plans";
 
-type Line = { key: number; name: string; hsn: string; quantity: string; rate: string; gstRate: string };
-const GST_RATES = ["0", "5", "12", "18", "28"];
-let k = 0;
-const newLine = (): Line => ({ key: ++k, name: "", hsn: "", quantity: "1", rate: "", gstRate: "18" });
+const HSN_RE = /^(\d{4}|\d{6}|\d{8})$/;
+const blankSupply: Supply = { placeOfSupply: "", deliveryDifferent: false, deliveryName: "", deliveryAddress: "", deliveryStateCode: "", reverseCharge: false, hsnRequirement: "four_digit" };
+const blankTerms: Terms = { paymentTerms: "", deliveryTerms: "", authorisedSignatory: "", signatoryDesignation: "" };
 
 export default function DocumentEditor() {
   const params = useParams<{ id?: string }>();
@@ -48,55 +48,126 @@ export default function DocumentEditor() {
   const [lines, setLines] = useState<Line[]>([newLine()]);
   const [notes, setNotes] = useState("");
   const [template, setTemplate] = useState<DocumentTemplate>("standard");
+  const [supply, setSupplyState] = useState<Supply>(blankSupply);
+  const [posTouched, setPosTouched] = useState(false);
+  const [terms, setTermsState] = useState<Terms>(blankTerms);
   const [initialPayment, setInitialPayment] = useState("0");
   const [paymentMode, setPaymentMode] = useState<DocumentInputPaymentMode>("upi");
   const [errors, setErrors] = useState<string[]>([]);
+  const [errorKeys, setErrorKeys] = useState<Set<string>>(new Set());
   const [newCust, setNewCust] = useState(false);
+  const [editCust, setEditCust] = useState(false);
   const init = useRef<string | null>(null);
+  const setSupply = (p: Partial<Supply>) => setSupplyState((s) => ({ ...s, ...p }));
+  const setTerms = (p: Partial<Terms>) => setTermsState((s) => ({ ...s, ...p }));
 
   useEffect(() => {
     const d = existing.data;
     if (d && init.current !== d.id) {
       init.current = d.id;
-      setTemplate(d.presentation?.template ?? "standard");
       setKind(d.kind); setCustomerId(d.customerId); setDate(d.date); setDueDate(d.dueDate);
       setTaxType(d.taxType); setTaxTouched(true); setInclusive(d.inclusive); setNotes(d.notes ?? "");
-      setLines(d.items.map((it) => ({ key: ++k, name: it.name, hsn: it.hsn ?? "", quantity: String(it.quantity), rate: String(it.rate), gstRate: String(it.gstRate) })));
+      setLines(d.items.map((it) => ({
+        key: nextKey(), kind: (it.kind ?? "goods") as LineKind, name: it.name, hsn: it.hsn ?? "", unit: it.unit ?? "",
+        quantity: String(it.quantity), rate: String(it.rate), discountPercent: it.discountPercent ? String(it.discountPercent) : "", gstRate: String(it.gstRate),
+      })));
+      setSupplyState({
+        placeOfSupply: d.placeOfSupply ?? "", deliveryDifferent: !!d.deliveryDifferent, deliveryName: d.deliveryName ?? "",
+        deliveryAddress: d.deliveryAddress ?? "", deliveryStateCode: d.deliveryStateCode ?? "", reverseCharge: !!d.reverseCharge,
+        hsnRequirement: d.hsnRequirement ?? "four_digit",
+      });
+      setPosTouched(true);
+      setTemplate(d.presentation?.template ?? "standard");
+      setTermsState({ paymentTerms: d.paymentTerms ?? "", deliveryTerms: d.deliveryTerms ?? "", authorisedSignatory: d.authorisedSignatory ?? "", signatoryDesignation: d.signatoryDesignation ?? "" });
     }
   }, [existing.data]);
 
-  // Suggest tax type from customer vs business state (until user overrides)
-  const bizState = ws.data?.business?.stateCode;
-  const bizGstin = ws.data?.business?.gstin;
+  const biz = ws.data?.business;
+  const bizState = biz?.stateCode;
+  const bizGstin = biz?.gstin;
   const cust = customers.data?.find((c) => c.id === customerId);
+  const buyerRegistered = !!cust?.gstin;
+  const noGst = taxType === "no_gst";
+
+  // POS suggestion from customer state until user overrides
+  useEffect(() => {
+    if (posTouched) return;
+    setSupplyState((s) => ({ ...s, placeOfSupply: cust?.stateCode ?? "" }));
+  }, [cust?.stateCode, posTouched]);
+
+  // Tax type suggestion from POS vs business state (until user overrides)
+  const pos = supply.placeOfSupply;
   useEffect(() => {
     if (taxTouched) return;
     if (!bizGstin) { setTaxType("no_gst"); return; }
-    if (!cust || !bizState) return;
-    if (cust.stateCode) setTaxType(cust.stateCode === bizState ? "same_state" : "interstate");
-  }, [cust, bizState, bizGstin, taxTouched]);
+    if (pos && bizState) setTaxType(pos === bizState ? "same_state" : "interstate");
+  }, [pos, bizState, bizGstin, taxTouched]);
 
-  const items = useMemo(() => lines.map((l) => ({ name: l.name.trim(), hsn: l.hsn.trim() || undefined, quantity: Number(l.quantity), rate: Number(l.rate), gstRate: taxType === "no_gst" ? 0 : Number(l.gstRate) })), [lines, taxType]);
-  const t = previewTotals(items, taxType, inclusive);
+  // Guards: B2C exemption not for registered buyers; RCM forces exclusive and needs GST
+  useEffect(() => { if (buyerRegistered && supply.hsnRequirement === "b2c_exempt") setSupply({ hsnRequirement: "four_digit" }); }, [buyerRegistered, supply.hsnRequirement]);
+  useEffect(() => { if (noGst && supply.reverseCharge) setSupply({ reverseCharge: false }); }, [noGst, supply.reverseCharge]);
+  useEffect(() => { if (supply.reverseCharge && inclusive) setInclusive(false); }, [supply.reverseCharge, inclusive]);
+
+  const items: LineInput[] = useMemo(() => lines.map((l) => ({
+    kind: l.kind, name: l.name.trim(), hsn: l.hsn.trim(), unit: l.unit.trim(),
+    quantity: Number(l.quantity), rate: Number(l.rate), discountPercent: Number(l.discountPercent || 0),
+    gstRate: noGst ? 0 : Number(l.gstRate),
+  })), [lines, noGst]);
+  const rcm = supply.reverseCharge && !noGst;
+  const t = previewTotals(items, taxType, inclusive && !rcm, rcm);
+  const stateLabel = getStateTaxLabel(pos || cust?.stateCode || "");
   const setLine = (key: number, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
+  const isGstInvoice = kind === "invoice" && !noGst;
+  const needBuyerAddress = isGstInvoice && (buyerRegistered || t.subtotal >= 50000);
+  const missingBizGstin = !noGst && !bizGstin;
+  const missingBizAddr = isGstInvoice && !biz?.address?.trim();
+  const missingBuyerAddr = !!cust && needBuyerAddress && !cust.address?.trim();
 
   function save() {
     const e: string[] = [];
-    if (taxType !== "no_gst" && !bizGstin) e.push("Add your GSTIN in business settings before charging GST, or choose No GST.");
+    const keys = new Set<string>();
+    if (missingBizGstin) e.push("Add your GSTIN in business settings before charging GST, or choose No GST.");
+    if (missingBizAddr) e.push("Add your business address in business settings for a GST invoice.");
     if (!customerId) e.push("Choose a customer.");
+    if (!noGst && !/^\d{2}$/.test(pos)) e.push("Choose the place of supply.");
+    if (missingBuyerAddr) e.push(buyerRegistered ? "Registered buyer needs a billing address. Use Edit customer." : "Buyer address is required when the taxable value is Rs 50,000 or more. Use Edit customer.");
+    if (supply.deliveryDifferent) {
+      if (!supply.deliveryName.trim()) e.push("Enter the delivery name.");
+      if (!supply.deliveryAddress.trim()) e.push("Enter the delivery address.");
+      if (!supply.deliveryStateCode) e.push("Choose the delivery state.");
+    }
+    if (buyerRegistered && supply.hsnRequirement === "b2c_exempt") e.push("B2C HSN exemption cannot be used for a GST-registered buyer.");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) e.push("Set both dates.");
     else if (dueDate < date) e.push(`${kind === "quotation" ? "Valid-till" : "Due"} date cannot be before the document date.`);
+    const minHsn = supply.hsnRequirement === "six_digit" ? 6 : supply.hsnRequirement === "four_digit" ? 4 : 0;
     items.forEach((it, i) => {
-      if (!it.name) e.push(`Line ${i + 1}: item name is required.`);
-      if (!(it.quantity > 0)) e.push(`Line ${i + 1}: quantity must be above zero.`);
-      if (!(it.rate >= 0) || lines[i].rate === "") e.push(`Line ${i + 1}: enter a rate.`);
+      const n = `Line ${i + 1}`;
+      const bad = (f: string, m: string) => { e.push(`${n}: ${m}`); keys.add(`${i}:${f}`); };
+      if (!it.name) bad("name", "name is required.");
+      if (!(it.quantity > 0)) bad("qty", "quantity must be above zero.");
+      if (!(it.rate >= 0) || lines[i].rate === "") bad("rate", "enter a rate.");
+      const dp = it.discountPercent ?? 0;
+      if (!(dp >= 0 && dp <= 100)) bad("disc", "discount must be 0 to 100%.");
+      if (!noGst && (!(it.gstRate >= 0 && it.gstRate <= 100) || lines[i].gstRate === "")) bad("gst", "GST rate must be 0 to 100%.");
+      if (it.hsn && !HSN_RE.test(it.hsn)) bad("hsn", "HSN/SAC must be 4, 6 or 8 digits.");
+      else if (isGstInvoice && minHsn && (it.hsn?.length ?? 0) < minHsn) bad("hsn", `HSN/SAC of at least ${minHsn} digits is required.`);
+      if (isGstInvoice && it.kind === "goods" && !it.unit) bad("unit", "unit (UQC) is required for goods.");
     });
-    const ip = kind === "quotation" ? 0 : Number(initialPayment || 0);
+    const ip = kind === "quotation" || isEdit ? 0 : Number(initialPayment || 0);
     if (!(ip >= 0)) e.push("Initial payment cannot be negative.");
     if (ip > t.total + 0.001) e.push("Initial payment cannot exceed the total.");
-    setErrors(e);
+    setErrors(e); setErrorKeys(keys);
     if (e.length) return;
-    const data: DocumentInput = { template, kind, customerId, date, dueDate, taxType, inclusive, items, notes: notes || undefined, initialPayment: ip, ...(ip > 0 ? { paymentMode } : {}) };
+    const dd = supply.deliveryDifferent;
+    const data: DocumentInput = {
+      template,
+      kind, customerId, date, dueDate, taxType, inclusive: inclusive && !rcm, items, notes,
+      placeOfSupply: pos, reverseCharge: rcm, hsnRequirement: supply.hsnRequirement,
+      deliveryDifferent: dd, deliveryName: dd ? supply.deliveryName.trim() : "", deliveryAddress: dd ? supply.deliveryAddress.trim() : "", deliveryStateCode: dd ? supply.deliveryStateCode : "",
+      paymentTerms: terms.paymentTerms.trim(), deliveryTerms: terms.deliveryTerms.trim(),
+      authorisedSignatory: terms.authorisedSignatory.trim(), signatoryDesignation: terms.signatoryDesignation.trim(),
+      initialPayment: ip, ...(ip > 0 ? { paymentMode } : {}),
+    };
     const opts = {
       onSuccess: (d: { id: string; number: string }) => { qc.invalidateQueries(); toast({ title: isEdit ? "Saved" : `${d.number} created` }); nav(`/documents/${d.id}`); },
       onError: (err: unknown) => setErrors([errMsg(err)]),
@@ -108,9 +179,14 @@ export default function DocumentEditor() {
   if (isEdit && existing.isError) return <Panel><ErrorState message={errMsg(existing.error)} onRetry={() => existing.refetch()} /></Panel>;
   const pending = create.isPending || update.isPending;
   const label = kind === "quotation" ? "quotation" : "invoice";
+  const Row = ({ k, v, id: tid }: { k: string; v: number; id?: string }) => (
+    <div className="flex justify-between"><dt className="font-sans text-muted-foreground">{k}</dt><dd data-testid={tid}>{inr(v)}</dd></div>
+  );
+  const taxSum = t.cgst + t.sgst + t.igst;
 
   return (
     <>
+      <UqcDatalist />
       <DocumentTemplatePicker value={template} onChange={setTemplate} locked={isEdit} />
       <Link href={isEdit ? `/documents/${id}` : kind === "quotation" ? "/quotations" : "/invoices"} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Back</Link>
       <PageHeader eyebrow={isEdit ? existing.data?.number : "Draft"} title={isEdit ? `Edit ${label}` : `New ${label}`}>
@@ -123,21 +199,34 @@ export default function DocumentEditor() {
         )}
       </PageHeader>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="space-y-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-6">
+          {(missingBizGstin || missingBizAddr) && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm" data-testid="text-business-missing">
+              <span>{missingBizGstin ? "Your business GSTIN is missing, so GST cannot be charged." : "Your business address is missing, which a GST invoice needs."}</span>
+              <Link href="/settings" className="font-semibold text-primary hover:underline" data-testid="link-business-settings">Open business settings</Link>
+            </div>
+          )}
           <Panel className="grid gap-4 p-5 sm:grid-cols-3">
             <div className="sm:col-span-3">
               <Field label="Customer">
-                <div className="flex gap-2">
+                <div className="flex min-w-0 flex-wrap gap-2 sm:flex-nowrap">
                   <Select value={customerId} onValueChange={setCustomerId}>
-                    <SelectTrigger data-testid="select-customer"><SelectValue placeholder={customers.isLoading ? "Loading…" : "Choose customer"} /></SelectTrigger>
+                    <SelectTrigger className="min-w-0 flex-1 basis-full sm:basis-0" data-testid="select-customer"><SelectValue placeholder={customers.isLoading ? "Loading..." : "Choose customer"} /></SelectTrigger>
                     <SelectContent>
                       {(customers.data ?? []).map((c) => <SelectItem key={c.id} value={c.id}>{c.name}{c.stateCode ? ` · ${c.stateCode}` : ""}</SelectItem>)}
                     </SelectContent>
                   </Select>
+                  {cust && <Button type="button" variant="outline" onClick={() => setEditCust(true)} data-testid="button-edit-customer-inline"><Pencil className="h-4 w-4" />Edit</Button>}
                   <Button type="button" variant="outline" onClick={() => setNewCust(true)} data-testid="button-add-customer-inline"><Plus className="h-4 w-4" />New</Button>
                 </div>
               </Field>
+              {cust && (
+                <p className={cn("mt-1.5 text-xs", missingBuyerAddr ? "text-destructive" : "text-muted-foreground")} data-testid="text-customer-summary">
+                  {buyerRegistered ? `GSTIN ${cust.gstin}` : "Unregistered buyer"} · {cust.address?.trim() ? cust.address : "No billing address"}
+                  {missingBuyerAddr && " (required for this invoice)"}
+                </p>
+              )}
             </div>
             <Field label="Date"><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} data-testid="input-date" /></Field>
             <Field label={kind === "quotation" ? "Valid till" : "Due date"}><Input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} data-testid="input-due-date" /></Field>
@@ -147,50 +236,48 @@ export default function DocumentEditor() {
                 <SelectContent>{Object.entries(TAX_LABEL).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
               </Select>
             </Field>
-            {cust && bizState && cust.stateCode && !taxTouched && (
-              <p className="text-xs text-muted-foreground sm:col-span-3">Suggested from states: business {bizState}, customer {cust.stateCode}.</p>
+            {pos && bizState && !taxTouched && (
+              <p className="text-xs text-muted-foreground sm:col-span-3">Suggested from states: business {bizState}, place of supply {pos}.</p>
             )}
           </Panel>
 
           <Panel title="Items" action={
-            <label className="flex items-center gap-2 text-xs"><Switch checked={inclusive} onCheckedChange={setInclusive} data-testid="switch-inclusive" disabled={taxType === "no_gst"} />Rates include GST</label>
+            <label className="flex items-center gap-2 text-xs"><Switch checked={inclusive && !rcm} onCheckedChange={setInclusive} data-testid="switch-inclusive" disabled={noGst || rcm} />Rates include GST</label>
           }>
             <div className="divide-y divide-dashed">
               {lines.map((l, i) => (
-                <div key={l.key} className="grid grid-cols-6 gap-2 px-4 py-3 md:grid-cols-[24px_2.2fr_1fr_0.8fr_1.1fr_0.9fr_1.1fr_32px] md:items-center" data-testid={`row-line-${i}`}>
-                  <span className="num hidden text-xs text-muted-foreground md:block">{i + 1}</span>
-                  <Input className="col-span-6 md:col-span-1" placeholder="Item or service" value={l.name} maxLength={180} onChange={(e) => setLine(l.key, { name: e.target.value })} data-testid={`input-item-name-${i}`} />
-                  <Input className="num col-span-2 md:col-span-1" placeholder="HSN" value={l.hsn} maxLength={8} onChange={(e) => setLine(l.key, { hsn: e.target.value })} data-testid={`input-item-hsn-${i}`} />
-                  <Input className="num col-span-2 md:col-span-1" type="number" min="0" step="any" placeholder="Qty" value={l.quantity} onChange={(e) => setLine(l.key, { quantity: e.target.value })} data-testid={`input-item-qty-${i}`} />
-                  <Input className="num col-span-2 md:col-span-1" type="number" min="0" step="0.01" placeholder="Rate" value={l.rate} onChange={(e) => setLine(l.key, { rate: e.target.value })} data-testid={`input-item-rate-${i}`} />
-                  <Select value={taxType === "no_gst" ? "0" : l.gstRate} onValueChange={(v) => setLine(l.key, { gstRate: v })} disabled={taxType === "no_gst"}>
-                    <SelectTrigger className="num col-span-2 md:col-span-1" data-testid={`select-item-gst-${i}`}><SelectValue /></SelectTrigger>
-                    <SelectContent>{GST_RATES.map((r) => <SelectItem key={r} value={r}>{r}%</SelectItem>)}</SelectContent>
-                  </Select>
-                  <div className="num col-span-3 text-right text-sm md:col-span-1">{inr((Number(l.quantity) || 0) * (Number(l.rate) || 0))}</div>
-                  <button type="button" disabled={lines.length === 1} onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} className="col-span-1 justify-self-end rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-30" data-testid={`button-remove-line-${i}`}><Trash2 className="h-4 w-4" /></button>
-                </div>
+                <LineRow key={l.key} line={l} index={i} noGst={noGst} canRemove={lines.length > 1} errorKeys={errorKeys}
+                  onChange={(p) => setLine(l.key, p)} onRemove={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} />
               ))}
             </div>
-            <div className="border-t px-4 py-3">
+            <div className="flex flex-wrap gap-1 border-t px-4 py-3">
               <Button type="button" variant="ghost" size="sm" disabled={lines.length >= 100} onClick={() => setLines((ls) => [...ls, newLine()])} data-testid="button-add-line"><Plus className="h-4 w-4" />Add line</Button>
+              <Button type="button" variant="ghost" size="sm" disabled={lines.length >= 100} onClick={() => setLines((ls) => [...ls, newLine("charge")])} data-testid="button-add-charge"><Truck className="h-4 w-4" />Add freight / other charge</Button>
             </div>
           </Panel>
 
-          <Panel className="p-5">
-            <Field label="Notes / terms"><Textarea rows={3} maxLength={2000} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Goods once sold will be exchanged within 7 days." data-testid="input-notes" /></Field>
-          </Panel>
+          <SupplyPanel v={supply} set={setSupply} posSuggestion={cust?.stateCode} posTouched={posTouched}
+            onPosChange={(v) => { setPosTouched(true); setSupply({ placeOfSupply: v }); }}
+            buyerRegistered={buyerRegistered} noGst={noGst} isInvoice={kind === "invoice"} />
+
+          <TermsPanel v={terms} set={setTerms} notes={notes} setNotes={setNotes} />
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-6 lg:h-fit">
           <Panel className="p-5">
             <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Preview totals</div>
             <dl className="num mt-3 space-y-1.5 text-sm">
-              <div className="flex justify-between"><dt className="font-sans text-muted-foreground">Taxable</dt><dd>{inr(t.subtotal)}</dd></div>
-              {taxType === "same_state" && <><div className="flex justify-between"><dt className="font-sans text-muted-foreground">CGST</dt><dd>{inr(t.cgst)}</dd></div><div className="flex justify-between"><dt className="font-sans text-muted-foreground">SGST</dt><dd>{inr(t.sgst)}</dd></div></>}
-              {taxType === "interstate" && <div className="flex justify-between"><dt className="font-sans text-muted-foreground">IGST</dt><dd>{inr(t.igst)}</dd></div>}
-              <div className="flex justify-between border-t-2 border-foreground/80 pt-2 text-lg font-semibold"><dt className="font-sans">Total</dt><dd data-testid="text-preview-total">{inr(t.total)}</dd></div>
+              {t.discountTotal > 0 && <Row k="Discount" v={-t.discountTotal} id="text-preview-discount" />}
+              <Row k="Taxable" v={t.subtotal} />
+              {taxType === "same_state" && <><Row k="CGST" v={t.cgst} /><Row k={stateLabel} v={t.sgst} /></>}
+              {taxType === "interstate" && <Row k="IGST" v={t.igst} />}
+              <div className="flex justify-between border-t-2 border-foreground/80 pt-2 text-lg font-semibold"><dt className="font-sans">{rcm ? "Payable" : "Total"}</dt><dd data-testid="text-preview-total">{inr(t.total)}</dd></div>
             </dl>
+            {rcm && (
+              <p className="mt-2 rounded border px-2 py-1.5 text-[11px] text-muted-foreground" data-testid="text-rcm-note">
+                Reverse charge: tax of {inr(taxSum)} is shown on the document but payable by the buyer directly to the government, so it is not included in the payable amount.
+              </p>
+            )}
             <p className="mt-2 text-[11px] text-muted-foreground">Final figures are computed by the server on save.</p>
           </Panel>
 
@@ -215,10 +302,11 @@ export default function DocumentEditor() {
               {errors.map((e) => <li key={e}>{e}</li>)}
             </ul>
           )}
-          <Button className="w-full" size="lg" onClick={save} disabled={pending} data-testid="button-save-document">{pending ? "Saving…" : isEdit ? "Save changes" : `Create ${label}`}</Button>
+          <Button className="w-full" size="lg" onClick={save} disabled={pending} data-testid="button-save-document">{pending ? "Saving..." : isEdit ? "Save changes" : `Create ${label}`}</Button>
         </aside>
       </div>
       <CustomerDialog open={newCust} onOpenChange={setNewCust} onSaved={(c) => setCustomerId(c.id)} />
+      <CustomerDialog open={editCust} onOpenChange={setEditCust} customer={cust ?? null} />
     </>
   );
 }

@@ -7,17 +7,18 @@
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
     "build:hostinger": "node hostinger/prepare.mjs && npm --prefix generated-artifacts/hostinger-app install --omit=dev",
     "typecheck:libs": "tsc --build",
+    "test:hostinger": "pnpm --filter @workspace/api-server exec tsx --test ../../hostinger/backup.test.mjs",
     "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck"
   },
   "private": true,
+  "overrides": {
+    "uuid@^9": "^11.1.1"
+  },
   "dependencies": {
     "@replit/connectors-sdk": "^0.7.0"
   },
   "devDependencies": {
     "prettier": "^3.9.10",
     "typescript": "~5.9.3"
-  },
-  "overrides": {
-    "uuid@^9": "^11.1.1"
   }
 }

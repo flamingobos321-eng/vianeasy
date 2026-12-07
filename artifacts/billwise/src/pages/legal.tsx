@@ -1,6 +1,6 @@
 import { useLocation } from "wouter";
 import { LegalLayout } from "@/components/legal-layout";
-import { CONTACT_ADDRESS, CONTACT_EMAIL, LEGAL_DATE, OPERATOR, legalPages } from "@/lib/legal-content";
+import { CONTACT_ADDRESS, CONTACT_EMAIL, LEGAL_DATE, OPERATOR, SUBSCRIPTION_SELLER, legalPages } from "@/lib/legal-content";
 
 export default function LegalPage() {
   const [location] = useLocation();
@@ -24,6 +24,8 @@ export default function LegalPage() {
           <strong>{OPERATOR}</strong><br />
           <a className="break-words" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           <p>Contact address: {CONTACT_ADDRESS}</p>
+          <p>GSTIN: {SUBSCRIPTION_SELLER.gstin} · {SUBSCRIPTION_SELLER.registrationType} registration · {SUBSCRIPTION_SELLER.state} ({SUBSCRIPTION_SELLER.stateCode})</p>
+          <p>Registered billing address: {SUBSCRIPTION_SELLER.registeredAddress}</p>
         </address>
       </section>
     </LegalLayout>

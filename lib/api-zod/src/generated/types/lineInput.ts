@@ -5,6 +5,7 @@
  * Billwise private business billing API. All money is INR, rounded to paise.
  * OpenAPI spec version: 1.0.0
  */
+import type { LineInputKind } from './lineInputKind';
 
 export interface LineInput {
   /**
@@ -14,6 +15,14 @@ export interface LineInput {
   name: string;
   /** @maxLength 8 */
   hsn?: string;
+  kind?: LineInputKind;
+  /** @maxLength 16 */
+  unit?: string;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  discountPercent?: number;
   /**
      * @maximum 1000000
      * @exclusiveMinimum 0
