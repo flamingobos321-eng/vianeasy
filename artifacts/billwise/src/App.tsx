@@ -2,6 +2,7 @@ import { useEffect, useRef, type ComponentType, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { ClerkProvider, SignIn, SignUp, Show, useClerk } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
+import { canonicalClerkHost } from "@/lib/clerk-host";
 import { shadcn } from "@clerk/themes";
 import { Route, Switch, Redirect, useLocation, Router as WouterRouter } from "wouter";
 import { useGetWorkspace } from "@workspace/api-client-react";
@@ -48,7 +49,7 @@ function PageMetadata() {
 }
 
 const clerkPubKey = publishableKeyFromHost(
-  window.location.hostname,
+  canonicalClerkHost(window.location.hostname),
   import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
 );
 
