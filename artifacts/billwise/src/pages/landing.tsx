@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { ArrowRight, Check, Printer, Share2, Receipt, Landmark } from "lucide-react";
 import { Logo } from "@/components/bits";
+import CustomerTestimonials from "@/components/customer-testimonials";
 
 export default function Landing() {
   return (
@@ -82,6 +83,8 @@ export default function Landing() {
           ))}
         </ol>
       </section>
+
+      <CustomerTestimonials />
 
       <section className="mx-auto max-w-6xl px-5 pb-20">
         <div className="grid gap-6 rounded-xl border bg-card p-8 md:grid-cols-2 md:p-12">
