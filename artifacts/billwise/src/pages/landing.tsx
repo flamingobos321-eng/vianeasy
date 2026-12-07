@@ -104,13 +104,14 @@ export default function Landing() {
       </section>
 
       <footer className="border-t">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-6 text-xs text-muted-foreground sm:flex-row">
-          <Logo className="scale-90" />
-          <div className="space-y-3 text-center sm:text-right">
-            <LegalLinks className="justify-center sm:justify-end" />
-            <p>VianEasy is operated by {OPERATOR}.</p>
-            <p>Built for Indian small businesses. Amounts in INR.</p>
-          </div>
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-5 py-6 text-muted-foreground lg:flex-row lg:gap-6">
+          <Link href="/" aria-label="VianEasy home" className="shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Logo className="scale-90" />
+          </Link>
+          <LegalLinks className="justify-center gap-x-4 gap-y-3 [&_a]:text-xs" />
+          <p className="m-0 text-center text-[11px] leading-5 lg:shrink-0 lg:whitespace-nowrap">
+            VianEasy is operated by {OPERATOR}.
+          </p>
         </div>
       </footer>
     </div>
