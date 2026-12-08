@@ -12,4 +12,5 @@ export type ListDocumentsKind = typeof ListDocumentsKind[keyof typeof ListDocume
 export const ListDocumentsKind = {
   invoice: 'invoice',
   quotation: 'quotation',
+  credit_note: 'credit_note',
 } as const;

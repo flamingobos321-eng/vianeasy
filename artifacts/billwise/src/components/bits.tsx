@@ -50,6 +50,8 @@ const STATUS_STYLE: Record<string, string> = {
   overdue: "bg-[hsl(8_72%_93%)] text-[hsl(8_70%_38%)] border-[hsl(8_60%_78%)]",
   open: "bg-[hsl(228_45%_93%)] text-[hsl(228_48%_28%)] border-[hsl(228_30%_80%)]",
   invoiced: "bg-[hsl(160_40%_90%)] text-[hsl(160_45%_24%)] border-[hsl(160_35%_75%)]",
+  issued: "bg-[hsl(203_75%_92%)] text-[hsl(206_75%_26%)] border-[hsl(203_55%_76%)]",
+  credited: "bg-[hsl(203_75%_92%)] text-[hsl(206_75%_26%)] border-[hsl(203_55%_76%)]",
   cancelled: "bg-muted text-muted-foreground border-border line-through",
 };
 

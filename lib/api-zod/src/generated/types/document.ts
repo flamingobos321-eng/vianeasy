@@ -29,6 +29,12 @@ export type Document = DocumentInput & ({
   total: number;
   paid: number;
   balance: number;
+  credited?: number;
+  /** @nullable */
+  sourceDocumentId?: string | null;
+  /** @nullable */
+  sourceDocumentNumber?: string | null;
+  creditReason?: string;
   token: string;
   /** @nullable */
   convertedId?: string | null;

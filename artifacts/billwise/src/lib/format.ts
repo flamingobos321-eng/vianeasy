@@ -41,6 +41,8 @@ export const STATUS_LABEL: Record<string, string> = {
   overdue: "Overdue",
   open: "Open",
   invoiced: "Invoiced",
+  issued: "Issued",
+  credited: "Credited",
   cancelled: "Cancelled",
 };
 
@@ -111,7 +113,7 @@ export function publicUrl(token: string) {
 export function whatsappLink(doc: Pick<Document, "token" | "number" | "total" | "balance" | "kind">, phone?: string, businessName?: string) {
   let digits = (phone || "").replace(/\D/g, "");
   if (digits.length === 10) digits = "91" + digits;
-  const label = doc.kind === "quotation" ? "Quotation" : "Invoice";
+  const label = doc.kind === "quotation" ? "Quotation" : doc.kind === "credit_note" ? "Credit note" : "Invoice";
   const text = `${label} ${doc.number}${businessName ? " from " + businessName : ""} for ${inr(doc.total)}${doc.kind === "invoice" && doc.balance > 0 ? ` (balance ${inr(doc.balance)})` : ""}. View: ${publicUrl(doc.token)}`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }

@@ -30,9 +30,12 @@ export default function CustomerStatementPage() {
 
   function exportCsv() {
     downloadCsv(`statement-${c.name.replace(/\W+/g, "-")}.csv`, [
-      ["Number", "Kind", "Date", "Due", "Status", "Total", "Paid", "Balance"],
-      ...documents.map((d) => [d.number, d.kind, d.date, d.dueDate, d.status, d.total, d.paid, d.balance]),
-      [], ["", "", "", "", "Totals", total, paid, balance],
+      ["Number", "Kind", "Source invoice", "Date", "Due", "Status", "Total", "Paid", "Balance"],
+      ...documents.map((d) => [
+        d.number, d.kind, d.sourceDocumentNumber ?? "", d.date, d.kind === "credit_note" ? "" : d.dueDate,
+        d.status, d.kind === "credit_note" ? -d.total : d.total, d.paid, d.balance,
+      ]),
+      [], ["", "", "", "", "", "Totals", total, paid, balance],
     ]);
   }
 

@@ -4,7 +4,7 @@ import {
 } from "@workspace/api-zod";
 import { sql } from "../db/connection";
 import { allDocuments, customerViews } from "../lib/billing-store";
-import { activeInvoices, dashboardSummary, monthlySeries, sumMoney } from "../lib/billing-summary";
+import { activeCreditNotes, activeInvoices, dashboardSummary, monthlySeries, netMoney, sumMoney } from "../lib/billing-summary";
 import { today, BillingError } from "../lib/billing-math";
 import { requireUser, requireBusiness, businessId, type Context } from "./billing-context";
 import { resolveEntitlement, usageWindow } from "../lib/plan-entitlements";
@@ -25,11 +25,15 @@ router.get("/reports", async (req, res): Promise<void> => {
   if (Number(month.slice(5)) < 1 || Number(month.slice(5)) > 12) throw new BillingError("Choose a valid month.");
   const docs = await allDocuments(businessId(res.locals));
   const active = activeInvoices(docs);
-  const period = active.filter((d) => d.date.startsWith(month));
+  const creditNotes = activeCreditNotes(docs);
+  const periodInvoices = active.filter((d) => d.date.startsWith(month));
+  const periodCreditNotes = creditNotes.filter((d) => d.date.startsWith(month));
+  const period = [...periodInvoices, ...periodCreditNotes].sort((a, b) => b.date.localeCompare(a.date) || b.number.localeCompare(a.number));
   res.json(GetReportsResponse.parse({
-    month, invoiced: sumMoney(period, (d) => d.total),
+    month, invoiced: netMoney(periodInvoices, periodCreditNotes, (d) => d.total),
     collected: sumMoney(active.flatMap((d) => d.payments).filter((p) => p.date.startsWith(month)), (p) => p.amount),
-    taxable: sumMoney(period, (d) => d.subtotal), tax: sumMoney(period, (d) => d.reverseCharge ? 0 : d.cgst + d.sgst + d.igst),
+    taxable: netMoney(periodInvoices, periodCreditNotes, (d) => d.subtotal),
+    tax: netMoney(periodInvoices, periodCreditNotes, (d) => d.reverseCharge ? 0 : d.cgst + d.sgst + d.igst),
     outstanding: sumMoney(active, (d) => d.balance),
     overdue: sumMoney(active.filter((d) => d.status === "overdue"), (d) => d.balance),
     documents: period, monthly: monthlySeries(docs),

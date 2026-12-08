@@ -26,13 +26,13 @@ export function DocTable({ docs, linkable = true, showKind, compact = false }: {
               className={`border-b border-border/70 last:border-0 transition-colors ${linkable ? "cursor-pointer hover:bg-[hsl(203_80%_97%)]" : ""}`}>
               <td className="num px-5 py-3 font-semibold text-[hsl(206_88%_19%)]">
                 {d.number}
-                {showKind && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 font-sans text-[10px] uppercase tracking-wider text-muted-foreground">{d.kind === "quotation" ? "Quote" : "Inv"}</span>}
+                {showKind && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 font-sans text-[10px] uppercase tracking-wider text-muted-foreground">{d.kind === "quotation" ? "Quote" : d.kind === "credit_note" ? "CN" : "Inv"}</span>}
               </td>
               <td className="max-w-[200px] truncate py-3">{d.customerName}</td>
               {!compact && <td className="py-3 text-muted-foreground">{fmtDate(d.date)}</td>}
-              {!compact && <td className="py-3 text-muted-foreground">{fmtDate(d.dueDate)}</td>}
+              {!compact && <td className="py-3 text-muted-foreground">{d.kind === "credit_note" ? "—" : fmtDate(d.dueDate)}</td>}
               <td className="py-3"><StatusPill status={d.status} /></td>
-              <td className="num py-3 text-right">{inr(d.total)}</td>
+              <td className="num py-3 text-right">{d.kind === "credit_note" ? `−${inr(d.total)}` : inr(d.total)}</td>
               <td className={`num px-5 py-3 text-right ${d.kind === "invoice" && d.balance > 0 && d.status !== "cancelled" ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{d.kind === "invoice" ? inr(d.balance) : "—"}</td>
             </tr>
           ))}
