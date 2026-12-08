@@ -33,7 +33,15 @@ const LegalPage = lazy(() => import("@/pages/legal"));
 import { LegalLinks } from "@/components/legal-layout";
 import { legalPages, OPERATOR } from "@/lib/legal-content";
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+      staleTime: 30_000,
+    },
+  },
+});
 
 function PageMetadata() {
   const [location] = useLocation();
@@ -195,7 +203,13 @@ function WorkspaceGate({ children }: { children: ReactNode }) {
   if (ws.isError) return <div className="mx-auto max-w-xl p-10"><ErrorState message={errMsg(ws.error)} onRetry={() => ws.refetch()} /></div>;
   const business = ws.data?.business;
   if (!business) return <Redirect to="/onboarding" />;
-  return <AppShell businessName={business.name}>{children}</AppShell>;
+  return (
+    <AppShell businessName={business.name}>
+      <Suspense fallback={<div className="py-3" role="status" aria-label="Loading section"><LoadingRows rows={5} /></div>}>
+        {children}
+      </Suspense>
+    </AppShell>
+  );
 }
 
 function protectedPage(Page: ComponentType, opts?: { bare?: boolean }) {
