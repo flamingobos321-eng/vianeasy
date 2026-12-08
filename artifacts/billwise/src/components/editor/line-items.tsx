@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { inr } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Trash2 } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export type LineKind = "goods" | "service" | "charge";
 export type Line = { key: number; kind: LineKind; name: string; hsn: string; unit: string; quantity: string; rate: string; discountPercent: string; gstRate: string };
@@ -62,7 +63,17 @@ export function LineRow({ line: l, index: i, noGst, canRemove, errorKeys, onChan
           <Input className={cn("num h-8", bad("disc"))} type="number" min="0" max="100" step="0.01" placeholder="0" value={l.discountPercent} onChange={(e) => onChange({ discountPercent: e.target.value })} data-testid={`input-item-discount-${i}`} />
         </Mini>
         <Mini label="GST %">
-          <Input className={cn("num h-8 min-w-0", bad("gst"))} list="gst-rate-list" aria-label={`Line ${i + 1} GST percentage`} type="number" min="0" max="100" step="0.01" disabled={noGst} value={noGst ? "0" : l.gstRate} onChange={(e) => onChange({ gstRate: e.target.value })} data-testid={`input-item-gst-${i}`} />
+          <div className="flex min-w-0 gap-1">
+            <Input className={cn("num h-8 min-w-0 flex-1", bad("gst"))} aria-label={`Line ${i + 1} GST percentage`} inputMode="decimal" disabled={noGst} value={noGst ? "0" : l.gstRate} onChange={(e) => onChange({ gstRate: e.target.value })} data-testid={`input-item-gst-${i}`} />
+            <Select value="" onValueChange={(gstRate) => onChange({ gstRate })}>
+              <SelectTrigger className="h-8 w-8 shrink-0 justify-center px-1 [&>svg]:opacity-100" aria-label={`Choose a standard GST rate for line ${i + 1}`} disabled={noGst} data-testid={`select-standard-gst-rate-${i}`}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent align="end">
+                {GST_PRESETS.map((rate) => <SelectItem key={rate} value={rate}>{rate}%</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
         </Mini>
       </div>
       <div className="num pl-7 text-right text-sm sm:hidden">{inr(lineAmount(l))}</div>
@@ -75,5 +86,5 @@ function Mini({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export function UqcDatalist() {
-  return <><datalist id="uqc-list">{UNITS.map((u) => <option key={u} value={u} />)}</datalist><datalist id="gst-rate-list">{GST_PRESETS.map((r) => <option key={r} value={r} />)}</datalist></>;
+  return <datalist id="uqc-list">{UNITS.map((u) => <option key={u} value={u} />)}</datalist>;
 }

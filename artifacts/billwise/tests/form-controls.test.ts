@@ -17,4 +17,14 @@ describe("numeric form controls", () => {
     assert.match(css, /input\[type=['"]number['"]\]::-webkit-outer-spin-button/);
     assert.match(css, /-webkit-appearance:\s*none/);
   });
+
+  it("shows explicit GST preset choices beside the editable rate", () => {
+    assert.match(lineItems, /data-testid=\{`input-item-gst-\$\{i\}`\}/);
+    assert.match(lineItems, /inputMode="decimal"/);
+    assert.match(lineItems, /data-testid=\{`select-standard-gst-rate-\$\{i\}`\}/);
+    assert.match(lineItems, /GST_PRESETS\s*=\s*\["0", "0\.25", "3", "5", "12", "18", "28", "40"\]/);
+    assert.match(lineItems, /GST_PRESETS\.map/);
+    assert.doesNotMatch(lineItems, /list="gst-rate-list"/);
+    assert.doesNotMatch(lineItems, /datalist id="gst-rate-list"/);
+  });
 });
