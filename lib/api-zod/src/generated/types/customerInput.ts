@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { CustomerInputDefaultPaymentTerms } from './customerInputDefaultPaymentTerms';
+import type { CustomerInputGstTreatment } from './customerInputGstTreatment';
 
 export interface CustomerInput {
   /**
@@ -17,6 +18,7 @@ export interface CustomerInput {
   email?: string;
   /** @maxLength 15 */
   phone?: string;
+  gstTreatment?: CustomerInputGstTreatment;
   /** @maxLength 15 */
   gstin?: string;
   /** @maxLength 500 */

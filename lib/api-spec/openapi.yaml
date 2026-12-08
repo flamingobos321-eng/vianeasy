@@ -209,6 +209,69 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Customer" }
+  /products:
+    get:
+      operationId: listProducts
+      parameters:
+        - { name: search, in: query, schema: { type: string, maxLength: 180 } }
+        - { name: includeArchived, in: query, schema: { type: boolean, default: false } }
+      responses:
+        "200":
+          description: Products and services owned by the current business
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Product" }
+    post:
+      operationId: createProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductInput" }
+      responses:
+        "201":
+          description: Product or service created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+  /products/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    put:
+      operationId: updateProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductInput" }
+      responses:
+        "200":
+          description: Product or service updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+        "404":
+          description: Product not found in this business
+  /products/{id}/archive:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    patch:
+      operationId: setProductArchived
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductArchiveInput" }
+      responses:
+        "200":
+          description: Product archive status updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+        "404":
+          description: Product not found in this business
   /customers/{id}:
     parameters:
       - { $ref: "#/components/parameters/Id" }
@@ -355,6 +418,17 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Report" }
+  /reports/gst-returns:
+    get:
+      operationId: getGstReturnReport
+      parameters:
+        - { name: month, in: query, required: true, schema: { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$' } }
+      responses:
+        "200":
+          description: Review-only GSTR-1 and GSTR-3B preparation summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GstReturnReport" }
   /subscription:
     get:
       operationId: getSubscription
@@ -443,6 +517,9 @@ components:
         stateCode: { type: string, pattern: '^\d{2}$' }
         email: { type: string, maxLength: 150 }
         phone: { type: string, maxLength: 15 }
+        gstRegistrationType:
+          type: string
+          enum: [regular, composition, unregistered]
         gstin: { type: string, maxLength: 15 }
         address: { type: string, maxLength: 500 }
         upiId: { type: string, maxLength: 100 }
@@ -470,6 +547,9 @@ components:
         name: { type: string, minLength: 2, maxLength: 120 }
         email: { type: string, maxLength: 150 }
         phone: { type: string, maxLength: 15 }
+        gstTreatment:
+          type: string
+          enum: [registered_regular, registered_composition, unregistered, consumer]
         gstin: { type: string, maxLength: 15 }
         address: { type: string, maxLength: 500 }
         stateCode: { type: string, maxLength: 2 }
@@ -490,6 +570,38 @@ components:
             invoiced: { type: number }
             paid: { type: number }
             documentCount: { type: integer }
+    ProductInput:
+      type: object
+      required: [name, kind, rate, gstRate]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 180 }
+        kind: { type: string, enum: [goods, service] }
+        hsn: { type: string, maxLength: 8, pattern: '^(\d{4}|\d{6}|\d{8})?$' }
+        unit: { type: string, maxLength: 16 }
+        rate: { type: number, minimum: 0, maximum: 10000000, multipleOf: 0.01 }
+        taxPreference:
+          type: string
+          enum: [taxable, non_taxable, out_of_scope, non_gst_supply]
+          default: taxable
+        intraGstRate: { type: number, minimum: 0, maximum: 100, multipleOf: 0.01 }
+        interGstRate: { type: number, minimum: 0, maximum: 100, multipleOf: 0.01 }
+        # Backward-compatible default for clients and saved products using the original catalog shape.
+        gstRate: { type: number, minimum: 0, maximum: 100, multipleOf: 0.01 }
+    ProductArchiveInput:
+      type: object
+      required: [archived]
+      properties:
+        archived: { type: boolean }
+    Product:
+      allOf:
+        - { $ref: "#/components/schemas/ProductInput" }
+        - type: object
+          required: [id, archived, createdAt, updatedAt]
+          properties:
+            id: { type: string }
+            archived: { type: boolean }
+            createdAt: { type: string }
+            updatedAt: { type: string }
     LineInput:
       type: object
       required: [name, quantity, rate, gstRate]
@@ -498,6 +610,9 @@ components:
         hsn: { type: string, maxLength: 8 }
         kind: { type: string, enum: [goods, service, charge] }
         unit: { type: string, maxLength: 16 }
+        taxPreference:
+          type: string
+          enum: [taxable, non_taxable, out_of_scope, non_gst_supply]
         discountPercent: { type: number, minimum: 0, maximum: 100 }
         quantity: { type: number, exclusiveMinimum: 0, maximum: 1000000 }
         rate: { type: number, minimum: 0, maximum: 10000000 }
@@ -588,6 +703,9 @@ components:
               items: { $ref: "#/components/schemas/LineCalculation" }
             discountTotal: { type: number }
             stateTaxLabel: { type: string, enum: [SGST, UTGST] }
+            documentClass:
+              type: string
+              enum: [tax_invoice, bill_of_supply, invoice_cum_bill_of_supply, commercial_invoice, quotation, credit_note]
             id: { type: string }
             number: { type: string }
             customerName: { type: string }
@@ -680,6 +798,92 @@ components:
         monthly:
           type: array
           items: { $ref: "#/components/schemas/MonthlyPoint" }
+    GstReturnAmount:
+      type: object
+      required: [taxable, cgst, sgst, igst, total]
+      properties:
+        taxable: { type: number }
+        cgst: { type: number }
+        sgst: { type: number }
+        igst: { type: number }
+        total: { type: number }
+    GstReturnDocument:
+      allOf:
+        - { $ref: "#/components/schemas/GstReturnAmount" }
+        - type: object
+          required: [id, number, date, customerName, customerTreatment, placeOfSupply, taxType, reverseCharge, classification]
+          properties:
+            id: { type: string }
+            number: { type: string }
+            date: { type: string }
+            customerName: { type: string }
+            customerGstin: { type: string }
+            customerTreatment: { type: string, enum: [registered_regular, registered_composition, unregistered, consumer] }
+            placeOfSupply: { type: string }
+            taxType: { type: string, enum: [same_state, interstate, no_gst] }
+            reverseCharge: { type: boolean }
+            classification:
+              type: string
+              enum: [b2b, b2cl, b2cs, nil_exempt_non_gst, out_of_scope, unclassified]
+            rates:
+              type: array
+              items: { $ref: "#/components/schemas/GstReturnRateSummary" }
+    GstReturnRateSummary:
+      allOf:
+        - { $ref: "#/components/schemas/GstReturnAmount" }
+        - type: object
+          required: [rate]
+          properties:
+            rate: { type: number }
+    GstReturnSummaryRow:
+      allOf:
+        - { $ref: "#/components/schemas/GstReturnAmount" }
+        - type: object
+          required: [key, label, count]
+          properties:
+            key: { type: string }
+            label: { type: string }
+            count: { type: integer }
+    GstHsnSummaryRow:
+      allOf:
+        - { $ref: "#/components/schemas/GstReturnRateSummary" }
+        - type: object
+          required: [hsn, description, unit, quantity, recipientGroup]
+          properties:
+            hsn: { type: string }
+            description: { type: string }
+            unit: { type: string }
+            quantity: { type: number }
+            recipientGroup: { type: string, enum: [b2b, b2c] }
+    GstReturnReport:
+      type: object
+      required: [month, registrationType, applicable, scopeWarnings, gstr1]
+      properties:
+        month: { type: string }
+        registrationType: { type: string, enum: [regular, composition, unregistered] }
+        applicable: { type: boolean }
+        scopeWarnings:
+          type: array
+          items: { type: string }
+        gstr1:
+          type: object
+          required: [transactionSummary, hsnSummary, nilSummary, b2cs, documentsIssued]
+          properties:
+            transactionSummary:
+              type: array
+              items: { $ref: "#/components/schemas/GstReturnSummaryRow" }
+            hsnSummary:
+              type: array
+              items: { $ref: "#/components/schemas/GstHsnSummaryRow" }
+            nilSummary:
+              type: array
+              items: { $ref: "#/components/schemas/GstReturnSummaryRow" }
+            b2cs:
+              type: array
+              items: { $ref: "#/components/schemas/GstReturnSummaryRow" }
+            documentsIssued:
+              type: array
+              items: { $ref: "#/components/schemas/GstReturnDocument" }
     SubscriptionBillingParty:
       type: object
       required: [name, address, stateCode, gstin]

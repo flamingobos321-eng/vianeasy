@@ -63,10 +63,21 @@ required; the app does not determine eligibility for signature exceptions.
 Quotations have a validity date and are explicitly marked as not tax invoices or
 documents for claiming input tax credit.
 
-This update does **not** provide IRP registration, IRNs or signed IRP QR codes,
-cryptographic signing, compensation-cess calculations, export/SEZ workflows,
-credit notes or GST-return filing. Applicable e-invoice obligations must be met
-through an authorised process before using those invoices.
+VianEasy's Reports page includes a **review-only GST report section** based on
+active issued invoices and credit notes saved in the selected month. It presents
+Transaction Summary, HSN, Nil, B2CS and Documents Issued sections, following the
+simple GST Filing workflow available in Zoho Invoice. Draft invoices are not
+included because draft invoices are not supported yet.
+
+The saved Non-Taxable item preference does not distinguish nil-rated from exempt
+supplies. The Nil section marks this combined classification for review.
+Out-of-scope and incomplete historical records are surfaced separately rather
+than silently assigned a GST filing category.
+
+This feature does **not** provide IRP registration, IRNs or signed IRP QR codes,
+cryptographic signing, compensation-cess calculations, or export/SEZ workflows.
+Applicable e-invoice obligations must be met through an authorised process
+before using those invoices.
 
 ## Official references consulted
 
@@ -74,6 +85,8 @@ through an authorised process before using those invoices.
   invoice particulars and conditional recipient/signature requirements.
 - [Notification 78/2020 — Central Tax](https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-78-central-tax-english-2020.pdf):
   4/6-digit HSN requirements and the eligible unregistered-recipient exemption.
+- [Zoho Invoice GST Filing guide](https://www.zoho.com/in/invoice/help/gst/gst-filing.html):
+  Zoho Invoice's GST Filing workflow.
 
 Check current notifications and professional advice for the supplier's specific
 circumstances; rules and eligibility can change.

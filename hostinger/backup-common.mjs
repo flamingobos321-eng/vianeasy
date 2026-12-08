@@ -3,7 +3,7 @@ import { lstat, mkdir, open } from "node:fs/promises";
 import { constants } from "node:fs";
 import { StringDecoder } from "node:string_decoder";
 
-export const tables = ["bw_businesses", "bw_customers", "bw_documents", "bw_payments", "bw_activity"];
+export const tables = ["bw_businesses", "bw_customers", "bw_products", "bw_documents", "bw_payments", "bw_activity"];
 export const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 export const MAX_LINE_BYTES = 4 * 1024 * 1024;
 

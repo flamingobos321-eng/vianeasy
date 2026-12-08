@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ComponentType, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, type ComponentType, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { ClerkProvider, SignIn, SignUp, Show, useClerk } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
@@ -14,21 +14,22 @@ import { Logo, LoadingRows, ErrorState } from "@/components/bits";
 import { errMsg } from "@/lib/format";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
-import Onboarding from "@/pages/onboarding";
-import DashboardPage from "@/pages/dashboard";
-import CustomersPage from "@/pages/customers";
-import CustomerStatementPage from "@/pages/customer-statement";
-import DocumentsList from "@/pages/documents-list";
-import DocumentEditor from "@/pages/document-editor";
-import DocumentDetail from "@/pages/document-detail";
-import CollectionsPage from "@/pages/collections";
-import ReportsPage from "@/pages/reports";
-import SettingsPage from "@/pages/settings";
-import PlansPage from "@/pages/plans";
-import SubscriptionInvoicePage from "@/pages/subscription-invoice";
-import PublicView from "@/pages/public-view";
-import DemoPage from "@/pages/demo";
-import LegalPage from "@/pages/legal";
+const Onboarding = lazy(() => import("@/pages/onboarding"));
+const DashboardPage = lazy(() => import("@/pages/dashboard"));
+const CustomersPage = lazy(() => import("@/pages/customers"));
+const ProductsPage = lazy(() => import("@/pages/products"));
+const CustomerStatementPage = lazy(() => import("@/pages/customer-statement"));
+const DocumentsList = lazy(() => import("@/pages/documents-list"));
+const DocumentEditor = lazy(() => import("@/pages/document-editor"));
+const DocumentDetail = lazy(() => import("@/pages/document-detail"));
+const CollectionsPage = lazy(() => import("@/pages/collections"));
+const ReportsPage = lazy(() => import("@/pages/reports"));
+const SettingsPage = lazy(() => import("@/pages/settings"));
+const PlansPage = lazy(() => import("@/pages/plans"));
+const SubscriptionInvoicePage = lazy(() => import("@/pages/subscription-invoice"));
+const PublicView = lazy(() => import("@/pages/public-view"));
+const DemoPage = lazy(() => import("@/pages/demo"));
+const LegalPage = lazy(() => import("@/pages/legal"));
 import { LegalLinks } from "@/components/legal-layout";
 import { legalPages, OPERATOR } from "@/lib/legal-content";
 
@@ -38,9 +39,9 @@ function PageMetadata() {
   const [location] = useLocation();
   useEffect(() => {
     const labels: Record<string, string> = {
-      demo: "Read-only demo", dashboard: "Dashboard", customers: "Customers",
+      demo: "Read-only demo", dashboard: "Dashboard", customers: "Customers", products: "Products",
       invoices: "Invoices", quotations: "Quotations", documents: "Billing document",
-      collections: "Collections", reports: "Reports", settings: "Business settings",
+      collections: "Collections", reports: "Reports", "gst-filing": "Reports", settings: "Business settings",
       plans: "Plans and usage", onboarding: "Set up your business",
       "sign-in": "Sign in", "sign-up": "Create an account", view: "Shared document",
     };
@@ -212,6 +213,7 @@ const P = {
   onboarding: protectedPage(Onboarding, { bare: true }),
   dashboard: protectedPage(DashboardPage),
   customers: protectedPage(CustomersPage),
+  products: protectedPage(ProductsPage),
   customer: protectedPage(CustomerStatementPage),
   invoices: protectedPage(() => <DocumentsList kind="invoice" />),
   quotations: protectedPage(() => <DocumentsList kind="quotation" />),
@@ -219,6 +221,7 @@ const P = {
   detail: protectedPage(DocumentDetail),
   collections: protectedPage(CollectionsPage),
   reports: protectedPage(ReportsPage),
+  gstFiling: protectedPage(ReportsPage),
   settings: protectedPage(SettingsPage),
   plans: protectedPage(PlansPage),
   subscriptionInvoice: protectedPage(SubscriptionInvoicePage),
@@ -250,29 +253,33 @@ function ClerkProviderWithRoutes() {
         <ClerkQueryClientCacheInvalidator />
         <TooltipProvider>
           <RoutedErrorBoundary>
-            <Switch>
-              <Route path="/" component={HomeRedirect} />
-              <Route path="/sign-in/*?" component={SignInPage} />
-              <Route path="/sign-up/*?" component={SignUpPage} />
-              <Route path="/demo" component={DemoPage} />
-              {legalPages.map((page) => <Route key={page.path} path={page.path} component={LegalPage} />)}
-              <Route path="/view/:token" component={PublicView} />
-              <Route path="/onboarding" component={P.onboarding} />
-              <Route path="/dashboard" component={P.dashboard} />
-              <Route path="/customers" component={P.customers} />
-              <Route path="/customers/:id" component={P.customer} />
-              <Route path="/invoices" component={P.invoices} />
-              <Route path="/quotations" component={P.quotations} />
-              <Route path="/documents/new" component={P.editor} />
-              <Route path="/documents/:id/edit" component={P.editor} />
-              <Route path="/documents/:id" component={P.detail} />
-              <Route path="/collections" component={P.collections} />
-              <Route path="/reports" component={P.reports} />
-              <Route path="/settings" component={P.settings} />
-              <Route path="/plans/invoices/:id" component={P.subscriptionInvoice} />
-              <Route path="/plans" component={P.plans} />
-              <Route component={NotFound} />
-            </Switch>
+            <Suspense fallback={<div className="mx-auto max-w-3xl p-10" role="status" aria-label="Loading page"><LoadingRows rows={5} /></div>}>
+              <Switch>
+                <Route path="/" component={HomeRedirect} />
+                <Route path="/sign-in/*?" component={SignInPage} />
+                <Route path="/sign-up/*?" component={SignUpPage} />
+                <Route path="/demo" component={DemoPage} />
+                {legalPages.map((page) => <Route key={page.path} path={page.path} component={LegalPage} />)}
+                <Route path="/view/:token" component={PublicView} />
+                <Route path="/onboarding" component={P.onboarding} />
+                <Route path="/dashboard" component={P.dashboard} />
+                <Route path="/customers" component={P.customers} />
+                <Route path="/products" component={P.products} />
+                <Route path="/customers/:id" component={P.customer} />
+                <Route path="/invoices" component={P.invoices} />
+                <Route path="/quotations" component={P.quotations} />
+                <Route path="/documents/new" component={P.editor} />
+                <Route path="/documents/:id/edit" component={P.editor} />
+                <Route path="/documents/:id" component={P.detail} />
+                <Route path="/collections" component={P.collections} />
+                <Route path="/reports" component={P.reports} />
+                <Route path="/gst-filing" component={P.gstFiling} />
+                <Route path="/settings" component={P.settings} />
+                <Route path="/plans/invoices/:id" component={P.subscriptionInvoice} />
+                <Route path="/plans" component={P.plans} />
+                <Route component={NotFound} />
+              </Switch>
+            </Suspense>
           </RoutedErrorBoundary>
           <Toaster />
         </TooltipProvider>

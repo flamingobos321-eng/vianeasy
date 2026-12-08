@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { CreateDocumentBody, GetDocumentResponse, type Business, type CustomerInput, type DocumentInput } from "@workspace/api-zod";
 import { calculate, paise, today } from "./billing-math";
-import { validateGstDocument, stateTaxLabel } from "./gst-document-validation";
+import {
+  validateGstDocument, stateTaxLabel, validateBusinessGstRegistration, validateCustomerGstTreatment,
+} from "./gst-document-validation";
 import { createDocument, documentView, unpack } from "./billing-store";
 import { sql } from "../db/connection";
 
@@ -56,6 +58,53 @@ test("applicable GST party, address, HSN, unit and place-of-supply validation", 
   assert.doesNotThrow(() => validate({ ...input, kind: "quotation", items: [{ ...input.items[0], hsn: "", unit: "" }] }, { ...b, address: "" }, unregistered));
   assert.doesNotThrow(() => validate({ ...input, taxType: "no_gst" }, { ...b, gstin: "", address: "" }, unregistered));
   assert.equal(stateTaxLabel("04"), "UTGST"); assert.equal(stateTaxLabel("29"), "SGST");
+});
+test("business GST registration, customer GST treatment, and document classification rules", () => {
+  // Business registration validation
+  assert.throws(() => validateBusinessGstRegistration({ gstRegistrationType: "regular", gstin: "", stateCode: "29" }), /15-character GSTIN/);
+  assert.throws(() => validateBusinessGstRegistration({ gstRegistrationType: "composition", gstin: "27ABCDE1234F1Z5", stateCode: "29" }), /registered state/);
+  assert.throws(() => validateBusinessGstRegistration({ gstRegistrationType: "unregistered", gstin: "29ABCDE1234F1Z5", stateCode: "29" }), /Remove the GSTIN/);
+  assert.doesNotThrow(() => validateBusinessGstRegistration({ gstRegistrationType: "unregistered", gstin: "", stateCode: "29" }));
+
+  // Customer GST treatment validation
+  assert.throws(() => validateCustomerGstTreatment({ gstTreatment: "registered_regular", gstin: "", stateCode: "29" }), /15-character GSTIN/);
+  assert.throws(() => validateCustomerGstTreatment({ gstTreatment: "registered_composition", gstin: "", stateCode: "29" }), /15-character GSTIN/);
+  assert.throws(() => validateCustomerGstTreatment({ gstTreatment: "consumer", gstin: "29ABCDE1234F1Z5", stateCode: "29" }), /Remove the GSTIN/);
+  assert.doesNotThrow(() => validateCustomerGstTreatment({ gstTreatment: "registered_composition", gstin: "29ABCDE1234F1Z5", stateCode: "29" }));
+
+  const compBuyer: CustomerInput = { name: "Composition buyer", gstTreatment: "registered_composition", gstin: "29ABCDE1234F1Z5", stateCode: "29", address: "Bengaluru" };
+  const consumer: CustomerInput = { name: "Walk-in consumer", gstTreatment: "consumer", stateCode: "29" };
+  const exemptLine = { ...input.items[0], taxPreference: "non_taxable" as const, gstRate: 0 };
+  const nonGstLine = { ...input.items[0], taxPreference: "non_gst_supply" as const, gstRate: 0 };
+  const outOfScopeLine = { ...input.items[0], taxPreference: "out_of_scope" as const, gstRate: 0 };
+
+  // Regular supplier: taxable -> Tax Invoice (including to registered composition buyer)
+  assert.equal(validate(input, b, compBuyer).documentClass, "tax_invoice");
+  assert.throws(() => validate({ ...input, hsnRequirement: "b2c_exempt" }, b, compBuyer), /B2C/);
+
+  // Regular supplier: exempt/non-GST only -> Bill of Supply
+  assert.equal(validate({ ...input, items: [exemptLine] }, b, c).documentClass, "bill_of_supply");
+  assert.equal(validate({ ...input, items: [nonGstLine] }, b, consumer).documentClass, "bill_of_supply");
+
+  // Regular supplier: mixed taxable + exempt -> Invoice-cum-Bill of Supply for unregistered/consumer, rejected for registered
+  assert.equal(validate({ ...input, items: [input.items[0], exemptLine] }, b, consumer).documentClass, "invoice_cum_bill_of_supply");
+  assert.throws(() => validate({ ...input, items: [input.items[0], exemptLine] }, b, c), /separate Tax Invoice/);
+  assert.throws(() => validate({ ...input, items: [input.items[0], exemptLine] }, b, compBuyer), /separate Tax Invoice/);
+
+  // Regular supplier: out-of-scope only -> commercial_invoice; mixed with taxable/exempt -> rejected
+  assert.equal(validate({ ...input, items: [outOfScopeLine] }, b, consumer).documentClass, "commercial_invoice");
+  assert.throws(() => validate({ ...input, items: [input.items[0], outOfScopeLine] }, b, consumer), /out-of-scope/);
+
+  // Composition supplier: Bill of Supply with no_gst, intra-state only
+  const compBiz: Business = { ...b, gstRegistrationType: "composition" };
+  assert.equal(validate({ ...input, taxType: "no_gst", placeOfSupply: "29" }, compBiz, consumer).documentClass, "bill_of_supply");
+  assert.throws(() => validate({ ...input, taxType: "same_state", placeOfSupply: "29" }, compBiz, consumer), /Composition scheme/);
+  assert.throws(() => validate({ ...input, taxType: "no_gst", placeOfSupply: "27" }, compBiz, consumer), /inter-state/);
+
+  // Unregistered supplier: commercial_invoice with no_gst only
+  const unregBiz: Business = { ...b, gstRegistrationType: "unregistered", gstin: "" };
+  assert.equal(validate({ ...input, taxType: "no_gst" }, unregBiz, consumer).documentClass, "commercial_invoice");
+  assert.throws(() => validate({ ...input, taxType: "same_state" }, unregBiz, consumer), /Unregistered businesses/);
 });
 test("new GST details persist, snapshots stay independent and legacy totals are not recalculated", async () => {
   const id = randomUUID(), customerId = randomUUID();

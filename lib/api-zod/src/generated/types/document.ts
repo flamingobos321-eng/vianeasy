@@ -5,6 +5,7 @@
  * Billwise private business billing API. All money is INR, rounded to paise.
  * OpenAPI spec version: 1.0.0
  */
+import type { DocumentDocumentClass } from './documentDocumentClass';
 import type { DocumentInput } from './documentInput';
 import type { DocumentPresentation } from './documentPresentation';
 import type { DocumentStateTaxLabel } from './documentStateTaxLabel';
@@ -18,6 +19,7 @@ export type Document = DocumentInput & ({
   lineTotals?: LineCalculation[];
   discountTotal?: number;
   stateTaxLabel?: DocumentStateTaxLabel;
+  documentClass?: DocumentDocumentClass;
   id: string;
   number: string;
   customerName: string;

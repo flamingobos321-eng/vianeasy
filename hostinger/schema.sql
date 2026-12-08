@@ -1,5 +1,6 @@
 -- Run once on a NEW empty MySQL 8 / MariaDB database. No destructive SQL.
--- Existing installations: also apply hostinger/subscription-billing.sql.
+-- Existing installations: also apply hostinger/subscription-billing.sql and
+-- hostinger/product-catalog.sql.
 CREATE TABLE IF NOT EXISTS bw_businesses (
   id VARCHAR(36) PRIMARY KEY, owner_id VARCHAR(191) NOT NULL UNIQUE,
   data TEXT NOT NULL, next_invoice INT NOT NULL DEFAULT 1,
@@ -10,6 +11,14 @@ CREATE TABLE IF NOT EXISTS bw_customers (
   name VARCHAR(120) NOT NULL, data TEXT NOT NULL,
   FOREIGN KEY (business_id) REFERENCES bw_businesses(id),
   INDEX bw_customers_business (business_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS bw_products (
+  id VARCHAR(36) PRIMARY KEY, business_id VARCHAR(36) NOT NULL,
+  name VARCHAR(180) NOT NULL, data TEXT NOT NULL, archived_at VARCHAR(30),
+  created_at VARCHAR(30) NOT NULL, updated_at VARCHAR(30) NOT NULL,
+  FOREIGN KEY (business_id) REFERENCES bw_businesses(id),
+  INDEX bw_products_business_name (business_id, name),
+  INDEX bw_products_business_archived (business_id, archived_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS bw_documents (
   id VARCHAR(36) PRIMARY KEY, business_id VARCHAR(36) NOT NULL,

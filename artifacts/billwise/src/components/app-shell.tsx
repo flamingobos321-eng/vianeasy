@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { useClerk, useUser } from "@clerk/react";
-import { LayoutGrid, FileText, FileSignature, Users, HandCoins, BarChart3, Settings, Gem, LogOut, Plus, Eye } from "lucide-react";
+import { LayoutGrid, FileText, FileSignature, Users, HandCoins, BarChart3, Settings, Gem, LogOut, Plus, Eye, PackageSearch } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { basePath } from "@/lib/format";
 import { Logo } from "@/components/bits";
@@ -12,6 +12,7 @@ export const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
   { href: "/invoices", label: "Invoices", icon: FileText },
   { href: "/quotations", label: "Quotations", icon: FileSignature },
+  { href: "/products", label: "Products", icon: PackageSearch },
   { href: "/customers", label: "Customers", icon: Users },
   { href: "/collections", label: "Collections", icon: HandCoins },
   { href: "/reports", label: "Reports", icon: BarChart3 },

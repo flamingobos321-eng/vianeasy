@@ -46,6 +46,15 @@ export interface BusinessLogoSaveInput {
   uploadId: string;
 }
 
+export type BusinessInputGstRegistrationType = typeof BusinessInputGstRegistrationType[keyof typeof BusinessInputGstRegistrationType];
+
+
+export const BusinessInputGstRegistrationType = {
+  regular: 'regular',
+  composition: 'composition',
+  unregistered: 'unregistered',
+} as const;
+
 export interface BusinessInput {
   /**
      * @minLength 2
@@ -58,6 +67,7 @@ export interface BusinessInput {
   email?: string;
   /** @maxLength 15 */
   phone?: string;
+  gstRegistrationType?: BusinessInputGstRegistrationType;
   /** @maxLength 15 */
   gstin?: string;
   /** @maxLength 500 */
@@ -98,6 +108,16 @@ export type Business = BusinessInput & ({
   createdAt: string;
 });
 
+export type CustomerInputGstTreatment = typeof CustomerInputGstTreatment[keyof typeof CustomerInputGstTreatment];
+
+
+export const CustomerInputGstTreatment = {
+  registered_regular: 'registered_regular',
+  registered_composition: 'registered_composition',
+  unregistered: 'unregistered',
+  consumer: 'consumer',
+} as const;
+
 export type CustomerInputDefaultPaymentTerms = typeof CustomerInputDefaultPaymentTerms[keyof typeof CustomerInputDefaultPaymentTerms];
 
 
@@ -119,6 +139,7 @@ export interface CustomerInput {
   email?: string;
   /** @maxLength 15 */
   phone?: string;
+  gstTreatment?: CustomerInputGstTreatment;
   /** @maxLength 15 */
   gstin?: string;
   /** @maxLength 500 */
@@ -142,6 +163,72 @@ export type Customer = CustomerInput & {
   documentCount: number;
 };
 
+export type ProductInputKind = typeof ProductInputKind[keyof typeof ProductInputKind];
+
+
+export const ProductInputKind = {
+  goods: 'goods',
+  service: 'service',
+} as const;
+
+export type ProductInputTaxPreference = typeof ProductInputTaxPreference[keyof typeof ProductInputTaxPreference];
+
+
+export const ProductInputTaxPreference = {
+  taxable: 'taxable',
+  non_taxable: 'non_taxable',
+  out_of_scope: 'out_of_scope',
+  non_gst_supply: 'non_gst_supply',
+} as const;
+
+export interface ProductInput {
+  /**
+     * @minLength 1
+     * @maxLength 180
+     */
+  name: string;
+  kind: ProductInputKind;
+  /**
+     * @maxLength 8
+     * @pattern ^(\d{4}|\d{6}|\d{8})?$
+     */
+  hsn?: string;
+  /** @maxLength 16 */
+  unit?: string;
+  /**
+     * @minimum 0
+     * @maximum 10000000
+     */
+  rate: number;
+  taxPreference?: ProductInputTaxPreference;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  intraGstRate?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  interGstRate?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  gstRate: number;
+}
+
+export interface ProductArchiveInput {
+  archived: boolean;
+}
+
+export type Product = ProductInput & {
+  id: string;
+  archived: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type LineInputKind = typeof LineInputKind[keyof typeof LineInputKind];
 
 
@@ -149,6 +236,16 @@ export const LineInputKind = {
   goods: 'goods',
   service: 'service',
   charge: 'charge',
+} as const;
+
+export type LineInputTaxPreference = typeof LineInputTaxPreference[keyof typeof LineInputTaxPreference];
+
+
+export const LineInputTaxPreference = {
+  taxable: 'taxable',
+  non_taxable: 'non_taxable',
+  out_of_scope: 'out_of_scope',
+  non_gst_supply: 'non_gst_supply',
 } as const;
 
 export interface LineInput {
@@ -162,6 +259,7 @@ export interface LineInput {
   kind?: LineInputKind;
   /** @maxLength 16 */
   unit?: string;
+  taxPreference?: LineInputTaxPreference;
   /**
      * @minimum 0
      * @maximum 100
@@ -341,6 +439,18 @@ export const DocumentStateTaxLabel = {
   UTGST: 'UTGST',
 } as const;
 
+export type DocumentDocumentClass = typeof DocumentDocumentClass[keyof typeof DocumentDocumentClass];
+
+
+export const DocumentDocumentClass = {
+  tax_invoice: 'tax_invoice',
+  bill_of_supply: 'bill_of_supply',
+  invoice_cum_bill_of_supply: 'invoice_cum_bill_of_supply',
+  commercial_invoice: 'commercial_invoice',
+  quotation: 'quotation',
+  credit_note: 'credit_note',
+} as const;
+
 export type DocumentStatus = typeof DocumentStatus[keyof typeof DocumentStatus];
 
 
@@ -384,6 +494,7 @@ export type Document = DocumentInput & ({
   lineTotals?: LineCalculation[];
   discountTotal?: number;
   stateTaxLabel?: DocumentStateTaxLabel;
+  documentClass?: DocumentDocumentClass;
   id: string;
   number: string;
   customerName: string;
@@ -454,6 +565,110 @@ export interface Report {
   overdue: number;
   documents: Document[];
   monthly: MonthlyPoint[];
+}
+
+export interface GstReturnAmount {
+  taxable: number;
+  cgst: number;
+  sgst: number;
+  igst: number;
+  total: number;
+}
+
+export type GstReturnDocumentCustomerTreatment = typeof GstReturnDocumentCustomerTreatment[keyof typeof GstReturnDocumentCustomerTreatment];
+
+
+export const GstReturnDocumentCustomerTreatment = {
+  registered_regular: 'registered_regular',
+  registered_composition: 'registered_composition',
+  unregistered: 'unregistered',
+  consumer: 'consumer',
+} as const;
+
+export type GstReturnDocumentTaxType = typeof GstReturnDocumentTaxType[keyof typeof GstReturnDocumentTaxType];
+
+
+export const GstReturnDocumentTaxType = {
+  same_state: 'same_state',
+  interstate: 'interstate',
+  no_gst: 'no_gst',
+} as const;
+
+export type GstReturnDocumentClassification = typeof GstReturnDocumentClassification[keyof typeof GstReturnDocumentClassification];
+
+
+export const GstReturnDocumentClassification = {
+  b2b: 'b2b',
+  b2cl: 'b2cl',
+  b2cs: 'b2cs',
+  nil_exempt_non_gst: 'nil_exempt_non_gst',
+  out_of_scope: 'out_of_scope',
+  unclassified: 'unclassified',
+} as const;
+
+export type GstReturnRateSummary = GstReturnAmount & {
+  rate: number;
+};
+
+export type GstReturnDocument = GstReturnAmount & {
+  id: string;
+  number: string;
+  date: string;
+  customerName: string;
+  customerGstin?: string;
+  customerTreatment: GstReturnDocumentCustomerTreatment;
+  placeOfSupply: string;
+  taxType: GstReturnDocumentTaxType;
+  reverseCharge: boolean;
+  classification: GstReturnDocumentClassification;
+  rates?: GstReturnRateSummary[];
+};
+
+export type GstReturnSummaryRow = GstReturnAmount & {
+  key: string;
+  label: string;
+  count: number;
+};
+
+export type GstHsnSummaryRowRecipientGroup = typeof GstHsnSummaryRowRecipientGroup[keyof typeof GstHsnSummaryRowRecipientGroup];
+
+
+export const GstHsnSummaryRowRecipientGroup = {
+  b2b: 'b2b',
+  b2c: 'b2c',
+} as const;
+
+export type GstHsnSummaryRow = GstReturnRateSummary & {
+  hsn: string;
+  description: string;
+  unit: string;
+  quantity: number;
+  recipientGroup: GstHsnSummaryRowRecipientGroup;
+};
+
+export type GstReturnReportRegistrationType = typeof GstReturnReportRegistrationType[keyof typeof GstReturnReportRegistrationType];
+
+
+export const GstReturnReportRegistrationType = {
+  regular: 'regular',
+  composition: 'composition',
+  unregistered: 'unregistered',
+} as const;
+
+export type GstReturnReportGstr1 = {
+  transactionSummary: GstReturnSummaryRow[];
+  hsnSummary: GstHsnSummaryRow[];
+  nilSummary: GstReturnSummaryRow[];
+  b2cs: GstReturnSummaryRow[];
+  documentsIssued: GstReturnDocument[];
+};
+
+export interface GstReturnReport {
+  month: string;
+  registrationType: GstReturnReportRegistrationType;
+  applicable: boolean;
+  scopeWarnings: string[];
+  gstr1: GstReturnReportGstr1;
 }
 
 export interface SubscriptionBillingParty {
@@ -592,6 +807,14 @@ export type ListCustomersParams = {
 search?: string;
 };
 
+export type ListProductsParams = {
+/**
+ * @maxLength 180
+ */
+search?: string;
+includeArchived?: boolean;
+};
+
 export type ListDocumentsParams = {
 kind?: ListDocumentsKind;
 status?: string;
@@ -612,5 +835,12 @@ export type GetReportsParams = {
  * @pattern ^\d{4}-\d{2}$
  */
 month?: string;
+};
+
+export type GetGstReturnReportParams = {
+/**
+ * @pattern ^\d{4}-(0[1-9]|1[0-2])$
+ */
+month: string;
 };
 

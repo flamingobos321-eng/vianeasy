@@ -42,7 +42,10 @@ export function calculate(input: DocumentInput) {
     const grossP = new Decimal(item.quantity).mul(item.rate).mul(100).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).toNumber();
     const discountP = new Decimal(grossP).mul(item.discountPercent ?? 0).div(100).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).toNumber();
     const gross = new Decimal(grossP - discountP).div(100);
-    const gst = input.taxType === "no_gst" ? new Decimal(0) : new Decimal(item.gstRate).div(100);
+    const gstApplies = !item.taxPreference || item.taxPreference === "taxable";
+    const gst = input.taxType === "no_gst" || !gstApplies
+      ? new Decimal(0)
+      : new Decimal(item.gstRate).div(100);
     const base = input.inclusive ? gross.div(gst.plus(1)) : gross;
     const baseP = base.mul(100).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).toNumber();
     const taxP = input.inclusive

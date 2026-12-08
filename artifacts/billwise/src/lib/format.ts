@@ -75,7 +75,8 @@ export function previewTotals(items: LineInput[], taxType: string, inclusive: bo
     const discount = new Decimal(gross).mul(Math.min(100, finite(it.discountPercent ?? 0))).div(100).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).toNumber();
     discountTotal += discount;
     const amt = new Decimal(gross - discount).div(100);
-    const rate = new Decimal(taxType === "no_gst" ? 0 : finite(it.gstRate)).div(100);
+    const taxApplies = !it.taxPreference || it.taxPreference === "taxable";
+    const rate = new Decimal(taxType === "no_gst" || !taxApplies ? 0 : finite(it.gstRate)).div(100);
     const taxable = inclusive ? amt.div(rate.add(1)) : amt;
     const basePaise = paise(taxable);
     const taxPaise = inclusive ? paise(amt) - basePaise : paise(taxable.mul(rate));

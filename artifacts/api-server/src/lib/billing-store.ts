@@ -3,7 +3,9 @@ import type { Knex } from "knex";
 import type { Business, CreditNoteInput, Customer, CustomerInput, Document, DocumentInput, Payment, PaymentInput } from "@workspace/api-zod";
 import { sql } from "../db/connection";
 import { BillingError, calculate, paise, rupees, today, validDate } from "./billing-math";
-import { validateGstDocument } from "./gst-document-validation";
+import {
+  resolveBusinessGstRegistrationType, resolveCustomerGstTreatment, validateGstDocument,
+} from "./gst-document-validation";
 import { issuancePresentation, resolveEntitlement, usageWindow } from "./plan-entitlements";
 
 export interface BusinessRow {
@@ -18,10 +20,15 @@ export interface DocumentRow {
 export interface PaymentRow { id: string; business_id: string; document_id: string; amount_paise: number | string; date: string; data: string }
 export const unpack = <T>(s: string): T => JSON.parse(s) as T;
 export const businessView = (row: BusinessRow): Business => {
+  const raw = unpack<Business>(row.data);
   const { name, stateCode, email, phone, gstin, address, upiId, logoUrl,
-    bankAccountHolder, bankName, bankAccountNumber, bankIfsc, bankBranch } = unpack<Business>(row.data);
-  return { id: row.id, createdAt: row.created_at, name, stateCode, email, phone, gstin, address, upiId, plan: resolveEntitlement(unpack(row.data)).plan, logoUrl,
-    bankAccountHolder, bankName, bankAccountNumber, bankIfsc, bankBranch };
+    bankAccountHolder, bankName, bankAccountNumber, bankIfsc, bankBranch } = raw;
+  return {
+    id: row.id, createdAt: row.created_at, name, stateCode, email, phone, gstin,
+    gstRegistrationType: resolveBusinessGstRegistrationType(raw),
+    address, upiId, plan: resolveEntitlement(unpack(row.data)).plan, logoUrl,
+    bankAccountHolder, bankName, bankAccountNumber, bankIfsc, bankBranch,
+  };
 };
 export function creditedByInvoice(rows: DocumentRow[]): Map<string, number> {
   const map = new Map<string, number>();
@@ -81,7 +88,12 @@ export async function customerViews(businessId: string, docs?: Document[], trx: 
     const creditNotes = documents.filter((d) => d.customerId === row.id && d.kind === "credit_note" && d.status !== "cancelled");
     const invoiced = invoices.reduce((s, d) => s + paise(d.total), 0) - creditNotes.reduce((s, d) => s + paise(d.total), 0);
     const paid = invoices.reduce((s, d) => s + paise(d.paid), 0);
-    return { ...unpack<CustomerInput>(row.data), id: row.id, balance: rupees(invoiced - paid), invoiced: rupees(invoiced), paid: rupees(paid), documentCount: invoices.length };
+    const raw = unpack<CustomerInput>(row.data);
+    return {
+      ...raw,
+      gstTreatment: resolveCustomerGstTreatment(raw),
+      id: row.id, balance: rupees(invoiced - paid), invoiced: rupees(invoiced), paid: rupees(paid), documentCount: invoices.length,
+    };
   });
 }
 export async function requireDocument(trx: Knex | Knex.Transaction, businessId: string, id: string, lock = false): Promise<DocumentRow> {
@@ -96,9 +108,16 @@ export async function prepareDocument(trx: Knex.Transaction, business: BusinessR
   const customer = await trx<CustomerRow>("bw_customers").where({ id: input.customerId, business_id: b.id }).first();
   if (!customer) throw new BillingError("Choose a customer from your business.", 404);
   const totals = calculate(input);
-  const customerData = unpack<CustomerInput>(customer.data);
+  const rawCustomer = unpack<CustomerInput>(customer.data);
+  const customerData: CustomerInput = { ...rawCustomer, gstTreatment: resolveCustomerGstTreatment(rawCustomer) };
   const canonical = validateGstDocument(input, b, customerData, totals);
-  return { b, customer, totals: { ...totals, stateTaxLabel: canonical.stateTaxLabel }, customerData, input: canonical };
+  return {
+    b,
+    customer,
+    totals: { ...totals, stateTaxLabel: canonical.stateTaxLabel, documentClass: canonical.documentClass },
+    customerData,
+    input: canonical,
+  };
 }
 export async function createInTransaction(trx: Knex.Transaction, business: BusinessRow, rawInput: DocumentInput): Promise<DocumentRow> {
   if (rawInput.kind === "credit_note") throw new BillingError("Issue credit notes from an existing invoice.");
@@ -182,6 +201,7 @@ export async function createCreditNote(businessId: string, sourceInvoiceId: stri
         quantity: it.quantity,
         rate: it.rate,
         discountPercent: it.discountPercent ?? 0,
+        taxPreference: it.taxPreference ?? "taxable",
         gstRate: sourceData.taxType === "no_gst" ? 0 : it.gstRate,
       })),
       notes: input.notes?.trim() ?? "",
@@ -223,6 +243,7 @@ export async function createCreditNote(businessId: string, sourceInvoiceId: stri
       creditReason: input.reason?.trim() ?? "",
       ...totals,
       stateTaxLabel: sourceData.stateTaxLabel,
+      documentClass: "credit_note" as const,
       _customer: sourceData._customer,
       _business: businessView(business),
     };
