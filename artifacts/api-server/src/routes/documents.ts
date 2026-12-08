@@ -22,7 +22,10 @@ router.get("/public/documents/:token", async (req, res): Promise<void> => {
   if (!/^[a-f0-9]{64}$/.test(token)) throw new BillingError("Document not found.", 404);
   const row = await sql("bw_documents").where({ token }).first();
   if (!row) throw new BillingError("Document not found.", 404);
-  const data = unpack<{ _business: unknown; _customer: { name: string; gstin?: string; address?: string; stateCode?: string } }>(row.data);
+  const data = unpack<{
+    _business: unknown;
+    _customer: { name: string; gstin?: string; gstTreatment?: string; address?: string; stateCode?: string };
+  }>(row.data);
   const payments = await sql<PaymentRow>("bw_payments").where({ document_id: row.id, business_id: row.business_id });
   const credited = row.kind === "invoice" ? await creditedPaiseForInvoice(sql, row.business_id, row.id) : 0;
   const doc = documentView(row, payments, credited);
@@ -31,7 +34,10 @@ router.get("/public/documents/:token", async (req, res): Promise<void> => {
   res.setHeader("X-Robots-Tag", "noindex, nofollow");
   res.json(GetPublicDocumentResponse.parse({
     document: doc, business: data._business,
-    customer: { name: data._customer.name, gstin: data._customer.gstin, address: data._customer.address, stateCode: data._customer.stateCode },
+    customer: {
+      name: data._customer.name, gstin: data._customer.gstin, gstTreatment: data._customer.gstTreatment,
+      address: data._customer.address, stateCode: data._customer.stateCode,
+    },
   }));
 });
 

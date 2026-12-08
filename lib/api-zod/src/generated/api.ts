@@ -97,6 +97,7 @@ export const GetDemoDashboardResponse = zod.object({
   "hsn": zod.string().max(getDemoDashboardResponseRecentDocumentsItemOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(getDemoDashboardResponseRecentDocumentsItemOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
   "discountPercent": zod.number().min(getDemoDashboardResponseRecentDocumentsItemOneItemsItemDiscountPercentMin).max(getDemoDashboardResponseRecentDocumentsItemOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(getDemoDashboardResponseRecentDocumentsItemOneItemsItemQuantityExclusiveMin).max(getDemoDashboardResponseRecentDocumentsItemOneItemsItemQuantityMax),
   "rate": zod.number().min(getDemoDashboardResponseRecentDocumentsItemOneItemsItemRateMin).max(getDemoDashboardResponseRecentDocumentsItemOneItemsItemRateMax),
@@ -134,6 +135,7 @@ export const GetDemoDashboardResponse = zod.object({
 })).optional(),
   "discountTotal": zod.number().optional(),
   "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -165,6 +167,7 @@ export const GetDemoDashboardResponse = zod.object({
   "name": zod.string().min(getDemoDashboardResponseTopDebtorsItemOneNameMin).max(getDemoDashboardResponseTopDebtorsItemOneNameMax),
   "email": zod.string().max(getDemoDashboardResponseTopDebtorsItemOneEmailMax).optional(),
   "phone": zod.string().max(getDemoDashboardResponseTopDebtorsItemOnePhoneMax).optional(),
+  "gstTreatment": zod.enum(['registered_regular', 'registered_composition', 'unregistered', 'consumer']).optional(),
   "gstin": zod.string().max(getDemoDashboardResponseTopDebtorsItemOneGstinMax).optional(),
   "address": zod.string().max(getDemoDashboardResponseTopDebtorsItemOneAddressMax).optional(),
   "stateCode": zod.string().max(getDemoDashboardResponseTopDebtorsItemOneStateCodeMax).optional(),
@@ -249,6 +252,7 @@ export const ListDemoDocumentsResponseItem = zod.object({
   "hsn": zod.string().max(listDemoDocumentsResponseOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(listDemoDocumentsResponseOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
   "discountPercent": zod.number().min(listDemoDocumentsResponseOneItemsItemDiscountPercentMin).max(listDemoDocumentsResponseOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(listDemoDocumentsResponseOneItemsItemQuantityExclusiveMin).max(listDemoDocumentsResponseOneItemsItemQuantityMax),
   "rate": zod.number().min(listDemoDocumentsResponseOneItemsItemRateMin).max(listDemoDocumentsResponseOneItemsItemRateMax),
@@ -286,6 +290,7 @@ export const ListDemoDocumentsResponseItem = zod.object({
 })).optional(),
   "discountTotal": zod.number().optional(),
   "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -341,6 +346,7 @@ export const ListDemoCustomersResponseItem = zod.object({
   "name": zod.string().min(listDemoCustomersResponseOneNameMin).max(listDemoCustomersResponseOneNameMax),
   "email": zod.string().max(listDemoCustomersResponseOneEmailMax).optional(),
   "phone": zod.string().max(listDemoCustomersResponseOnePhoneMax).optional(),
+  "gstTreatment": zod.enum(['registered_regular', 'registered_composition', 'unregistered', 'consumer']).optional(),
   "gstin": zod.string().max(listDemoCustomersResponseOneGstinMax).optional(),
   "address": zod.string().max(listDemoCustomersResponseOneAddressMax).optional(),
   "stateCode": zod.string().max(listDemoCustomersResponseOneStateCodeMax).optional(),
@@ -399,6 +405,7 @@ export const GetWorkspaceResponse = zod.object({
   "stateCode": zod.string().regex(getWorkspaceResponseBusinessOneOneStateCodeRegExp),
   "email": zod.string().max(getWorkspaceResponseBusinessOneOneEmailMax).optional(),
   "phone": zod.string().max(getWorkspaceResponseBusinessOneOnePhoneMax).optional(),
+  "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
   "gstin": zod.string().max(getWorkspaceResponseBusinessOneOneGstinMax).optional(),
   "address": zod.string().max(getWorkspaceResponseBusinessOneOneAddressMax).optional(),
   "upiId": zod.string().max(getWorkspaceResponseBusinessOneOneUpiIdMax).optional(),
@@ -451,6 +458,7 @@ export const CreateWorkspaceBody = zod.object({
   "stateCode": zod.string().regex(createWorkspaceBodyStateCodeRegExp),
   "email": zod.string().max(createWorkspaceBodyEmailMax).optional(),
   "phone": zod.string().max(createWorkspaceBodyPhoneMax).optional(),
+  "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
   "gstin": zod.string().max(createWorkspaceBodyGstinMax).optional(),
   "address": zod.string().max(createWorkspaceBodyAddressMax).optional(),
   "upiId": zod.string().max(createWorkspaceBodyUpiIdMax).optional(),
@@ -496,6 +504,7 @@ export const CreateWorkspaceResponse = zod.object({
   "stateCode": zod.string().regex(createWorkspaceResponseOneStateCodeRegExp),
   "email": zod.string().max(createWorkspaceResponseOneEmailMax).optional(),
   "phone": zod.string().max(createWorkspaceResponseOnePhoneMax).optional(),
+  "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
   "gstin": zod.string().max(createWorkspaceResponseOneGstinMax).optional(),
   "address": zod.string().max(createWorkspaceResponseOneAddressMax).optional(),
   "upiId": zod.string().max(createWorkspaceResponseOneUpiIdMax).optional(),
@@ -547,6 +556,7 @@ export const UpdateWorkspaceBody = zod.object({
   "stateCode": zod.string().regex(updateWorkspaceBodyStateCodeRegExp),
   "email": zod.string().max(updateWorkspaceBodyEmailMax).optional(),
   "phone": zod.string().max(updateWorkspaceBodyPhoneMax).optional(),
+  "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
   "gstin": zod.string().max(updateWorkspaceBodyGstinMax).optional(),
   "address": zod.string().max(updateWorkspaceBodyAddressMax).optional(),
   "upiId": zod.string().max(updateWorkspaceBodyUpiIdMax).optional(),
@@ -592,6 +602,7 @@ export const UpdateWorkspaceResponse = zod.object({
   "stateCode": zod.string().regex(updateWorkspaceResponseOneStateCodeRegExp),
   "email": zod.string().max(updateWorkspaceResponseOneEmailMax).optional(),
   "phone": zod.string().max(updateWorkspaceResponseOnePhoneMax).optional(),
+  "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
   "gstin": zod.string().max(updateWorkspaceResponseOneGstinMax).optional(),
   "address": zod.string().max(updateWorkspaceResponseOneAddressMax).optional(),
   "upiId": zod.string().max(updateWorkspaceResponseOneUpiIdMax).optional(),
@@ -668,6 +679,7 @@ export const SaveBusinessLogoResponse = zod.object({
   "stateCode": zod.string().regex(saveBusinessLogoResponseOneStateCodeRegExp),
   "email": zod.string().max(saveBusinessLogoResponseOneEmailMax).optional(),
   "phone": zod.string().max(saveBusinessLogoResponseOnePhoneMax).optional(),
+  "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
   "gstin": zod.string().max(saveBusinessLogoResponseOneGstinMax).optional(),
   "address": zod.string().max(saveBusinessLogoResponseOneAddressMax).optional(),
   "upiId": zod.string().max(saveBusinessLogoResponseOneUpiIdMax).optional(),
@@ -719,6 +731,7 @@ export const RemoveBusinessLogoResponse = zod.object({
   "stateCode": zod.string().regex(removeBusinessLogoResponseOneStateCodeRegExp),
   "email": zod.string().max(removeBusinessLogoResponseOneEmailMax).optional(),
   "phone": zod.string().max(removeBusinessLogoResponseOnePhoneMax).optional(),
+  "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
   "gstin": zod.string().max(removeBusinessLogoResponseOneGstinMax).optional(),
   "address": zod.string().max(removeBusinessLogoResponseOneAddressMax).optional(),
   "upiId": zod.string().max(removeBusinessLogoResponseOneUpiIdMax).optional(),
@@ -853,6 +866,7 @@ export const GetDashboardResponse = zod.object({
   "hsn": zod.string().max(getDashboardResponseRecentDocumentsItemOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(getDashboardResponseRecentDocumentsItemOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
   "discountPercent": zod.number().min(getDashboardResponseRecentDocumentsItemOneItemsItemDiscountPercentMin).max(getDashboardResponseRecentDocumentsItemOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(getDashboardResponseRecentDocumentsItemOneItemsItemQuantityExclusiveMin).max(getDashboardResponseRecentDocumentsItemOneItemsItemQuantityMax),
   "rate": zod.number().min(getDashboardResponseRecentDocumentsItemOneItemsItemRateMin).max(getDashboardResponseRecentDocumentsItemOneItemsItemRateMax),
@@ -890,6 +904,7 @@ export const GetDashboardResponse = zod.object({
 })).optional(),
   "discountTotal": zod.number().optional(),
   "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -921,6 +936,7 @@ export const GetDashboardResponse = zod.object({
   "name": zod.string().min(getDashboardResponseTopDebtorsItemOneNameMin).max(getDashboardResponseTopDebtorsItemOneNameMax),
   "email": zod.string().max(getDashboardResponseTopDebtorsItemOneEmailMax).optional(),
   "phone": zod.string().max(getDashboardResponseTopDebtorsItemOnePhoneMax).optional(),
+  "gstTreatment": zod.enum(['registered_regular', 'registered_composition', 'unregistered', 'consumer']).optional(),
   "gstin": zod.string().max(getDashboardResponseTopDebtorsItemOneGstinMax).optional(),
   "address": zod.string().max(getDashboardResponseTopDebtorsItemOneAddressMax).optional(),
   "stateCode": zod.string().max(getDashboardResponseTopDebtorsItemOneStateCodeMax).optional(),
@@ -981,6 +997,7 @@ export const ListCustomersResponseItem = zod.object({
   "name": zod.string().min(listCustomersResponseOneNameMin).max(listCustomersResponseOneNameMax),
   "email": zod.string().max(listCustomersResponseOneEmailMax).optional(),
   "phone": zod.string().max(listCustomersResponseOnePhoneMax).optional(),
+  "gstTreatment": zod.enum(['registered_regular', 'registered_composition', 'unregistered', 'consumer']).optional(),
   "gstin": zod.string().max(listCustomersResponseOneGstinMax).optional(),
   "address": zod.string().max(listCustomersResponseOneAddressMax).optional(),
   "stateCode": zod.string().max(listCustomersResponseOneStateCodeMax).optional(),
@@ -1023,6 +1040,7 @@ export const CreateCustomerBody = zod.object({
   "name": zod.string().min(createCustomerBodyNameMin).max(createCustomerBodyNameMax),
   "email": zod.string().max(createCustomerBodyEmailMax).optional(),
   "phone": zod.string().max(createCustomerBodyPhoneMax).optional(),
+  "gstTreatment": zod.enum(['registered_regular', 'registered_composition', 'unregistered', 'consumer']).optional(),
   "gstin": zod.string().max(createCustomerBodyGstinMax).optional(),
   "address": zod.string().max(createCustomerBodyAddressMax).optional(),
   "stateCode": zod.string().max(createCustomerBodyStateCodeMax).optional(),
@@ -1057,6 +1075,7 @@ export const CreateCustomerResponse = zod.object({
   "name": zod.string().min(createCustomerResponseOneNameMin).max(createCustomerResponseOneNameMax),
   "email": zod.string().max(createCustomerResponseOneEmailMax).optional(),
   "phone": zod.string().max(createCustomerResponseOnePhoneMax).optional(),
+  "gstTreatment": zod.enum(['registered_regular', 'registered_composition', 'unregistered', 'consumer']).optional(),
   "gstin": zod.string().max(createCustomerResponseOneGstinMax).optional(),
   "address": zod.string().max(createCustomerResponseOneAddressMax).optional(),
   "stateCode": zod.string().max(createCustomerResponseOneStateCodeMax).optional(),
@@ -1070,6 +1089,286 @@ export const CreateCustomerResponse = zod.object({
   "invoiced": zod.number(),
   "paid": zod.number(),
   "documentCount": zod.int()
+}))
+
+
+export const listProductsQuerySearchMax = 180;
+
+export const listProductsQueryIncludeArchivedDefault = false;
+
+export const ListProductsQueryParams = zod.object({
+  "search": zod.coerce.string().max(listProductsQuerySearchMax).optional(),
+  "includeArchived": zod.coerce.boolean().default(listProductsQueryIncludeArchivedDefault)
+})
+
+export const listProductsResponseOneNameMax = 180;
+
+export const listProductsResponseOneHsnMax = 8;
+
+
+export const listProductsResponseOneHsnRegExp = new RegExp('^(\\d{4}|\\d{6}|\\d{8})?$');
+export const listProductsResponseOneUnitMax = 16;
+
+export const listProductsResponseOneRateMin = 0;
+export const listProductsResponseOneRateMax = 10000000;
+export const listProductsResponseOneRateMultipleOf = 0.01;
+
+export const listProductsResponseOneTaxPreferenceDefault = `taxable`;
+export const listProductsResponseOneIntraGstRateMin = 0;
+export const listProductsResponseOneIntraGstRateMax = 100;
+export const listProductsResponseOneIntraGstRateMultipleOf = 0.01;
+
+export const listProductsResponseOneInterGstRateMin = 0;
+export const listProductsResponseOneInterGstRateMax = 100;
+export const listProductsResponseOneInterGstRateMultipleOf = 0.01;
+
+export const listProductsResponseOneGstRateMin = 0;
+export const listProductsResponseOneGstRateMax = 100;
+export const listProductsResponseOneGstRateMultipleOf = 0.01;
+
+
+
+export const ListProductsResponseItem = zod.object({
+  "name": zod.string().min(1).max(listProductsResponseOneNameMax),
+  "kind": zod.enum(['goods', 'service']),
+  "hsn": zod.string().max(listProductsResponseOneHsnMax).regex(listProductsResponseOneHsnRegExp).optional(),
+  "unit": zod.string().max(listProductsResponseOneUnitMax).optional(),
+  "rate": zod.number().min(listProductsResponseOneRateMin).max(listProductsResponseOneRateMax).multipleOf(listProductsResponseOneRateMultipleOf),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).default(listProductsResponseOneTaxPreferenceDefault),
+  "intraGstRate": zod.number().min(listProductsResponseOneIntraGstRateMin).max(listProductsResponseOneIntraGstRateMax).multipleOf(listProductsResponseOneIntraGstRateMultipleOf).optional(),
+  "interGstRate": zod.number().min(listProductsResponseOneInterGstRateMin).max(listProductsResponseOneInterGstRateMax).multipleOf(listProductsResponseOneInterGstRateMultipleOf).optional(),
+  "gstRate": zod.number().min(listProductsResponseOneGstRateMin).max(listProductsResponseOneGstRateMax).multipleOf(listProductsResponseOneGstRateMultipleOf)
+}).and(zod.object({
+  "id": zod.string(),
+  "archived": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}))
+export const ListProductsResponse = zod.array(ListProductsResponseItem)
+
+
+export const createProductBodyNameMax = 180;
+
+export const createProductBodyHsnMax = 8;
+
+
+export const createProductBodyHsnRegExp = new RegExp('^(\\d{4}|\\d{6}|\\d{8})?$');
+export const createProductBodyUnitMax = 16;
+
+export const createProductBodyRateMin = 0;
+export const createProductBodyRateMax = 10000000;
+export const createProductBodyRateMultipleOf = 0.01;
+
+export const createProductBodyTaxPreferenceDefault = `taxable`;
+export const createProductBodyIntraGstRateMin = 0;
+export const createProductBodyIntraGstRateMax = 100;
+export const createProductBodyIntraGstRateMultipleOf = 0.01;
+
+export const createProductBodyInterGstRateMin = 0;
+export const createProductBodyInterGstRateMax = 100;
+export const createProductBodyInterGstRateMultipleOf = 0.01;
+
+export const createProductBodyGstRateMin = 0;
+export const createProductBodyGstRateMax = 100;
+export const createProductBodyGstRateMultipleOf = 0.01;
+
+
+
+export const CreateProductBody = zod.object({
+  "name": zod.string().min(1).max(createProductBodyNameMax),
+  "kind": zod.enum(['goods', 'service']),
+  "hsn": zod.string().max(createProductBodyHsnMax).regex(createProductBodyHsnRegExp).optional(),
+  "unit": zod.string().max(createProductBodyUnitMax).optional(),
+  "rate": zod.number().min(createProductBodyRateMin).max(createProductBodyRateMax).multipleOf(createProductBodyRateMultipleOf),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).default(createProductBodyTaxPreferenceDefault),
+  "intraGstRate": zod.number().min(createProductBodyIntraGstRateMin).max(createProductBodyIntraGstRateMax).multipleOf(createProductBodyIntraGstRateMultipleOf).optional(),
+  "interGstRate": zod.number().min(createProductBodyInterGstRateMin).max(createProductBodyInterGstRateMax).multipleOf(createProductBodyInterGstRateMultipleOf).optional(),
+  "gstRate": zod.number().min(createProductBodyGstRateMin).max(createProductBodyGstRateMax).multipleOf(createProductBodyGstRateMultipleOf)
+})
+
+export const createProductResponseOneNameMax = 180;
+
+export const createProductResponseOneHsnMax = 8;
+
+
+export const createProductResponseOneHsnRegExp = new RegExp('^(\\d{4}|\\d{6}|\\d{8})?$');
+export const createProductResponseOneUnitMax = 16;
+
+export const createProductResponseOneRateMin = 0;
+export const createProductResponseOneRateMax = 10000000;
+export const createProductResponseOneRateMultipleOf = 0.01;
+
+export const createProductResponseOneTaxPreferenceDefault = `taxable`;
+export const createProductResponseOneIntraGstRateMin = 0;
+export const createProductResponseOneIntraGstRateMax = 100;
+export const createProductResponseOneIntraGstRateMultipleOf = 0.01;
+
+export const createProductResponseOneInterGstRateMin = 0;
+export const createProductResponseOneInterGstRateMax = 100;
+export const createProductResponseOneInterGstRateMultipleOf = 0.01;
+
+export const createProductResponseOneGstRateMin = 0;
+export const createProductResponseOneGstRateMax = 100;
+export const createProductResponseOneGstRateMultipleOf = 0.01;
+
+
+
+export const CreateProductResponse = zod.object({
+  "name": zod.string().min(1).max(createProductResponseOneNameMax),
+  "kind": zod.enum(['goods', 'service']),
+  "hsn": zod.string().max(createProductResponseOneHsnMax).regex(createProductResponseOneHsnRegExp).optional(),
+  "unit": zod.string().max(createProductResponseOneUnitMax).optional(),
+  "rate": zod.number().min(createProductResponseOneRateMin).max(createProductResponseOneRateMax).multipleOf(createProductResponseOneRateMultipleOf),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).default(createProductResponseOneTaxPreferenceDefault),
+  "intraGstRate": zod.number().min(createProductResponseOneIntraGstRateMin).max(createProductResponseOneIntraGstRateMax).multipleOf(createProductResponseOneIntraGstRateMultipleOf).optional(),
+  "interGstRate": zod.number().min(createProductResponseOneInterGstRateMin).max(createProductResponseOneInterGstRateMax).multipleOf(createProductResponseOneInterGstRateMultipleOf).optional(),
+  "gstRate": zod.number().min(createProductResponseOneGstRateMin).max(createProductResponseOneGstRateMax).multipleOf(createProductResponseOneGstRateMultipleOf)
+}).and(zod.object({
+  "id": zod.string(),
+  "archived": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}))
+
+
+export const UpdateProductParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const updateProductBodyNameMax = 180;
+
+export const updateProductBodyHsnMax = 8;
+
+
+export const updateProductBodyHsnRegExp = new RegExp('^(\\d{4}|\\d{6}|\\d{8})?$');
+export const updateProductBodyUnitMax = 16;
+
+export const updateProductBodyRateMin = 0;
+export const updateProductBodyRateMax = 10000000;
+export const updateProductBodyRateMultipleOf = 0.01;
+
+export const updateProductBodyTaxPreferenceDefault = `taxable`;
+export const updateProductBodyIntraGstRateMin = 0;
+export const updateProductBodyIntraGstRateMax = 100;
+export const updateProductBodyIntraGstRateMultipleOf = 0.01;
+
+export const updateProductBodyInterGstRateMin = 0;
+export const updateProductBodyInterGstRateMax = 100;
+export const updateProductBodyInterGstRateMultipleOf = 0.01;
+
+export const updateProductBodyGstRateMin = 0;
+export const updateProductBodyGstRateMax = 100;
+export const updateProductBodyGstRateMultipleOf = 0.01;
+
+
+
+export const UpdateProductBody = zod.object({
+  "name": zod.string().min(1).max(updateProductBodyNameMax),
+  "kind": zod.enum(['goods', 'service']),
+  "hsn": zod.string().max(updateProductBodyHsnMax).regex(updateProductBodyHsnRegExp).optional(),
+  "unit": zod.string().max(updateProductBodyUnitMax).optional(),
+  "rate": zod.number().min(updateProductBodyRateMin).max(updateProductBodyRateMax).multipleOf(updateProductBodyRateMultipleOf),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).default(updateProductBodyTaxPreferenceDefault),
+  "intraGstRate": zod.number().min(updateProductBodyIntraGstRateMin).max(updateProductBodyIntraGstRateMax).multipleOf(updateProductBodyIntraGstRateMultipleOf).optional(),
+  "interGstRate": zod.number().min(updateProductBodyInterGstRateMin).max(updateProductBodyInterGstRateMax).multipleOf(updateProductBodyInterGstRateMultipleOf).optional(),
+  "gstRate": zod.number().min(updateProductBodyGstRateMin).max(updateProductBodyGstRateMax).multipleOf(updateProductBodyGstRateMultipleOf)
+})
+
+export const updateProductResponseOneNameMax = 180;
+
+export const updateProductResponseOneHsnMax = 8;
+
+
+export const updateProductResponseOneHsnRegExp = new RegExp('^(\\d{4}|\\d{6}|\\d{8})?$');
+export const updateProductResponseOneUnitMax = 16;
+
+export const updateProductResponseOneRateMin = 0;
+export const updateProductResponseOneRateMax = 10000000;
+export const updateProductResponseOneRateMultipleOf = 0.01;
+
+export const updateProductResponseOneTaxPreferenceDefault = `taxable`;
+export const updateProductResponseOneIntraGstRateMin = 0;
+export const updateProductResponseOneIntraGstRateMax = 100;
+export const updateProductResponseOneIntraGstRateMultipleOf = 0.01;
+
+export const updateProductResponseOneInterGstRateMin = 0;
+export const updateProductResponseOneInterGstRateMax = 100;
+export const updateProductResponseOneInterGstRateMultipleOf = 0.01;
+
+export const updateProductResponseOneGstRateMin = 0;
+export const updateProductResponseOneGstRateMax = 100;
+export const updateProductResponseOneGstRateMultipleOf = 0.01;
+
+
+
+export const UpdateProductResponse = zod.object({
+  "name": zod.string().min(1).max(updateProductResponseOneNameMax),
+  "kind": zod.enum(['goods', 'service']),
+  "hsn": zod.string().max(updateProductResponseOneHsnMax).regex(updateProductResponseOneHsnRegExp).optional(),
+  "unit": zod.string().max(updateProductResponseOneUnitMax).optional(),
+  "rate": zod.number().min(updateProductResponseOneRateMin).max(updateProductResponseOneRateMax).multipleOf(updateProductResponseOneRateMultipleOf),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).default(updateProductResponseOneTaxPreferenceDefault),
+  "intraGstRate": zod.number().min(updateProductResponseOneIntraGstRateMin).max(updateProductResponseOneIntraGstRateMax).multipleOf(updateProductResponseOneIntraGstRateMultipleOf).optional(),
+  "interGstRate": zod.number().min(updateProductResponseOneInterGstRateMin).max(updateProductResponseOneInterGstRateMax).multipleOf(updateProductResponseOneInterGstRateMultipleOf).optional(),
+  "gstRate": zod.number().min(updateProductResponseOneGstRateMin).max(updateProductResponseOneGstRateMax).multipleOf(updateProductResponseOneGstRateMultipleOf)
+}).and(zod.object({
+  "id": zod.string(),
+  "archived": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}))
+
+
+export const SetProductArchivedParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const SetProductArchivedBody = zod.object({
+  "archived": zod.boolean()
+})
+
+export const setProductArchivedResponseOneNameMax = 180;
+
+export const setProductArchivedResponseOneHsnMax = 8;
+
+
+export const setProductArchivedResponseOneHsnRegExp = new RegExp('^(\\d{4}|\\d{6}|\\d{8})?$');
+export const setProductArchivedResponseOneUnitMax = 16;
+
+export const setProductArchivedResponseOneRateMin = 0;
+export const setProductArchivedResponseOneRateMax = 10000000;
+export const setProductArchivedResponseOneRateMultipleOf = 0.01;
+
+export const setProductArchivedResponseOneTaxPreferenceDefault = `taxable`;
+export const setProductArchivedResponseOneIntraGstRateMin = 0;
+export const setProductArchivedResponseOneIntraGstRateMax = 100;
+export const setProductArchivedResponseOneIntraGstRateMultipleOf = 0.01;
+
+export const setProductArchivedResponseOneInterGstRateMin = 0;
+export const setProductArchivedResponseOneInterGstRateMax = 100;
+export const setProductArchivedResponseOneInterGstRateMultipleOf = 0.01;
+
+export const setProductArchivedResponseOneGstRateMin = 0;
+export const setProductArchivedResponseOneGstRateMax = 100;
+export const setProductArchivedResponseOneGstRateMultipleOf = 0.01;
+
+
+
+export const SetProductArchivedResponse = zod.object({
+  "name": zod.string().min(1).max(setProductArchivedResponseOneNameMax),
+  "kind": zod.enum(['goods', 'service']),
+  "hsn": zod.string().max(setProductArchivedResponseOneHsnMax).regex(setProductArchivedResponseOneHsnRegExp).optional(),
+  "unit": zod.string().max(setProductArchivedResponseOneUnitMax).optional(),
+  "rate": zod.number().min(setProductArchivedResponseOneRateMin).max(setProductArchivedResponseOneRateMax).multipleOf(setProductArchivedResponseOneRateMultipleOf),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).default(setProductArchivedResponseOneTaxPreferenceDefault),
+  "intraGstRate": zod.number().min(setProductArchivedResponseOneIntraGstRateMin).max(setProductArchivedResponseOneIntraGstRateMax).multipleOf(setProductArchivedResponseOneIntraGstRateMultipleOf).optional(),
+  "interGstRate": zod.number().min(setProductArchivedResponseOneInterGstRateMin).max(setProductArchivedResponseOneInterGstRateMax).multipleOf(setProductArchivedResponseOneInterGstRateMultipleOf).optional(),
+  "gstRate": zod.number().min(setProductArchivedResponseOneGstRateMin).max(setProductArchivedResponseOneGstRateMax).multipleOf(setProductArchivedResponseOneGstRateMultipleOf)
+}).and(zod.object({
+  "id": zod.string(),
+  "archived": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
 }))
 
 
@@ -1102,6 +1401,7 @@ export const UpdateCustomerBody = zod.object({
   "name": zod.string().min(updateCustomerBodyNameMin).max(updateCustomerBodyNameMax),
   "email": zod.string().max(updateCustomerBodyEmailMax).optional(),
   "phone": zod.string().max(updateCustomerBodyPhoneMax).optional(),
+  "gstTreatment": zod.enum(['registered_regular', 'registered_composition', 'unregistered', 'consumer']).optional(),
   "gstin": zod.string().max(updateCustomerBodyGstinMax).optional(),
   "address": zod.string().max(updateCustomerBodyAddressMax).optional(),
   "stateCode": zod.string().max(updateCustomerBodyStateCodeMax).optional(),
@@ -1136,6 +1436,7 @@ export const UpdateCustomerResponse = zod.object({
   "name": zod.string().min(updateCustomerResponseOneNameMin).max(updateCustomerResponseOneNameMax),
   "email": zod.string().max(updateCustomerResponseOneEmailMax).optional(),
   "phone": zod.string().max(updateCustomerResponseOnePhoneMax).optional(),
+  "gstTreatment": zod.enum(['registered_regular', 'registered_composition', 'unregistered', 'consumer']).optional(),
   "gstin": zod.string().max(updateCustomerResponseOneGstinMax).optional(),
   "address": zod.string().max(updateCustomerResponseOneAddressMax).optional(),
   "stateCode": zod.string().max(updateCustomerResponseOneStateCodeMax).optional(),
@@ -1239,6 +1540,7 @@ export const GetCustomerStatementResponse = zod.object({
   "name": zod.string().min(getCustomerStatementResponseCustomerOneNameMin).max(getCustomerStatementResponseCustomerOneNameMax),
   "email": zod.string().max(getCustomerStatementResponseCustomerOneEmailMax).optional(),
   "phone": zod.string().max(getCustomerStatementResponseCustomerOnePhoneMax).optional(),
+  "gstTreatment": zod.enum(['registered_regular', 'registered_composition', 'unregistered', 'consumer']).optional(),
   "gstin": zod.string().max(getCustomerStatementResponseCustomerOneGstinMax).optional(),
   "address": zod.string().max(getCustomerStatementResponseCustomerOneAddressMax).optional(),
   "stateCode": zod.string().max(getCustomerStatementResponseCustomerOneStateCodeMax).optional(),
@@ -1266,6 +1568,7 @@ export const GetCustomerStatementResponse = zod.object({
   "hsn": zod.string().max(getCustomerStatementResponseDocumentsItemOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(getCustomerStatementResponseDocumentsItemOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
   "discountPercent": zod.number().min(getCustomerStatementResponseDocumentsItemOneItemsItemDiscountPercentMin).max(getCustomerStatementResponseDocumentsItemOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(getCustomerStatementResponseDocumentsItemOneItemsItemQuantityExclusiveMin).max(getCustomerStatementResponseDocumentsItemOneItemsItemQuantityMax),
   "rate": zod.number().min(getCustomerStatementResponseDocumentsItemOneItemsItemRateMin).max(getCustomerStatementResponseDocumentsItemOneItemsItemRateMax),
@@ -1303,6 +1606,7 @@ export const GetCustomerStatementResponse = zod.object({
 })).optional(),
   "discountTotal": zod.number().optional(),
   "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -1404,6 +1708,7 @@ export const ListDocumentsResponseItem = zod.object({
   "hsn": zod.string().max(listDocumentsResponseOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(listDocumentsResponseOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
   "discountPercent": zod.number().min(listDocumentsResponseOneItemsItemDiscountPercentMin).max(listDocumentsResponseOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(listDocumentsResponseOneItemsItemQuantityExclusiveMin).max(listDocumentsResponseOneItemsItemQuantityMax),
   "rate": zod.number().min(listDocumentsResponseOneItemsItemRateMin).max(listDocumentsResponseOneItemsItemRateMax),
@@ -1441,6 +1746,7 @@ export const ListDocumentsResponseItem = zod.object({
 })).optional(),
   "discountTotal": zod.number().optional(),
   "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -1528,6 +1834,7 @@ export const CreateDocumentBody = zod.object({
   "hsn": zod.string().max(createDocumentBodyItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(createDocumentBodyItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
   "discountPercent": zod.number().min(createDocumentBodyItemsItemDiscountPercentMin).max(createDocumentBodyItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(createDocumentBodyItemsItemQuantityExclusiveMin).max(createDocumentBodyItemsItemQuantityMax),
   "rate": zod.number().min(createDocumentBodyItemsItemRateMin).max(createDocumentBodyItemsItemRateMax),
@@ -1611,6 +1918,7 @@ export const CreateDocumentResponse = zod.object({
   "hsn": zod.string().max(createDocumentResponseOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(createDocumentResponseOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
   "discountPercent": zod.number().min(createDocumentResponseOneItemsItemDiscountPercentMin).max(createDocumentResponseOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(createDocumentResponseOneItemsItemQuantityExclusiveMin).max(createDocumentResponseOneItemsItemQuantityMax),
   "rate": zod.number().min(createDocumentResponseOneItemsItemRateMin).max(createDocumentResponseOneItemsItemRateMax),
@@ -1648,6 +1956,7 @@ export const CreateDocumentResponse = zod.object({
 })).optional(),
   "discountTotal": zod.number().optional(),
   "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -1743,6 +2052,7 @@ export const GetDocumentResponse = zod.object({
   "hsn": zod.string().max(getDocumentResponseOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(getDocumentResponseOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
   "discountPercent": zod.number().min(getDocumentResponseOneItemsItemDiscountPercentMin).max(getDocumentResponseOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(getDocumentResponseOneItemsItemQuantityExclusiveMin).max(getDocumentResponseOneItemsItemQuantityMax),
   "rate": zod.number().min(getDocumentResponseOneItemsItemRateMin).max(getDocumentResponseOneItemsItemRateMax),
@@ -1780,6 +2090,7 @@ export const GetDocumentResponse = zod.object({
 })).optional(),
   "discountTotal": zod.number().optional(),
   "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -1870,6 +2181,7 @@ export const UpdateDocumentBody = zod.object({
   "hsn": zod.string().max(updateDocumentBodyItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(updateDocumentBodyItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
   "discountPercent": zod.number().min(updateDocumentBodyItemsItemDiscountPercentMin).max(updateDocumentBodyItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(updateDocumentBodyItemsItemQuantityExclusiveMin).max(updateDocumentBodyItemsItemQuantityMax),
   "rate": zod.number().min(updateDocumentBodyItemsItemRateMin).max(updateDocumentBodyItemsItemRateMax),
@@ -1953,6 +2265,7 @@ export const UpdateDocumentResponse = zod.object({
   "hsn": zod.string().max(updateDocumentResponseOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(updateDocumentResponseOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
   "discountPercent": zod.number().min(updateDocumentResponseOneItemsItemDiscountPercentMin).max(updateDocumentResponseOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(updateDocumentResponseOneItemsItemQuantityExclusiveMin).max(updateDocumentResponseOneItemsItemQuantityMax),
   "rate": zod.number().min(updateDocumentResponseOneItemsItemRateMin).max(updateDocumentResponseOneItemsItemRateMax),
@@ -1990,6 +2303,7 @@ export const UpdateDocumentResponse = zod.object({
 })).optional(),
   "discountTotal": zod.number().optional(),
   "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -2089,6 +2403,7 @@ export const DocumentActionResponse = zod.object({
   "hsn": zod.string().max(documentActionResponseOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(documentActionResponseOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
   "discountPercent": zod.number().min(documentActionResponseOneItemsItemDiscountPercentMin).max(documentActionResponseOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(documentActionResponseOneItemsItemQuantityExclusiveMin).max(documentActionResponseOneItemsItemQuantityMax),
   "rate": zod.number().min(documentActionResponseOneItemsItemRateMin).max(documentActionResponseOneItemsItemRateMax),
@@ -2126,6 +2441,7 @@ export const DocumentActionResponse = zod.object({
 })).optional(),
   "discountTotal": zod.number().optional(),
   "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -2235,6 +2551,7 @@ export const RecordPaymentResponse = zod.object({
   "hsn": zod.string().max(recordPaymentResponseOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(recordPaymentResponseOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
   "discountPercent": zod.number().min(recordPaymentResponseOneItemsItemDiscountPercentMin).max(recordPaymentResponseOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(recordPaymentResponseOneItemsItemQuantityExclusiveMin).max(recordPaymentResponseOneItemsItemQuantityMax),
   "rate": zod.number().min(recordPaymentResponseOneItemsItemRateMin).max(recordPaymentResponseOneItemsItemRateMax),
@@ -2272,6 +2589,7 @@ export const RecordPaymentResponse = zod.object({
 })).optional(),
   "discountTotal": zod.number().optional(),
   "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -2341,6 +2659,7 @@ export const CreateCreditNoteBody = zod.object({
   "hsn": zod.string().max(createCreditNoteBodyItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(createCreditNoteBodyItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
   "discountPercent": zod.number().min(createCreditNoteBodyItemsItemDiscountPercentMin).max(createCreditNoteBodyItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(createCreditNoteBodyItemsItemQuantityExclusiveMin).max(createCreditNoteBodyItemsItemQuantityMax),
   "rate": zod.number().min(createCreditNoteBodyItemsItemRateMin).max(createCreditNoteBodyItemsItemRateMax),
@@ -2410,6 +2729,7 @@ export const CreateCreditNoteResponse = zod.object({
   "hsn": zod.string().max(createCreditNoteResponseOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(createCreditNoteResponseOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
   "discountPercent": zod.number().min(createCreditNoteResponseOneItemsItemDiscountPercentMin).max(createCreditNoteResponseOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(createCreditNoteResponseOneItemsItemQuantityExclusiveMin).max(createCreditNoteResponseOneItemsItemQuantityMax),
   "rate": zod.number().min(createCreditNoteResponseOneItemsItemRateMin).max(createCreditNoteResponseOneItemsItemRateMax),
@@ -2447,6 +2767,7 @@ export const CreateCreditNoteResponse = zod.object({
 })).optional(),
   "discountTotal": zod.number().optional(),
   "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -2553,6 +2874,7 @@ export const GetReportsResponse = zod.object({
   "hsn": zod.string().max(getReportsResponseDocumentsItemOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(getReportsResponseDocumentsItemOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
   "discountPercent": zod.number().min(getReportsResponseDocumentsItemOneItemsItemDiscountPercentMin).max(getReportsResponseDocumentsItemOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(getReportsResponseDocumentsItemOneItemsItemQuantityExclusiveMin).max(getReportsResponseDocumentsItemOneItemsItemQuantityMax),
   "rate": zod.number().min(getReportsResponseDocumentsItemOneItemsItemRateMin).max(getReportsResponseDocumentsItemOneItemsItemRateMax),
@@ -2590,6 +2912,7 @@ export const GetReportsResponse = zod.object({
 })).optional(),
   "discountTotal": zod.number().optional(),
   "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -2622,6 +2945,98 @@ export const GetReportsResponse = zod.object({
   "invoiced": zod.number(),
   "collected": zod.number()
 }))
+})
+
+
+export const getGstReturnReportQueryMonthRegExp = new RegExp('^\\d{4}-(0[1-9]|1[0-2])$');
+
+
+export const GetGstReturnReportQueryParams = zod.object({
+  "month": zod.coerce.string().regex(getGstReturnReportQueryMonthRegExp)
+})
+
+export const GetGstReturnReportResponse = zod.object({
+  "month": zod.string(),
+  "registrationType": zod.enum(['regular', 'composition', 'unregistered']),
+  "applicable": zod.boolean(),
+  "scopeWarnings": zod.array(zod.string()),
+  "gstr1": zod.object({
+  "transactionSummary": zod.array(zod.object({
+  "taxable": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+}).and(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "count": zod.int()
+}))),
+  "hsnSummary": zod.array(zod.object({
+  "taxable": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+}).and(zod.object({
+  "rate": zod.number()
+})).and(zod.object({
+  "hsn": zod.string(),
+  "description": zod.string(),
+  "unit": zod.string(),
+  "quantity": zod.number(),
+  "recipientGroup": zod.enum(['b2b', 'b2c'])
+}))),
+  "nilSummary": zod.array(zod.object({
+  "taxable": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+}).and(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "count": zod.int()
+}))),
+  "b2cs": zod.array(zod.object({
+  "taxable": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+}).and(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "count": zod.int()
+}))),
+  "documentsIssued": zod.array(zod.object({
+  "taxable": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+}).and(zod.object({
+  "id": zod.string(),
+  "number": zod.string(),
+  "date": zod.string(),
+  "customerName": zod.string(),
+  "customerGstin": zod.string().optional(),
+  "customerTreatment": zod.enum(['registered_regular', 'registered_composition', 'unregistered', 'consumer']),
+  "placeOfSupply": zod.string(),
+  "taxType": zod.enum(['same_state', 'interstate', 'no_gst']),
+  "reverseCharge": zod.boolean(),
+  "classification": zod.enum(['b2b', 'b2cl', 'b2cs', 'nil_exempt_non_gst', 'out_of_scope', 'unclassified']),
+  "rates": zod.array(zod.object({
+  "taxable": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+}).and(zod.object({
+  "rate": zod.number()
+}))).optional()
+})))
+})
 })
 
 
@@ -2895,6 +3310,7 @@ export const GetPublicDocumentResponse = zod.object({
   "hsn": zod.string().max(getPublicDocumentResponseDocumentOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(getPublicDocumentResponseDocumentOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
   "discountPercent": zod.number().min(getPublicDocumentResponseDocumentOneItemsItemDiscountPercentMin).max(getPublicDocumentResponseDocumentOneItemsItemDiscountPercentMax).optional(),
   "quantity": zod.number().gt(getPublicDocumentResponseDocumentOneItemsItemQuantityExclusiveMin).max(getPublicDocumentResponseDocumentOneItemsItemQuantityMax),
   "rate": zod.number().min(getPublicDocumentResponseDocumentOneItemsItemRateMin).max(getPublicDocumentResponseDocumentOneItemsItemRateMax),
@@ -2932,6 +3348,7 @@ export const GetPublicDocumentResponse = zod.object({
 })).optional(),
   "discountTotal": zod.number().optional(),
   "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
   "id": zod.string(),
   "number": zod.string(),
   "customerName": zod.string(),
@@ -2964,6 +3381,7 @@ export const GetPublicDocumentResponse = zod.object({
   "stateCode": zod.string().regex(getPublicDocumentResponseBusinessOneStateCodeRegExp),
   "email": zod.string().max(getPublicDocumentResponseBusinessOneEmailMax).optional(),
   "phone": zod.string().max(getPublicDocumentResponseBusinessOnePhoneMax).optional(),
+  "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
   "gstin": zod.string().max(getPublicDocumentResponseBusinessOneGstinMax).optional(),
   "address": zod.string().max(getPublicDocumentResponseBusinessOneAddressMax).optional(),
   "upiId": zod.string().max(getPublicDocumentResponseBusinessOneUpiIdMax).optional(),
@@ -2982,6 +3400,7 @@ export const GetPublicDocumentResponse = zod.object({
   "name": zod.string().min(getPublicDocumentResponseCustomerNameMin).max(getPublicDocumentResponseCustomerNameMax),
   "email": zod.string().max(getPublicDocumentResponseCustomerEmailMax).optional(),
   "phone": zod.string().max(getPublicDocumentResponseCustomerPhoneMax).optional(),
+  "gstTreatment": zod.enum(['registered_regular', 'registered_composition', 'unregistered', 'consumer']).optional(),
   "gstin": zod.string().max(getPublicDocumentResponseCustomerGstinMax).optional(),
   "address": zod.string().max(getPublicDocumentResponseCustomerAddressMax).optional(),
   "stateCode": zod.string().max(getPublicDocumentResponseCustomerStateCodeMax).optional(),

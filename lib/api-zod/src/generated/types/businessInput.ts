@@ -5,6 +5,7 @@
  * Billwise private business billing API. All money is INR, rounded to paise.
  * OpenAPI spec version: 1.0.0
  */
+import type { BusinessInputGstRegistrationType } from './businessInputGstRegistrationType';
 
 export interface BusinessInput {
   /**
@@ -18,6 +19,7 @@ export interface BusinessInput {
   email?: string;
   /** @maxLength 15 */
   phone?: string;
+  gstRegistrationType?: BusinessInputGstRegistrationType;
   /** @maxLength 15 */
   gstin?: string;
   /** @maxLength 500 */

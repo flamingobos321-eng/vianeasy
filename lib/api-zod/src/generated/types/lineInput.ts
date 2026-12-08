@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { LineInputKind } from './lineInputKind';
+import type { LineInputTaxPreference } from './lineInputTaxPreference';
 
 export interface LineInput {
   /**
@@ -18,6 +19,7 @@ export interface LineInput {
   kind?: LineInputKind;
   /** @maxLength 16 */
   unit?: string;
+  taxPreference?: LineInputTaxPreference;
   /**
      * @minimum 0
      * @maximum 100

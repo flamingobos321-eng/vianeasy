@@ -8,21 +8,28 @@ import {
 import { sql } from "../db/connection";
 import { BillingError } from "../lib/billing-math";
 import { addActivity, allDocuments, customerViews, type CustomerRow } from "../lib/billing-store";
+import { resolveCustomerGstTreatment, validateCustomerGstTreatment } from "../lib/gst-document-validation";
 import { businessId, requireBusiness, requireUser, validateContact, type Context } from "./billing-context";
 import { resolveEntitlement } from "../lib/plan-entitlements";
 
 const router = Router();
 router.use("/customers", requireUser, requireBusiness);
 const STATE_CODE_RE = /^(0[1-9]|[12]\d|3[0-8]|97|99)$/;
-const clean = (input: CustomerInput) => ({
-  name: input.name.trim(), email: input.email?.trim() ?? "", phone: input.phone?.trim() ?? "",
-  address: input.address?.trim() ?? "", gstin: input.gstin?.trim().toUpperCase() ?? "", stateCode: input.stateCode ?? "",
-  defaultPaymentTerms: input.defaultPaymentTerms ?? "",
-  shippingName: input.shippingName?.trim() ?? "",
-  shippingAddress: input.shippingAddress?.trim() ?? "",
-  shippingStateCode: input.shippingStateCode ?? "",
-});
+const clean = (input: CustomerInput) => {
+  const gstin = input.gstin?.trim().toUpperCase() ?? "";
+  return {
+    name: input.name.trim(), email: input.email?.trim() ?? "", phone: input.phone?.trim() ?? "",
+    address: input.address?.trim() ?? "", gstin,
+    gstTreatment: resolveCustomerGstTreatment({ ...input, gstin }),
+    stateCode: input.stateCode ?? "",
+    defaultPaymentTerms: input.defaultPaymentTerms ?? "",
+    shippingName: input.shippingName?.trim() ?? "",
+    shippingAddress: input.shippingAddress?.trim() ?? "",
+    shippingStateCode: input.shippingStateCode ?? "",
+  };
+};
 function validateCustomerDefaults(input: ReturnType<typeof clean>) {
+  validateCustomerGstTreatment(input);
   if (input.shippingStateCode && !STATE_CODE_RE.test(input.shippingStateCode)) {
     throw new BillingError("Choose a valid Indian state or territory for shipping.");
   }

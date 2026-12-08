@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useCreateCustomer, useUpdateCustomer, useRecordPayment, getListCustomersQueryKey,
-  type Customer, type CustomerInput, type CustomerInputDefaultPaymentTerms, type Document, type PaymentInputMode,
+  type Customer, type CustomerInput, type CustomerInputDefaultPaymentTerms, type CustomerInputGstTreatment,
+  type Document, type PaymentInputMode,
 } from "@workspace/api-client-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Field } from "@/components/bits";
 import { STATES, errMsg, inr, today, MODE_LABEL } from "@/lib/format";
 import { PAYMENT_TERM_PRESETS, hasCustomerShippingDefault } from "@/lib/payment-terms";
+import { CUSTOMER_GST_TREATMENTS, resolveCustomerGstTreatment } from "@/lib/gst-treatment";
 import { useToast } from "@/hooks/use-toast";
 
 const GSTIN_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/;
@@ -30,7 +32,7 @@ export function StateSelect({ value, onChange, allowEmpty, testId }: { value: st
 }
 
 const blank: CustomerInput = {
-  name: "", email: "", phone: "", gstin: "", address: "", stateCode: "",
+  name: "", email: "", phone: "", gstTreatment: "unregistered", gstin: "", address: "", stateCode: "",
   defaultPaymentTerms: "", shippingName: "", shippingAddress: "", shippingStateCode: "",
 };
 
@@ -48,7 +50,9 @@ export function CustomerDialog({ open, onOpenChange, customer, onSaved }: { open
   useEffect(() => {
     if (open) {
       setF(customer ? {
-        name: customer.name, email: customer.email ?? "", phone: customer.phone ?? "", gstin: customer.gstin ?? "",
+        name: customer.name, email: customer.email ?? "", phone: customer.phone ?? "",
+        gstTreatment: resolveCustomerGstTreatment(customer),
+        gstin: customer.gstin ?? "",
         address: customer.address ?? "", stateCode: customer.stateCode ?? "",
         defaultPaymentTerms: (customer.defaultPaymentTerms ?? "") as CustomerInputDefaultPaymentTerms,
         shippingName: customer.shippingName ?? "", shippingAddress: customer.shippingAddress ?? "",
@@ -60,19 +64,30 @@ export function CustomerDialog({ open, onOpenChange, customer, onSaved }: { open
   }, [open, customer]);
 
   const set = (k: keyof CustomerInput) => (v: string) => setF((p) => ({ ...p, [k]: v }));
+  const gstTreatment = f.gstTreatment ?? "unregistered";
+  const requiresGstin = gstTreatment === "registered_regular" || gstTreatment === "registered_composition";
+
+  function handleTreatmentChange(next: CustomerInputGstTreatment) {
+    const nextRegistered = next === "registered_regular" || next === "registered_composition";
+    setF((p) => ({ ...p, gstTreatment: next, gstin: nextRegistered ? p.gstin : "" }));
+  }
 
   function submit() {
     const e: Record<string, string> = {};
+    const gstin = requiresGstin ? (f.gstin || "").trim().toUpperCase() : "";
     if (f.name.trim().length < 2) e.name = "At least 2 characters";
     if (f.email && !/^\S+@\S+\.\S+$/.test(f.email)) e.email = "Check the email";
-    if (f.gstin && !GSTIN_RE.test(f.gstin.toUpperCase())) e.gstin = "GSTIN should be 15 characters, e.g. 27ABCDE1234F1Z5";
+    if (requiresGstin && !gstin) e.gstin = "GSTIN is required for a registered customer";
+    else if (gstin && !GSTIN_RE.test(gstin)) e.gstin = "GSTIN should be 15 characters, e.g. 27ABCDE1234F1Z5";
+    else if (gstin && f.stateCode && gstin.slice(0, 2) !== f.stateCode) e.gstin = "GSTIN should start with the customer's state code";
     if (f.phone && f.phone.length > 15) e.phone = "Too long";
     setErrs(e);
     if (Object.keys(e).length) return;
     const data: CustomerInput = {
       ...f,
       name: f.name.trim(),
-      gstin: (f.gstin || "").toUpperCase(),
+      gstTreatment,
+      gstin,
       defaultPaymentTerms: (f.defaultPaymentTerms || "") as CustomerInputDefaultPaymentTerms,
       shippingName: showShipping ? (f.shippingName ?? "").trim() : "",
       shippingAddress: showShipping ? (f.shippingAddress ?? "").trim() : "",
@@ -107,7 +122,19 @@ export function CustomerDialog({ open, onOpenChange, customer, onSaved }: { open
           <div className="sm:col-span-2"><Field label="Name" error={errs.name}><Input data-testid="input-customer-name" value={f.name} onChange={(e) => set("name")(e.target.value)} placeholder="Shree Ganesh Traders" maxLength={120} /></Field></div>
           <Field label="Phone" error={errs.phone}><Input data-testid="input-customer-phone" value={f.phone} onChange={(e) => set("phone")(e.target.value)} placeholder="98200 41736" maxLength={15} /></Field>
           <Field label="Email" error={errs.email}><Input data-testid="input-customer-email" value={f.email} onChange={(e) => set("email")(e.target.value)} placeholder="accounts@example.in" maxLength={150} /></Field>
-          <Field label="GSTIN" error={errs.gstin} hint="Optional for unregistered buyers"><Input data-testid="input-customer-gstin" className="num uppercase" value={f.gstin} onChange={(e) => set("gstin")(e.target.value)} maxLength={15} /></Field>
+          <div className="sm:col-span-2">
+            <Field label="GST treatment" hint="Decides B2B vs B2C rules and whether a GSTIN is required.">
+              <Select value={gstTreatment} onValueChange={(v) => handleTreatmentChange(v as CustomerInputGstTreatment)}>
+                <SelectTrigger data-testid="select-customer-gst-treatment"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {CUSTOMER_GST_TREATMENTS.map((opt) => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </Field>
+          </div>
+          <Field label="GSTIN" error={errs.gstin} hint={requiresGstin ? "Required for registered customers" : "Not applicable for unregistered buyers or consumers"}>
+            <Input data-testid="input-customer-gstin" className="num uppercase" disabled={!requiresGstin} value={requiresGstin ? f.gstin : ""} onChange={(e) => set("gstin")(e.target.value)} maxLength={15} />
+          </Field>
           <Field label="State"><StateSelect allowEmpty value={f.stateCode ?? ""} onChange={set("stateCode")} testId="select-customer-state" /></Field>
           <div className="sm:col-span-2"><Field label="Billing address"><Textarea data-testid="input-customer-address" value={f.address} onChange={(e) => set("address")(e.target.value)} rows={2} maxLength={500} /></Field></div>
           <div className="sm:col-span-2">

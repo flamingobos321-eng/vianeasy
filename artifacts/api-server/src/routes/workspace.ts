@@ -7,21 +7,26 @@ import {
 import { sql } from "../db/connection";
 import { BillingError } from "../lib/billing-math";
 import { addActivity, businessView, type BusinessRow } from "../lib/billing-store";
+import { resolveBusinessGstRegistrationType, validateBusinessGstRegistration } from "../lib/gst-document-validation";
 import { createProTrial } from "../lib/plan-entitlements";
 import { requireUser, requireBusiness, validateContact, type Context } from "./billing-context";
 
 const router = Router();
 router.use("/workspace", requireUser);
-const cleanBusiness = (input: BusinessInput) => ({
-  ...input, name: input.name.trim(), gstin: input.gstin?.trim().toUpperCase() ?? "",
-  email: input.email?.trim() ?? "", phone: input.phone?.trim() ?? "",
-  address: input.address?.trim() ?? "", upiId: input.upiId?.trim() ?? "",
-  ...(input.bankAccountHolder !== undefined && { bankAccountHolder: input.bankAccountHolder.trim() }),
-  ...(input.bankName !== undefined && { bankName: input.bankName.trim() }),
-  ...(input.bankAccountNumber !== undefined && { bankAccountNumber: input.bankAccountNumber.trim() }),
-  ...(input.bankIfsc !== undefined && { bankIfsc: input.bankIfsc.trim().toUpperCase() }),
-  ...(input.bankBranch !== undefined && { bankBranch: input.bankBranch.trim() }),
-});
+const cleanBusiness = (input: BusinessInput) => {
+  const gstin = input.gstin?.trim().toUpperCase() ?? "";
+  const gstRegistrationType = resolveBusinessGstRegistrationType({ ...input, gstin });
+  return {
+    ...input, name: input.name.trim(), gstRegistrationType, gstin,
+    email: input.email?.trim() ?? "", phone: input.phone?.trim() ?? "",
+    address: input.address?.trim() ?? "", upiId: input.upiId?.trim() ?? "",
+    ...(input.bankAccountHolder !== undefined && { bankAccountHolder: input.bankAccountHolder.trim() }),
+    ...(input.bankName !== undefined && { bankName: input.bankName.trim() }),
+    ...(input.bankAccountNumber !== undefined && { bankAccountNumber: input.bankAccountNumber.trim() }),
+    ...(input.bankIfsc !== undefined && { bankIfsc: input.bankIfsc.trim().toUpperCase() }),
+    ...(input.bankBranch !== undefined && { bankBranch: input.bankBranch.trim() }),
+  };
+};
 router.get("/workspace", async (_req, res): Promise<void> => {
   const ctx = res.locals.billing as Context;
   const row = await sql<BusinessRow>("bw_businesses").where("owner_id", ctx.userId).first();
@@ -30,6 +35,7 @@ router.get("/workspace", async (_req, res): Promise<void> => {
 router.post("/workspace", async (req, res): Promise<void> => {
   const input = cleanBusiness(CreateWorkspaceBody.parse(req.body));
   validateContact(input);
+  validateBusinessGstRegistration(input);
   const ctx = res.locals.billing as Context;
   const existing = await sql("bw_businesses").where("owner_id", ctx.userId).first();
   if (existing) throw new BillingError("You already have a business workspace.", 409);
@@ -44,6 +50,7 @@ router.post("/workspace", async (req, res): Promise<void> => {
 router.put("/workspace", requireBusiness, async (req, res): Promise<void> => {
   const input = cleanBusiness(UpdateWorkspaceBody.parse(req.body));
   validateContact(input);
+  validateBusinessGstRegistration(input);
   const b = (res.locals.billing as Context).business!;
   const saved = await sql.transaction(async (trx) => {
     const row = await trx<BusinessRow>("bw_businesses").where("id", b.id).forUpdate().first();

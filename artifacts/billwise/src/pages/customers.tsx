@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { errMsg, inr, stateName } from "@/lib/format";
 import { paymentTermLabel } from "@/lib/payment-terms";
+import { customerGstTreatmentLabel, resolveCustomerGstTreatment } from "@/lib/gst-treatment";
 import { Plus, Search, Users } from "lucide-react";
 
 export default function CustomersPage() {
@@ -43,7 +44,7 @@ export default function CustomersPage() {
                     <tr key={c.id} className="border-b border-dashed last:border-0 hover:bg-secondary/50" data-testid={`row-customer-${c.id}`}>
                       <td className="px-5 py-3">
                         <Link href={`/customers/${c.id}`} className="font-medium hover:text-accent" data-testid={`link-customer-${c.id}`}>{c.name}</Link>
-                        <div className="text-xs text-muted-foreground">{[c.phone, c.gstin, paymentTermLabel(c.defaultPaymentTerms)].filter(Boolean).join(" · ") || "No contact details"}</div>
+                        <div className="text-xs text-muted-foreground">{[customerGstTreatmentLabel(resolveCustomerGstTreatment(c)), c.gstin, c.phone, paymentTermLabel(c.defaultPaymentTerms)].filter(Boolean).join(" · ") || "No contact details"}</div>
                       </td>
                       <td className="py-3 text-muted-foreground">{c.stateCode ? stateName(c.stateCode) : "—"}</td>
                       <td className="num py-3 text-right">{c.documentCount}</td>

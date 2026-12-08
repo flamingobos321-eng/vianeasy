@@ -1,5 +1,6 @@
 import type { Document } from "@workspace/api-client-react";
 import { inr } from "@/lib/format";
+import { productTaxPreferenceLabel } from "@/lib/product-tax";
 
 export function DocumentItems({ doc }: { doc: Document }) {
   // Historical documents retain their original amounts; never reprice them in the browser.
@@ -20,6 +21,7 @@ export function DocumentItems({ doc }: { doc: Document }) {
         <tbody>
           {doc.items.map((it, i) => {
             const t = detailed ? doc.lineTotals![i] : undefined;
+            const taxFree = !!it.taxPreference && it.taxPreference !== "taxable";
             return (
               <tr key={i} className="border-b border-dashed align-top" data-testid={`printed-line-${i}`}>
                 <td className="py-3 pr-2 text-xs text-muted-foreground">{i + 1}</td>
@@ -33,7 +35,9 @@ export function DocumentItems({ doc }: { doc: Document }) {
                 {t && <td className="num px-1 py-3 text-right">{it.discountPercent || 0}%<div className="text-[10px] text-muted-foreground">{inr(t.discountAmount)}</div></td>}
                 {t && <td className="num px-1 py-3 text-right">{inr(t.taxableAmount)}</td>}
                 <td className="num px-1 py-3 text-right text-[10px]">
-                  {doc.taxType === "no_gst" ? "—" : t ? (
+                  {doc.taxType === "no_gst" ? "—" : taxFree ? (
+                    <div>{productTaxPreferenceLabel(it.taxPreference)}<div>{inr(t?.igst ?? 0)}</div></div>
+                  ) : t ? (
                     <div className="space-y-1">
                       {doc.taxType === "interstate"
                         ? <div>IGST {it.gstRate}%<div>{inr(t.igst)}</div></div>

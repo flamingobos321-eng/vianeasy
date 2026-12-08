@@ -26,13 +26,13 @@ const activeSubscription = () => ({
 
 // Execute real final route handlers with isolated fixture contexts. Production
 // auth middleware is not changed or bypassed in any running application.
-async function handle(router: Router, path: string, method: string, business: BusinessRow, body = {}, params = {}) {
+async function handle(router: Router, path: string, method: string, business: BusinessRow, body = {}, params = {}, query = {}) {
   const route = (router as any).stack.find((layer: any) => layer.route?.path === path && layer.route.methods[method])?.route;
   assert.ok(route, `${method} ${path}`);
   let result: any;
   const response: any = { locals: { billing: { userId: business.owner_id, business } },
     json(value: unknown) { result = value; return response; }, status() { return response; }, setHeader() {} };
-  await route.stack.at(-1).handle({ body, params, query: {} }, response, (error: unknown) => { if (error) throw error; });
+  await route.stack.at(-1).handle({ body, params, query }, response, (error: unknown) => { if (error) throw error; });
   return result;
 }
 
@@ -52,6 +52,130 @@ async function fixture(run: (business: BusinessRow, input: DocumentInput) => Pro
     await sql("bw_businesses").where("id", id).delete();
   }
 }
+
+test("customer, invoice, quotation, payment, collection, report and sharing workflows persist consistently", async () => {
+  await fixture(async (business, input) => {
+    const customerName = `ABC Company ${randomUUID().slice(0, 8)}`;
+    const customer = await handle(customersRouter, "/customers", "post", business, {
+      name: customerName, email: "billing@example.invalid", phone: "9876543210",
+      address: "10 Test Market, Pune", stateCode: "29",
+      defaultPaymentTerms: "net_30",
+      shippingName: "ABC Warehouse",
+      shippingAddress: "Plot 44, Peenya Industrial Area",
+      shippingStateCode: "29",
+    });
+    assert.equal(customer.name, customerName);
+    assert.equal(customer.defaultPaymentTerms, "net_30");
+    assert.equal(customer.shippingName, "ABC Warehouse");
+    assert.equal(customer.shippingAddress, "Plot 44, Peenya Industrial Area");
+    assert.equal(customer.shippingStateCode, "29");
+
+    await assert.rejects(
+      handle(customersRouter, "/customers", "post", business, {
+        name: "Invalid Shipping State Co", shippingStateCode: "00",
+      }),
+      /valid Indian state/,
+    );
+
+    const issuedCustomerName = `${customerName} Billing`;
+    const editedCustomer = await handle(customersRouter, "/customers/:id", "put", business, {
+      name: issuedCustomerName, email: customer.email, phone: customer.phone,
+      address: customer.address, stateCode: customer.stateCode,
+      defaultPaymentTerms: "net_7",
+      shippingName: "ABC Dispatch Hub",
+      shippingAddress: customer.shippingAddress,
+      shippingStateCode: "27",
+    }, { id: customer.id });
+    assert.equal(editedCustomer.name, issuedCustomerName);
+    assert.equal(editedCustomer.defaultPaymentTerms, "net_7");
+    assert.equal(editedCustomer.shippingStateCode, "27");
+    const listedCustomer = (await handle(customersRouter, "/customers", "get", business)).find((row: any) => row.id === customer.id);
+    assert.equal(listedCustomer?.name, issuedCustomerName);
+    assert.equal(listedCustomer?.defaultPaymentTerms, "net_7");
+    assert.equal(listedCustomer?.shippingName, "ABC Dispatch Hub");
+
+    const invoiceInput = { ...input, customerId: customer.id, notes: "Invoice before reload" };
+    const invoice = await handle(documentsRouter, "/documents", "post", business, invoiceInput);
+    const updatedInvoice = await handle(documentsRouter, "/documents/:id", "put", business, {
+      ...invoiceInput, notes: "Invoice after edit",
+    }, { id: invoice.id });
+    assert.equal(updatedInvoice.notes, "Invoice after edit");
+
+    await handle(customersRouter, "/customers/:id", "put", business, {
+      name: `${customerName} Changed Later`, email: customer.email, phone: customer.phone,
+      address: "Later customer address", stateCode: customer.stateCode,
+    }, { id: customer.id });
+    const reloadedInvoice = await handle(documentsRouter, "/documents/:id", "get", business, {}, { id: invoice.id });
+    assert.equal(reloadedInvoice.customerName, issuedCustomerName, "issued invoices must keep the customer name snapshot");
+    assert.equal(reloadedInvoice.notes, "Invoice after edit");
+    assert.equal(reloadedInvoice.items[0].name, input.items[0].name);
+
+    const payment = await handle(documentsRouter, "/documents/:id/payments", "post", business, {
+      amount: 25, mode: "cash", date: today(),
+    }, { id: invoice.id });
+    assert.equal(payment.paid, 25);
+    assert.equal(payment.balance, 75);
+    assert.equal(payment.status, "part_paid");
+
+    const quotationInput = { ...input, customerId: customer.id, kind: "quotation" as const, notes: "Quotation terms" };
+    const quotation = await handle(documentsRouter, "/documents", "post", business, quotationInput);
+    const reloadedQuotation = await handle(documentsRouter, "/documents/:id", "get", business, {}, { id: quotation.id });
+    assert.equal(reloadedQuotation.kind, "quotation");
+    assert.equal(reloadedQuotation.notes, "Quotation terms");
+    const copiedQuotation = await handle(documentsRouter, "/documents/:id/action", "post", business, { action: "copy" }, { id: quotation.id });
+    assert.equal(copiedQuotation.kind, "quotation");
+    assert.notEqual(copiedQuotation.id, quotation.id);
+
+    const convertedInvoice = await handle(documentsRouter, "/documents/:id/action", "post", business, { action: "convert" }, { id: quotation.id });
+    assert.equal(convertedInvoice.kind, "invoice");
+    const linkedQuotation = await handle(documentsRouter, "/documents/:id", "get", business, {}, { id: quotation.id });
+    assert.equal(linkedQuotation.convertedId, convertedInvoice.id);
+    assert.equal(linkedQuotation.status, "invoiced");
+    const conversionAgain = await handle(documentsRouter, "/documents/:id/action", "post", business, { action: "convert" }, { id: quotation.id });
+    assert.equal(conversionAgain.id, convertedInvoice.id, "repeated conversion must not create a second invoice");
+    await handle(documentsRouter, "/documents/:id/payments", "post", business, {
+      amount: convertedInvoice.total, mode: "cash", date: today(),
+    }, { id: convertedInvoice.id });
+
+    const cancelCandidate = await handle(documentsRouter, "/documents", "post", business, {
+      ...invoiceInput, notes: "Unpaid invoice to cancel",
+    });
+    const cancelled = await handle(documentsRouter, "/documents/:id/action", "post", business, { action: "cancel" }, { id: cancelCandidate.id });
+    assert.equal(cancelled.status, "cancelled");
+    assert.equal(cancelled.balance, 0);
+    await assert.rejects(
+      handle(documentsRouter, "/documents/:id/action", "post", business, { action: "cancel" }, { id: invoice.id }),
+      /cannot be cancelled/,
+    );
+
+    const customerAfterPayments = await handle(customersRouter, "/customers", "get", business);
+    const ledger = customerAfterPayments.find((row: any) => row.id === customer.id);
+    assert.equal(ledger.invoiced, invoice.total + convertedInvoice.total);
+    assert.equal(ledger.paid, 25 + convertedInvoice.total);
+    assert.equal(ledger.balance, 75);
+    assert.equal(ledger.documentCount, 2, "cancelled invoices must not count in customer balances");
+
+    const statement = await handle(customersRouter, "/customers/:id/statement", "get", business, {}, { id: customer.id });
+    assert.equal(statement.total, invoice.total + convertedInvoice.total);
+    assert.equal(statement.paid, 25 + convertedInvoice.total);
+    assert.equal(statement.balance, 75);
+    const report = await handle(insightsRouter, "/reports", "get", business, {}, {}, { month: today().slice(0, 7) });
+    assert.equal(report.invoiced, invoice.total + convertedInvoice.total);
+    assert.equal(report.collected, 25 + convertedInvoice.total);
+    assert.equal(report.outstanding, 75);
+    assert.equal(report.documents.length, 2, "reports must exclude quotations and cancelled invoices");
+
+    const invoiceList = await handle(documentsRouter, "/documents", "get", business, {}, {}, { kind: "invoice" });
+    const openForCollection = invoiceList.filter((doc: any) => doc.status !== "cancelled" && doc.balance > 0);
+    assert.deepEqual(openForCollection.map((doc: any) => doc.id), [invoice.id]);
+
+    const shared = await handle(documentsRouter, "/public/documents/:token", "get", business, {}, { token: invoice.token });
+    assert.equal(shared.customer.name, issuedCustomerName);
+    assert.equal(shared.customer.phone, undefined);
+    assert.equal(shared.customer.email, undefined);
+    assert.equal(shared.document.payments[0].note, undefined);
+  });
+});
 
 async function setPro(business: BusinessRow, expired = false) {
   const sub = activeSubscription();
@@ -277,7 +401,7 @@ test("all templates render identical financial content and correct new/legacy at
   assert.match(module.exports.render(doc), /prepared with VianEasy/i);
   assert.ok(module.exports.render({ ...doc, kind: "quotation", presentation: { version: 1, template: "classic", showAttribution: false } }).includes("not valid for input tax credit"));
   const pricing = module.exports.pricing();
-  for (const text of ["₹99", "applicable GST", "Paid checkout is coming soon", "No automatic charges", "7-day free trial", "200 invoices", "10 invoices"]) assert.ok(pricing.includes(text), text);
+  for (const text of ["₹99", "applicable GST", "Paid checkout is not available yet", "No automatic charges", "7-day free trial", "200 invoices", "10 invoices"]) assert.ok(pricing.includes(text), text);
   const component = await readFile(`${frontend}src/components/pricing-comparison.tsx`, "utf8");
   assert.ok(component.includes('setCadence("yearly")')); assert.ok(component.includes("PRO_PRICING.yearly"));
   assert.ok(!/two months free|2 months free/i.test(pricing));

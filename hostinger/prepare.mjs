@@ -19,6 +19,7 @@ for (const name of ["backup.mjs", "restore.mjs", "backup-common.mjs", "cleanup-l
   await cp(path.join(root, "hostinger", name), path.join(out, "ops", name));
 }
 await cp(path.join(root, "hostinger/schema.sql"), path.join(out, "schema.sql"));
+await cp(path.join(root, "hostinger/product-catalog.sql"), path.join(out, "product-catalog.sql"));
 await cp(path.join(root, "hostinger/README.md"), path.join(out, "README.md"));
 const source = JSON.parse(await readFile(path.join(root, "artifacts/api-server/package.json"), "utf8"));
 const workspace = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));

@@ -46,6 +46,12 @@ database through the hosting database interface before starting the app. It does
 not delete or modify pre-existing tables. Do not run it against a database already
 used by another application without reviewing it.
 
+For an existing VianEasy installation, apply `product-catalog.sql` once before
+deploying the version that uses saved products. It only creates the new catalog
+table if it is missing and does not change existing invoices or quotations.
+Existing installations also need `subscription-billing.sql` for subscription
+records when that feature is deployed.
+
 ## Daily backups — external MySQL only
 
 `ops/backup.mjs`, `ops/restore.mjs` and their shared helper are included in the

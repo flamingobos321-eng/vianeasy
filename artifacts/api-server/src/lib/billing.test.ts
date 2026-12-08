@@ -11,7 +11,7 @@ import { dashboardSummary } from "./billing-summary";
 const input: DocumentInput = {
   kind: "invoice", customerId: "test", date: today(), dueDate: today(),
   taxType: "same_state", inclusive: false,
-  items: [{ name: "Test product", hsn: "9403", unit: "NOS", quantity: 2, rate: 500, gstRate: 18 }],
+  items: [{ name: "Test product", hsn: "9403", unit: "NOS", quantity: 2, rate: 500, gstRate: 18, taxPreference: "taxable" }],
 };
 const financial = (v: ReturnType<typeof calculate>) => ({ subtotal: v.subtotal, cgst: v.cgst, sgst: v.sgst, igst: v.igst, total: v.total });
 test("same-state, interstate, inclusive and no-GST arithmetic", () => {
@@ -25,6 +25,19 @@ test("rounding never loses an odd paise of GST", () => {
   const t = calculate({ ...input, items: [{ name: "Small", quantity: 1, rate: 0.03, gstRate: 18 }] });
   assert.equal(t.total, 0.04);
   assert.equal(paise(t.cgst) + paise(t.sgst) + paise(t.subtotal), paise(t.total));
+});
+test("non-taxable catalog preferences are preserved but do not charge GST", () => {
+  for (const taxPreference of ["non_taxable", "out_of_scope", "non_gst_supply"] as const) {
+    const result = calculate({
+      ...input,
+      items: [{ name: "Tax-free item", quantity: 1, rate: 1000, gstRate: 18, taxPreference }],
+    });
+    assert.deepEqual(financial(result), { subtotal: 1000, cgst: 0, sgst: 0, igst: 0, total: 1000 });
+  }
+  assert.equal(CreateDocumentBody.safeParse({
+    ...input,
+    items: [{ name: "Bad preference", quantity: 1, rate: 1000, gstRate: 18, taxPreference: "unknown" }],
+  }).success, false);
 });
 test("invalid dates, totals and input are rejected", () => {
   assert.throws(() => calculate({ ...input, date: "2026-02-30" }));

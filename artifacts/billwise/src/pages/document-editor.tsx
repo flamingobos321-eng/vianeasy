@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useParams, useSearch } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  useCreateDocument, useUpdateDocument, useGetDocument, useListCustomers, useGetWorkspace, getGetDocumentQueryKey,
-  type Customer, type DocumentInputTaxType, type DocumentInputPaymentMode, type DocumentInput, type LineInput,
+  useCreateDocument, useUpdateDocument, useGetDocument, useListCustomers, useListProducts, useGetWorkspace, getGetDocumentQueryKey,
+  type Customer, type DocumentInputTaxType, type DocumentInputPaymentMode, type DocumentInput, type LineInput, type Product,
 } from "@workspace/api-client-react";
 import { PageHeader, Panel, LoadingRows, ErrorState, Field } from "@/components/bits";
 import { CustomerDialog } from "@/components/dialogs";
@@ -16,6 +16,10 @@ import {
   PAYMENT_TERM_PRESETS, addDaysToIsoDate, hasCustomerShippingDefault, isPaymentTermPreset,
   matchPaymentTermPreset, paymentTermDays, type PaymentTermChoice,
 } from "@/lib/payment-terms";
+import {
+  customerGstTreatmentLabel, isRegisteredCustomer, previewDocumentClass,
+  resolveBusinessGstRegistrationType, resolveCustomerGstTreatment,
+} from "@/lib/gst-treatment";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Pencil, Plus, Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -23,6 +27,7 @@ import { LineRow, UqcDatalist, newLine, nextKey, type Line, type LineKind } from
 import { SupplyPanel, TermsPanel, type Supply, type Terms } from "@/components/editor/supply-panel";
 import { DocumentTemplatePicker } from "@/components/document-template-picker";
 import type { DocumentTemplate } from "@workspace/api-zod/plans";
+import { productLineDefaults } from "@/lib/product-line";
 
 const HSN_RE = /^(\d{4}|\d{6}|\d{8})$/;
 const blankSupply: Supply = { placeOfSupply: "", deliveryDifferent: false, deliveryName: "", deliveryAddress: "", deliveryStateCode: "", reverseCharge: false, hsnRequirement: "four_digit" };
@@ -38,6 +43,7 @@ export default function DocumentEditor() {
   const { toast } = useToast();
   const existing = useGetDocument(id ?? "", { query: { enabled: isEdit, queryKey: getGetDocumentQueryKey(id ?? "") } });
   const customers = useListCustomers();
+  const products = useListProducts();
   const ws = useGetWorkspace();
   const create = useCreateDocument();
   const update = useUpdateDocument();
@@ -144,6 +150,7 @@ export default function DocumentEditor() {
       setLines(d.items.map((it) => ({
         key: nextKey(), kind: (it.kind ?? "goods") as LineKind, name: it.name, hsn: it.hsn ?? "", unit: it.unit ?? "",
         quantity: String(it.quantity), rate: String(it.rate), discountPercent: it.discountPercent ? String(it.discountPercent) : "", gstRate: String(it.gstRate),
+        taxPreference: it.taxPreference ?? "taxable",
       })));
       setSupplyState({
         placeOfSupply: d.placeOfSupply ?? "", deliveryDifferent: !!d.deliveryDifferent, deliveryName: d.deliveryName ?? "",
@@ -160,10 +167,13 @@ export default function DocumentEditor() {
   const biz = ws.data?.business;
   const bizState = biz?.stateCode;
   const bizGstin = biz?.gstin;
+  const bizReg = resolveBusinessGstRegistrationType(biz);
+  const canChargeGst = bizReg === "regular";
   const cust = customers.data?.find((c) => c.id === customerId);
-  const buyerRegistered = !!cust?.gstin;
+  const buyerRegistered = isRegisteredCustomer(cust);
   const noGst = taxType === "no_gst";
 
+  // Apply defaults once when a new document starts with a pre-selected customerId query param
   useEffect(() => {
     if (isEdit || !cust || appliedInitialCust.current === cust.id) return;
     appliedInitialCust.current = cust.id;
@@ -179,10 +189,23 @@ export default function DocumentEditor() {
   // Tax type suggestion from POS vs business state (until user overrides)
   const pos = supply.placeOfSupply;
   useEffect(() => {
+    if (!canChargeGst) {
+      if (taxType !== "no_gst") setTaxType("no_gst");
+      return;
+    }
     if (taxTouched) return;
     if (!bizGstin) { setTaxType("no_gst"); return; }
     if (pos && bizState) setTaxType(pos === bizState ? "same_state" : "interstate");
-  }, [pos, bizState, bizGstin, taxTouched]);
+  }, [pos, bizState, bizGstin, canChargeGst, taxTouched, taxType]);
+
+  // Keep catalog defaults aligned if the place-of-supply selection changes after item selection.
+  useEffect(() => {
+    setLines((current) => current.map((line) => {
+      if (!line.productId || line.gstRateOverridden) return line;
+      const rate = taxType === "interstate" ? line.interGstRate : line.intraGstRate;
+      return rate === undefined ? line : { ...line, gstRate: rate };
+    }));
+  }, [taxType]);
 
   // Guards: B2C exemption not for registered buyers; RCM forces exclusive and needs GST
   useEffect(() => { if (buyerRegistered && supply.hsnRequirement === "b2c_exempt") setSupply({ hsnRequirement: "four_digit" }); }, [buyerRegistered, supply.hsnRequirement]);
@@ -192,23 +215,28 @@ export default function DocumentEditor() {
   const items: LineInput[] = useMemo(() => lines.map((l) => ({
     kind: l.kind, name: l.name.trim(), hsn: l.hsn.trim(), unit: l.unit.trim(),
     quantity: Number(l.quantity), rate: Number(l.rate), discountPercent: Number(l.discountPercent || 0),
-    gstRate: noGst ? 0 : Number(l.gstRate),
+    gstRate: noGst || l.taxPreference !== "taxable" ? 0 : Number(l.gstRate),
+    taxPreference: l.taxPreference,
   })), [lines, noGst]);
   const rcm = supply.reverseCharge && !noGst;
   const t = previewTotals(items, taxType, inclusive && !rcm, rcm);
+  const docClassPreview = previewDocumentClass({ kind, taxType, items, business: biz, customer: cust });
   const stateLabel = getStateTaxLabel(pos || cust?.stateCode || "");
   const setLine = (key: number, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
   const isGstInvoice = kind === "invoice" && !noGst;
+  const isCompositionInvoice = kind === "invoice" && bizReg === "composition";
   const needBuyerAddress = isGstInvoice && (buyerRegistered || t.subtotal >= 50000);
-  const missingBizGstin = !noGst && !bizGstin;
-  const missingBizAddr = isGstInvoice && !biz?.address?.trim();
+  const missingBizGstin = (!noGst || bizReg === "composition") && !bizGstin;
+  const missingBizAddr = (isGstInvoice || isCompositionInvoice) && !biz?.address?.trim();
   const missingBuyerAddr = !!cust && needBuyerAddress && !cust.address?.trim();
 
   function save() {
     const e: string[] = [];
     const keys = new Set<string>();
-    if (missingBizGstin) e.push("Add your GSTIN in business settings before charging GST, or choose No GST.");
-    if (missingBizAddr) e.push("Add your business address in business settings for a GST invoice.");
+    if (missingBizGstin) e.push(bizReg === "composition" ? "Add your GSTIN in business settings before issuing a Bill of Supply." : "Add your GSTIN in business settings before charging GST, or choose No GST.");
+    if (missingBizAddr) e.push(bizReg === "composition" ? "Add your business address in business settings before issuing a Bill of Supply." : "Add your business address in business settings for a GST invoice.");
+    if (bizReg === "composition" && pos && bizState && pos !== bizState) e.push("Composition scheme businesses cannot make inter-state outward supplies.");
+    if (docClassPreview.warning) e.push(docClassPreview.warning);
     if (!customerId) e.push("Choose a customer.");
     if (!noGst && !/^\d{2}$/.test(pos)) e.push("Choose the place of supply.");
     if (missingBuyerAddr) e.push(buyerRegistered ? "Registered buyer needs a billing address. Use Edit customer." : "Buyer address is required when the taxable value is Rs 50,000 or more. Use Edit customer.");
@@ -316,7 +344,7 @@ export default function DocumentEditor() {
               </Field>
               {cust && (
                 <p className={cn("mt-1.5 text-xs", missingBuyerAddr ? "text-destructive" : "text-muted-foreground")} data-testid="text-customer-summary">
-                  {buyerRegistered ? `GSTIN ${cust.gstin}` : "Unregistered buyer"} · {cust.address?.trim() ? cust.address : "No billing address"}
+                  {customerGstTreatmentLabel(resolveCustomerGstTreatment(cust))}{cust.gstin ? ` · GSTIN ${cust.gstin}` : ""} · {cust.address?.trim() ? cust.address : "No billing address"}
                   {missingBuyerAddr && " (required for this invoice)"}
                 </p>
               )}
@@ -335,12 +363,18 @@ export default function DocumentEditor() {
             )}
             <Field label={kind === "quotation" ? "Valid till" : "Due date"}><Input type="date" value={dueDate} onChange={(e) => handleDueDateChange(e.target.value)} data-testid="input-due-date" /></Field>
             <Field label="Tax">
-              <Select value={taxType} onValueChange={(v) => { setTaxType(v as DocumentInputTaxType); setTaxTouched(true); }}>
+              <Select value={taxType} disabled={!canChargeGst} onValueChange={(v) => { setTaxType(v as DocumentInputTaxType); setTaxTouched(true); }}>
                 <SelectTrigger data-testid="select-tax-type"><SelectValue /></SelectTrigger>
-                <SelectContent>{Object.entries(TAX_LABEL).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
+                <SelectContent>{Object.entries(TAX_LABEL).map(([v, l]) => <SelectItem key={v} value={v} disabled={!canChargeGst && v !== "no_gst"}>{l}</SelectItem>)}</SelectContent>
               </Select>
             </Field>
-            {pos && bizState && !taxTouched && (
+            {!canChargeGst ? (
+              <p className={cn("text-xs text-muted-foreground", kind === "invoice" ? "sm:col-span-2 lg:col-span-4" : "sm:col-span-3")} data-testid="text-business-gst-mode">
+                {bizReg === "composition"
+                  ? "Composition scheme business: invoices are issued as a Bill of Supply without collecting GST (intra-state only)."
+                  : "Unregistered business: invoices are issued without GST. Update Business settings if you register for GST."}
+              </p>
+            ) : pos && bizState && !taxTouched && (
               <p className={cn("text-xs text-muted-foreground", kind === "invoice" ? "sm:col-span-2 lg:col-span-4" : "sm:col-span-3")}>Suggested from states: business {bizState}, place of supply {pos}.</p>
             )}
           </Panel>
@@ -351,7 +385,9 @@ export default function DocumentEditor() {
             <div className="divide-y divide-dashed">
               {lines.map((l, i) => (
                 <LineRow key={l.key} line={l} index={i} noGst={noGst} canRemove={lines.length > 1} errorKeys={errorKeys}
-                  onChange={(p) => setLine(l.key, p)} onRemove={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} />
+                  products={products.data ?? []} productsLoading={products.isLoading} productsError={products.isError} retryProducts={() => products.refetch()}
+                  onSelectProduct={(product: Product) => setLine(l.key, productLineDefaults(product, taxType))}
+                  onChange={(p) => setLine(l.key, { ...p, ...(p.gstRate !== undefined ? { gstRateOverridden: true } : {}) })} onRemove={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} />
               ))}
             </div>
             <div className="flex flex-wrap gap-1 border-t px-4 py-3">
@@ -369,7 +405,15 @@ export default function DocumentEditor() {
 
         <aside className="space-y-4 lg:sticky lg:top-6 lg:h-fit">
           <Panel className="p-5">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Preview totals</div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Preview totals</div>
+              <span className="rounded bg-secondary px-2 py-0.5 text-[11px] font-semibold text-foreground" data-testid="text-preview-doc-class">{docClassPreview.label}</span>
+            </div>
+            {docClassPreview.warning && (
+              <p className="mt-2 rounded border border-destructive/30 bg-destructive/5 px-2.5 py-1.5 text-xs text-destructive" data-testid="text-doc-class-warning">
+                {docClassPreview.warning}
+              </p>
+            )}
             <dl className="num mt-3 space-y-1.5 text-sm">
               {t.discountTotal > 0 && <Row k="Discount" v={-t.discountTotal} id="text-preview-discount" />}
               <Row k="Taxable" v={t.subtotal} />

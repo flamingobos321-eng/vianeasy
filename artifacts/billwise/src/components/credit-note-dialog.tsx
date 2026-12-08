@@ -9,6 +9,7 @@ import { Field } from "@/components/bits";
 import { errMsg, inr, previewTotals, today } from "@/lib/format";
 import { useToast } from "@/hooks/use-toast";
 import { Trash2 } from "lucide-react";
+import { productTaxPreferenceLabel } from "@/lib/product-tax";
 
 type DraftLine = {
   id: number;
@@ -20,6 +21,7 @@ type DraftLine = {
   rate: string;
   discountPercent: string;
   gstRate: string;
+  taxPreference: NonNullable<LineInput["taxPreference"]>;
 };
 
 const REASONS = ["Sales return", "Invoice reversal", "Rate difference", "Post-sale discount"];
@@ -64,6 +66,7 @@ export function CreditNoteDialog({
         rate: String(it.rate),
         discountPercent: it.discountPercent ? String(it.discountPercent) : "0",
         gstRate: String(it.gstRate),
+        taxPreference: it.taxPreference ?? "taxable",
       })),
     );
   }, [open, doc]);
@@ -78,7 +81,8 @@ export function CreditNoteDialog({
         quantity: Number(l.quantity),
         rate: Number(l.rate),
         discountPercent: Number(l.discountPercent || 0),
-        gstRate: doc.taxType === "no_gst" ? 0 : Number(l.gstRate),
+        gstRate: doc.taxType === "no_gst" || l.taxPreference !== "taxable" ? 0 : Number(l.gstRate),
+        taxPreference: l.taxPreference,
       })),
     [lines, doc.taxType],
   );
@@ -160,7 +164,7 @@ export function CreditNoteDialog({
                   <div className="min-w-0">
                     <div className="truncate text-sm font-medium">{l.name}</div>
                     <div className="text-[11px] text-muted-foreground">
-                      {[l.hsn && `HSN ${l.hsn}`, doc.taxType !== "no_gst" && `GST ${l.gstRate}%`, Number(l.discountPercent) > 0 && `Disc ${l.discountPercent}%`].filter(Boolean).join(" · ") || "No GST"}
+                      {[l.hsn && `HSN ${l.hsn}`, productTaxPreferenceLabel(l.taxPreference), doc.taxType !== "no_gst" && l.taxPreference === "taxable" && `GST ${l.gstRate}%`, Number(l.discountPercent) > 0 && `Disc ${l.discountPercent}%`].filter(Boolean).join(" · ")}
                     </div>
                   </div>
                   <Input

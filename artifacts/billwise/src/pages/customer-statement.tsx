@@ -10,6 +10,7 @@ import { DocTable } from "@/components/doc-table";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { downloadCsv, errMsg, fmtDate, inr, stateName } from "@/lib/format";
+import { customerGstTreatmentLabel, resolveCustomerGstTreatment } from "@/lib/gst-treatment";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Download, Pencil, Plus, Printer, Trash2 } from "lucide-react";
 
@@ -56,7 +57,7 @@ export default function CustomerStatementPage() {
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
         <Panel className="h-fit p-5 text-sm">
           <dl className="space-y-3">
-            {[["Phone", c.phone], ["Email", c.email], ["GSTIN", c.gstin], ["State", c.stateCode ? `${c.stateCode} · ${stateName(c.stateCode)}` : ""], ["Address", c.address]].map(([k, v]) => (
+            {[["GST treatment", customerGstTreatmentLabel(resolveCustomerGstTreatment(c))], ["GSTIN", c.gstin], ["Phone", c.phone], ["Email", c.email], ["State", c.stateCode ? `${c.stateCode} · ${stateName(c.stateCode)}` : ""], ["Address", c.address]].map(([k, v]) => (
               <div key={k}><dt className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{k}</dt><dd className="whitespace-pre-line">{v || "—"}</dd></div>
             ))}
           </dl>

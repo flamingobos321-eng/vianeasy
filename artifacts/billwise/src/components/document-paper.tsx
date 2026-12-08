@@ -1,5 +1,6 @@
 import type { Business, CustomerInput, Document } from "@workspace/api-client-react";
 import { basePath, fmtDate, inr, stateName, TAX_LABEL, MODE_LABEL } from "@/lib/format";
+import { documentClassLabel, resolveBusinessGstRegistrationType } from "@/lib/gst-treatment";
 import { DocumentItems } from "./document-items";
 import { DocumentTerms } from "./document-terms";
 import { StatusPill } from "@/components/bits";
@@ -37,7 +38,10 @@ export function DocumentPaper({ doc, business, customer }: { doc: Document; busi
           </div>
         </div>
         <div className="sm:text-right">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">{isCreditNote ? "Credit note" : isQuote ? "Quotation" : doc.taxType === "no_gst" ? "Invoice" : "Tax invoice"}</div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent" data-testid="text-doc-class">{documentClassLabel(doc)}</div>
+          {doc.documentClass === "bill_of_supply" && resolveBusinessGstRegistrationType(business) === "composition" && (
+            <div className="mt-0.5 text-[11px] text-muted-foreground" data-testid="text-composition-declaration">Composition taxable person, not eligible to collect tax on supplies.</div>
+          )}
           <div className="num mt-1 text-2xl font-semibold" data-testid="text-doc-number">{doc.number}</div>
           <div className="mt-2 text-sm"><span className="text-muted-foreground">Date</span> {fmtDate(doc.date)}</div>
           {!isCreditNote && <div className="text-sm"><span className="text-muted-foreground">{isQuote ? "Valid till" : "Due"}</span> {fmtDate(doc.dueDate)}</div>}

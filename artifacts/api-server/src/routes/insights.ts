@@ -1,13 +1,15 @@
 import { Router } from "express";
 import {
   GetDashboardResponse, GetActivityResponse, GetReportsQueryParams, GetReportsResponse, GetSubscriptionResponse,
+  GetGstReturnReportQueryParams, GetGstReturnReportResponse,
 } from "@workspace/api-zod";
 import { sql } from "../db/connection";
-import { allDocuments, customerViews } from "../lib/billing-store";
+import { allDocuments, businessView, customerViews, type DocumentRow } from "../lib/billing-store";
 import { activeCreditNotes, activeInvoices, dashboardSummary, monthlySeries, netMoney, sumMoney } from "../lib/billing-summary";
 import { today, BillingError } from "../lib/billing-math";
 import { requireUser, requireBusiness, businessId, type Context } from "./billing-context";
 import { resolveEntitlement, usageWindow } from "../lib/plan-entitlements";
+import { buildGstReturnReport } from "../lib/gst-return-report";
 
 const router = Router();
 router.use(["/dashboard", "/activity", "/reports", "/subscription"], requireUser, requireBusiness);
@@ -38,6 +40,29 @@ router.get("/reports", async (req, res): Promise<void> => {
     overdue: sumMoney(active.filter((d) => d.status === "overdue"), (d) => d.balance),
     documents: period, monthly: monthlySeries(docs),
   }));
+});
+router.get("/reports/gst-returns", async (req, res): Promise<void> => {
+  const { month } = GetGstReturnReportQueryParams.parse(req.query);
+  const ctx = res.locals.billing as Context;
+  const business = ctx.business!;
+  const rows = await sql<DocumentRow>("bw_documents")
+    .where("business_id", business.id)
+    .orderBy("date", "asc")
+    .orderBy("number", "asc");
+  const report = buildGstReturnReport(
+    month,
+    businessView(business),
+    rows.map((row) => ({
+      id: row.id,
+      kind: row.kind,
+      date: row.date,
+      number: row.number,
+      state: row.state,
+      totalPaise: row.total_paise,
+      data: row.data,
+    })),
+  );
+  res.json(GetGstReturnReportResponse.parse(report));
 });
 router.get("/subscription", async (_req, res): Promise<void> => {
   const ctx = res.locals.billing as Context;
