@@ -1,8 +1,12 @@
-import type { ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
+import type { Product, ProductInput } from "@workspace/api-client-react";
+import { ProductDialog } from "@/components/product-dialog";
+import { ProductPicker } from "@/components/editor/product-picker";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { inr } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { Trash2 } from "lucide-react";
+import { PackagePlus, Trash2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export type LineKind = "goods" | "service" | "charge";
@@ -23,12 +27,35 @@ export function lineAmount(l: Line) {
   return g - (g * (Number(l.discountPercent) || 0)) / 100;
 }
 
-type Props = { line: Line; index: number; noGst: boolean; canRemove: boolean; errorKeys: Set<string>; onChange: (patch: Partial<Line>) => void; onRemove: () => void };
+type Props = {
+  line: Line;
+  index: number;
+  noGst: boolean;
+  canRemove: boolean;
+  errorKeys: Set<string>;
+  products: Product[];
+  productsLoading: boolean;
+  productsError: boolean;
+  retryProducts: () => void;
+  onSelectProduct: (product: Product) => void;
+  onChange: (patch: Partial<Line>) => void;
+  onRemove: () => void;
+};
 
-export function LineRow({ line: l, index: i, noGst, canRemove, errorKeys, onChange, onRemove }: Props) {
+export function LineRow({ line: l, index: i, noGst, canRemove, errorKeys, products, productsLoading, productsError, retryProducts, onSelectProduct, onChange, onRemove }: Props) {
+  const [saveProductOpen, setSaveProductOpen] = useState(false);
+  const initialProduct = useMemo<ProductInput>(() => ({
+    name: l.name,
+    kind: l.kind === "service" ? "service" : "goods",
+    hsn: l.hsn,
+    unit: l.unit,
+    rate: Number(l.rate) || 0,
+    gstRate: Number(l.gstRate) || 0,
+  }), [l.name, l.kind, l.hsn, l.unit, l.rate, l.gstRate]);
   const isCharge = l.kind === "charge";
   const bad = (f: string) => errorKeys.has(`${i}:${f}`) && "border-destructive focus-visible:ring-destructive";
   return (
+    <>
     <div className={cn("space-y-2 px-4 py-3", isCharge && "bg-muted/40")} data-testid={`row-line-${i}`}>
       <div className="flex min-w-0 items-center gap-2">
         <span className="num w-5 text-xs text-muted-foreground">{i + 1}</span>
@@ -46,6 +73,12 @@ export function LineRow({ line: l, index: i, noGst, canRemove, errorKeys, onChan
         <div className="num hidden w-28 text-right text-sm font-medium sm:block" data-testid={`text-line-amount-${i}`}>{inr(lineAmount(l))}</div>
         <button type="button" aria-label={`Remove line ${i + 1}`} disabled={!canRemove} onClick={onRemove} className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-30" data-testid={`button-remove-line-${i}`}><Trash2 className="h-4 w-4" /></button>
       </div>
+      {!isCharge && <div className="flex flex-wrap items-center gap-1 pl-7">
+        <ProductPicker products={products} lineIndex={i} loading={productsLoading} error={productsError} onRetry={retryProducts} onSelect={onSelectProduct} />
+        <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs text-muted-foreground" onClick={() => setSaveProductOpen(true)} disabled={!l.name.trim()} data-testid={`button-save-line-as-product-${i}`}>
+          <PackagePlus className="mr-1.5 h-3.5 w-3.5" />Save as product
+        </Button>
+      </div>}
       <div className="grid grid-cols-2 gap-2 pl-7 sm:grid-cols-6">
         <Mini label={l.kind === "service" || isCharge ? "SAC / HSN" : "HSN"}>
           <Input className={cn("num h-8", bad("hsn"))} inputMode="numeric" placeholder="4/6/8 digits" value={l.hsn} maxLength={8} onChange={(e) => onChange({ hsn: e.target.value.replace(/\D/g, "") })} data-testid={`input-item-hsn-${i}`} />
@@ -78,6 +111,8 @@ export function LineRow({ line: l, index: i, noGst, canRemove, errorKeys, onChan
       </div>
       <div className="num pl-7 text-right text-sm sm:hidden">{inr(lineAmount(l))}</div>
     </div>
+    {!isCharge && <ProductDialog open={saveProductOpen} onOpenChange={setSaveProductOpen} initialValues={initialProduct} />}
+    </>
   );
 }
 

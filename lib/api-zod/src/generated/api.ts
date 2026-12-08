@@ -1001,6 +1001,214 @@ export const CreateCustomerResponse = zod.object({
 }))
 
 
+export const listProductsQuerySearchMax = 180;
+
+export const listProductsQueryIncludeArchivedDefault = false;
+
+export const ListProductsQueryParams = zod.object({
+  "search": zod.coerce.string().max(listProductsQuerySearchMax).optional(),
+  "includeArchived": zod.coerce.boolean().default(listProductsQueryIncludeArchivedDefault)
+})
+
+export const listProductsResponseOneNameMax = 180;
+
+export const listProductsResponseOneHsnMax = 8;
+
+
+export const listProductsResponseOneHsnRegExp = new RegExp('^(\\d{4}|\\d{6}|\\d{8})?$');
+export const listProductsResponseOneUnitMax = 16;
+
+export const listProductsResponseOneRateMin = 0;
+export const listProductsResponseOneRateMax = 10000000;
+export const listProductsResponseOneRateMultipleOf = 0.01;
+
+export const listProductsResponseOneGstRateMin = 0;
+export const listProductsResponseOneGstRateMax = 100;
+export const listProductsResponseOneGstRateMultipleOf = 0.01;
+
+
+
+export const ListProductsResponseItem = zod.object({
+  "name": zod.string().min(1).max(listProductsResponseOneNameMax),
+  "kind": zod.enum(['goods', 'service']),
+  "hsn": zod.string().max(listProductsResponseOneHsnMax).regex(listProductsResponseOneHsnRegExp).optional(),
+  "unit": zod.string().max(listProductsResponseOneUnitMax).optional(),
+  "rate": zod.number().min(listProductsResponseOneRateMin).max(listProductsResponseOneRateMax).multipleOf(listProductsResponseOneRateMultipleOf),
+  "gstRate": zod.number().min(listProductsResponseOneGstRateMin).max(listProductsResponseOneGstRateMax).multipleOf(listProductsResponseOneGstRateMultipleOf)
+}).and(zod.object({
+  "id": zod.string(),
+  "archived": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}))
+export const ListProductsResponse = zod.array(ListProductsResponseItem)
+
+
+export const createProductBodyNameMax = 180;
+
+export const createProductBodyHsnMax = 8;
+
+
+export const createProductBodyHsnRegExp = new RegExp('^(\\d{4}|\\d{6}|\\d{8})?$');
+export const createProductBodyUnitMax = 16;
+
+export const createProductBodyRateMin = 0;
+export const createProductBodyRateMax = 10000000;
+export const createProductBodyRateMultipleOf = 0.01;
+
+export const createProductBodyGstRateMin = 0;
+export const createProductBodyGstRateMax = 100;
+export const createProductBodyGstRateMultipleOf = 0.01;
+
+
+
+export const CreateProductBody = zod.object({
+  "name": zod.string().min(1).max(createProductBodyNameMax),
+  "kind": zod.enum(['goods', 'service']),
+  "hsn": zod.string().max(createProductBodyHsnMax).regex(createProductBodyHsnRegExp).optional(),
+  "unit": zod.string().max(createProductBodyUnitMax).optional(),
+  "rate": zod.number().min(createProductBodyRateMin).max(createProductBodyRateMax).multipleOf(createProductBodyRateMultipleOf),
+  "gstRate": zod.number().min(createProductBodyGstRateMin).max(createProductBodyGstRateMax).multipleOf(createProductBodyGstRateMultipleOf)
+})
+
+export const createProductResponseOneNameMax = 180;
+
+export const createProductResponseOneHsnMax = 8;
+
+
+export const createProductResponseOneHsnRegExp = new RegExp('^(\\d{4}|\\d{6}|\\d{8})?$');
+export const createProductResponseOneUnitMax = 16;
+
+export const createProductResponseOneRateMin = 0;
+export const createProductResponseOneRateMax = 10000000;
+export const createProductResponseOneRateMultipleOf = 0.01;
+
+export const createProductResponseOneGstRateMin = 0;
+export const createProductResponseOneGstRateMax = 100;
+export const createProductResponseOneGstRateMultipleOf = 0.01;
+
+
+
+export const CreateProductResponse = zod.object({
+  "name": zod.string().min(1).max(createProductResponseOneNameMax),
+  "kind": zod.enum(['goods', 'service']),
+  "hsn": zod.string().max(createProductResponseOneHsnMax).regex(createProductResponseOneHsnRegExp).optional(),
+  "unit": zod.string().max(createProductResponseOneUnitMax).optional(),
+  "rate": zod.number().min(createProductResponseOneRateMin).max(createProductResponseOneRateMax).multipleOf(createProductResponseOneRateMultipleOf),
+  "gstRate": zod.number().min(createProductResponseOneGstRateMin).max(createProductResponseOneGstRateMax).multipleOf(createProductResponseOneGstRateMultipleOf)
+}).and(zod.object({
+  "id": zod.string(),
+  "archived": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}))
+
+
+export const UpdateProductParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const updateProductBodyNameMax = 180;
+
+export const updateProductBodyHsnMax = 8;
+
+
+export const updateProductBodyHsnRegExp = new RegExp('^(\\d{4}|\\d{6}|\\d{8})?$');
+export const updateProductBodyUnitMax = 16;
+
+export const updateProductBodyRateMin = 0;
+export const updateProductBodyRateMax = 10000000;
+export const updateProductBodyRateMultipleOf = 0.01;
+
+export const updateProductBodyGstRateMin = 0;
+export const updateProductBodyGstRateMax = 100;
+export const updateProductBodyGstRateMultipleOf = 0.01;
+
+
+
+export const UpdateProductBody = zod.object({
+  "name": zod.string().min(1).max(updateProductBodyNameMax),
+  "kind": zod.enum(['goods', 'service']),
+  "hsn": zod.string().max(updateProductBodyHsnMax).regex(updateProductBodyHsnRegExp).optional(),
+  "unit": zod.string().max(updateProductBodyUnitMax).optional(),
+  "rate": zod.number().min(updateProductBodyRateMin).max(updateProductBodyRateMax).multipleOf(updateProductBodyRateMultipleOf),
+  "gstRate": zod.number().min(updateProductBodyGstRateMin).max(updateProductBodyGstRateMax).multipleOf(updateProductBodyGstRateMultipleOf)
+})
+
+export const updateProductResponseOneNameMax = 180;
+
+export const updateProductResponseOneHsnMax = 8;
+
+
+export const updateProductResponseOneHsnRegExp = new RegExp('^(\\d{4}|\\d{6}|\\d{8})?$');
+export const updateProductResponseOneUnitMax = 16;
+
+export const updateProductResponseOneRateMin = 0;
+export const updateProductResponseOneRateMax = 10000000;
+export const updateProductResponseOneRateMultipleOf = 0.01;
+
+export const updateProductResponseOneGstRateMin = 0;
+export const updateProductResponseOneGstRateMax = 100;
+export const updateProductResponseOneGstRateMultipleOf = 0.01;
+
+
+
+export const UpdateProductResponse = zod.object({
+  "name": zod.string().min(1).max(updateProductResponseOneNameMax),
+  "kind": zod.enum(['goods', 'service']),
+  "hsn": zod.string().max(updateProductResponseOneHsnMax).regex(updateProductResponseOneHsnRegExp).optional(),
+  "unit": zod.string().max(updateProductResponseOneUnitMax).optional(),
+  "rate": zod.number().min(updateProductResponseOneRateMin).max(updateProductResponseOneRateMax).multipleOf(updateProductResponseOneRateMultipleOf),
+  "gstRate": zod.number().min(updateProductResponseOneGstRateMin).max(updateProductResponseOneGstRateMax).multipleOf(updateProductResponseOneGstRateMultipleOf)
+}).and(zod.object({
+  "id": zod.string(),
+  "archived": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}))
+
+
+export const SetProductArchivedParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const SetProductArchivedBody = zod.object({
+  "archived": zod.boolean()
+})
+
+export const setProductArchivedResponseOneNameMax = 180;
+
+export const setProductArchivedResponseOneHsnMax = 8;
+
+
+export const setProductArchivedResponseOneHsnRegExp = new RegExp('^(\\d{4}|\\d{6}|\\d{8})?$');
+export const setProductArchivedResponseOneUnitMax = 16;
+
+export const setProductArchivedResponseOneRateMin = 0;
+export const setProductArchivedResponseOneRateMax = 10000000;
+export const setProductArchivedResponseOneRateMultipleOf = 0.01;
+
+export const setProductArchivedResponseOneGstRateMin = 0;
+export const setProductArchivedResponseOneGstRateMax = 100;
+export const setProductArchivedResponseOneGstRateMultipleOf = 0.01;
+
+
+
+export const SetProductArchivedResponse = zod.object({
+  "name": zod.string().min(1).max(setProductArchivedResponseOneNameMax),
+  "kind": zod.enum(['goods', 'service']),
+  "hsn": zod.string().max(setProductArchivedResponseOneHsnMax).regex(setProductArchivedResponseOneHsnRegExp).optional(),
+  "unit": zod.string().max(setProductArchivedResponseOneUnitMax).optional(),
+  "rate": zod.number().min(setProductArchivedResponseOneRateMin).max(setProductArchivedResponseOneRateMax).multipleOf(setProductArchivedResponseOneRateMultipleOf),
+  "gstRate": zod.number().min(setProductArchivedResponseOneGstRateMin).max(setProductArchivedResponseOneGstRateMax).multipleOf(setProductArchivedResponseOneGstRateMultipleOf)
+}).and(zod.object({
+  "id": zod.string(),
+  "archived": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}))
+
+
 export const UpdateCustomerParams = zod.object({
   "id": zod.coerce.string()
 })
