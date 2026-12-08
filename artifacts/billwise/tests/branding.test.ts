@@ -49,6 +49,24 @@ describe("product branding", () => {
     assert.match(html, /href="%BASE_URL%favicon\.svg"/);
   });
 
+  it("preloads the local variable font and serves responsive WebP wordmarks", () => {
+    const html = readProjectText("../index.html");
+    const css = readProjectText("../src/index.css");
+    const component = readProjectText("../src/components/bits.tsx");
+
+    assert.match(html, /rel="preload" href="%BASE_URL%fonts\/inter-latin-variable\.woff2"/);
+    assert.doesNotMatch(html, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
+    assert.match(css, /font-display:\s*swap/);
+    assert.doesNotMatch(css, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
+    assert.match(component, /type="image\/webp"/);
+    assert.match(component, /fetchPriority=\{priority \? "high" : undefined\}/);
+
+    for (const name of ["wordmark-134.webp", "wordmark-268.webp", "wordmark-536.webp"]) {
+      const asset = readProjectFile(`../public/${name}`);
+      assert.ok(asset.length < 30_000, `${name} should stay small enough for mobile`);
+    }
+  });
+
   it("keeps the supplied favicon at every declared size", () => {
     const html = readProjectText("../index.html");
     const faviconLink = html.match(

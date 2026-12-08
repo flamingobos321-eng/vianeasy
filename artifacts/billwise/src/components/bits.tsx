@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { AlertTriangle } from "lucide-react";
 import { productBrandingAssetUrl } from "@/lib/product-branding-assets";
 
-export function Logo({ className, light }: { className?: string; light?: boolean }) {
+export function Logo({ className, light, priority = false }: { className?: string; light?: boolean; priority?: boolean }) {
   return (
     <span
       className={cn("inline-flex flex-col items-start gap-0.5", className)}
@@ -14,11 +14,27 @@ export function Logo({ className, light }: { className?: string; light?: boolean
       aria-label="VianEasy — GST Billing Made Simple."
     >
       <span className={cn("inline-flex rounded-sm", light && "bg-white px-1.5 py-1")}>
-        <img
-          src={productBrandingAssetUrl("wordmark.png", import.meta.env.BASE_URL)}
-          alt=""
-          className="h-[30px] w-[134px] object-contain object-left"
-        />
+        <picture>
+          <source
+            type="image/webp"
+            sizes="134px"
+            srcSet={[
+              `${productBrandingAssetUrl("wordmark-134.webp", import.meta.env.BASE_URL)} 134w`,
+              `${productBrandingAssetUrl("wordmark-268.webp", import.meta.env.BASE_URL)} 268w`,
+              `${productBrandingAssetUrl("wordmark-536.webp", import.meta.env.BASE_URL)} 536w`,
+            ].join(", ")}
+          />
+          <img
+            src={productBrandingAssetUrl("wordmark.png", import.meta.env.BASE_URL)}
+            alt=""
+            width={134}
+            height={30}
+            fetchPriority={priority ? "high" : undefined}
+            loading={priority ? "eager" : undefined}
+            decoding="async"
+            className="h-[30px] w-[134px] object-contain object-left"
+          />
+        </picture>
       </span>
       <span className={cn("text-[10px] font-medium tracking-normal opacity-60", light && "text-sidebar-foreground")}>
         GST Billing Made Simple.
