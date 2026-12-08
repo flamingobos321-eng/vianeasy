@@ -11,6 +11,7 @@ test("public demo has fictional billing addresses and consistent invoice and quo
   assert.doesNotThrow(() => ListDemoDocumentsResponse.parse(docs));
   assert.doesNotThrow(() => ListDemoCustomersResponse.parse(customers));
   assert.ok(docs.some((d) => d.kind === "quotation"));
+  assert.ok(docs.some((d) => d.kind === "credit_note"));
   assert.ok(docs.some((d) => d.taxType === "interstate" && d.igst > 0 && d.cgst === 0));
   for (const doc of docs) {
     const customer = customers.find((c) => c.id === doc.customerId);
@@ -19,7 +20,10 @@ test("public demo has fictional billing addresses and consistent invoice and quo
     assert.ok(doc.notes?.includes("not valid for payments"));
     assert.equal(doc.token, "");
     assert.equal(Math.round(doc.payments.reduce((sum, p) => sum + p.amount, 0) * 100), Math.round(doc.paid * 100));
-    assert.equal(doc.balance, doc.kind === "quotation" ? 0 : Math.round((doc.total - doc.paid) * 100) / 100);
+    assert.equal(
+      doc.balance,
+      doc.kind === "invoice" ? Math.round((doc.total - doc.paid - (doc.credited ?? 0)) * 100) / 100 : 0,
+    );
     assert.equal(doc.taxType === "same_state", customer.stateCode === "29");
   }
 });

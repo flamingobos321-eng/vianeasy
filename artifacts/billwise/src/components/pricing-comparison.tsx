@@ -10,10 +10,11 @@ type PricingComparisonProps = {
 };
 
 const commonFeatures = [
-  "GST invoices and quotations",
-  "Business logo and bank details",
+  "GST invoices, quotations and credit notes",
+  "Saved products & services catalog with HSN/SAC",
+  "Business logo, bank details and UPI ID",
   "Payment tracking and customer balances",
-  "Statements, reports and CSV export",
+  "Statements, monthly & GST reports with CSV export",
   "Print-ready PDFs and manual WhatsApp sharing",
 ];
 
