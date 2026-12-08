@@ -10,7 +10,7 @@ export default function PublicView() {
   const { token } = useParams<{ token: string }>();
   const q = useGetPublicDocument(token);
   return (
-    <div className="min-h-[100dvh] bg-background px-4 py-8">
+    <div className="min-h-[100dvh] bg-background px-4 py-8 print:min-h-0 print:bg-white print:p-0">
       <div className="no-print mx-auto mb-5 flex max-w-[820px] items-center justify-between">
         <Logo className="opacity-70" />
         {q.data && <Button variant="outline" onClick={() => window.print()} data-testid="button-print-public"><Printer className="h-4 w-4" />Print / Save PDF</Button>}

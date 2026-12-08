@@ -26,45 +26,45 @@ export function DocumentPaper({ doc, business, customer }: { doc: Document; busi
       {doc.status === "paid" && (
         <div className="stamp pointer-events-none absolute right-10 top-24 rounded px-4 py-1 font-display text-2xl font-bold uppercase text-[hsl(160_45%_30%)]/70">Paid</div>
       )}
-      <div data-document-header data-document-section className="grid gap-6 p-6 sm:grid-cols-2 sm:p-10">
+      <div data-document-header data-document-section className="grid gap-6 p-6 sm:grid-cols-2 sm:p-10 print:grid-cols-2 print:gap-3 print:px-6 print:py-4">
         <div>
-          {business?.logoUrl && <img src={`${basePath}${business.logoUrl}`} alt={`${business.name} logo`} className="mb-4 max-h-20 max-w-[220px] object-contain object-left" loading="eager" data-testid="image-document-business-logo" />}
-          <div data-business-name className="font-display text-2xl font-semibold">{business?.name ?? "—"}</div>
-          <div className="mt-1 whitespace-pre-line text-sm text-muted-foreground">{business?.address}</div>
-          <div className="mt-2 space-y-0.5 text-xs text-muted-foreground">
+          {business?.logoUrl && <img src={`${basePath}${business.logoUrl}`} alt={`${business.name} logo`} className="mb-4 max-h-20 max-w-[220px] object-contain object-left print:mb-2 print:max-h-14" loading="eager" data-testid="image-document-business-logo" />}
+          <div data-business-name className="font-display text-2xl font-semibold print:text-xl">{business?.name ?? "—"}</div>
+          <div className="mt-1 whitespace-pre-line text-sm text-muted-foreground print:text-xs">{business?.address}</div>
+          <div className="mt-2 space-y-0.5 text-xs text-muted-foreground print:mt-1">
             {business?.gstin && <div>GSTIN <span className="num text-foreground">{business.gstin}</span></div>}
             {business?.stateCode && <div>State {business.stateCode} · {stateName(business.stateCode)}</div>}
             {(business?.phone || business?.email) && <div>{[business?.phone, business?.email].filter(Boolean).join(" · ")}</div>}
           </div>
         </div>
-        <div className="sm:text-right">
+        <div className="sm:text-right print:text-right">
           <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent" data-testid="text-doc-class">{documentClassLabel(doc)}</div>
           {doc.documentClass === "bill_of_supply" && resolveBusinessGstRegistrationType(business) === "composition" && (
             <div className="mt-0.5 text-[11px] text-muted-foreground" data-testid="text-composition-declaration">Composition taxable person, not eligible to collect tax on supplies.</div>
           )}
-          <div className="num mt-1 text-2xl font-semibold" data-testid="text-doc-number">{doc.number}</div>
-          <div className="mt-2 text-sm"><span className="text-muted-foreground">Date</span> {fmtDate(doc.date)}</div>
-          {!isCreditNote && <div className="text-sm"><span className="text-muted-foreground">{isQuote ? "Valid till" : "Due"}</span> {fmtDate(doc.dueDate)}</div>}
-          {isCreditNote && doc.sourceDocumentNumber && <div className="text-sm" data-testid="text-source-invoice"><span className="text-muted-foreground">Against invoice</span> <span className="num font-medium">{doc.sourceDocumentNumber}</span></div>}
+          <div className="num mt-1 text-2xl font-semibold print:text-xl" data-testid="text-doc-number">{doc.number}</div>
+          <div className="mt-2 text-sm print:mt-1 print:text-xs"><span className="text-muted-foreground">Date</span> {fmtDate(doc.date)}</div>
+          {!isCreditNote && <div className="text-sm print:text-xs"><span className="text-muted-foreground">{isQuote ? "Valid till" : "Due"}</span> {fmtDate(doc.dueDate)}</div>}
+          {isCreditNote && doc.sourceDocumentNumber && <div className="text-sm print:text-xs" data-testid="text-source-invoice"><span className="text-muted-foreground">Against invoice</span> <span className="num font-medium">{doc.sourceDocumentNumber}</span></div>}
           {isCreditNote && doc.creditReason && <div className="text-xs text-muted-foreground">Reason: {doc.creditReason}</div>}
-          <div className="mt-2 sm:flex sm:justify-end"><StatusPill status={doc.status} /></div>
+          <div className="mt-2 sm:flex sm:justify-end print:mt-1 print:flex print:justify-end"><StatusPill status={doc.status} /></div>
         </div>
       </div>
-      <div className="mx-6 rounded-md border border-dashed bg-background/60 p-4 sm:mx-10">
+      <div className="mx-6 rounded-md border border-dashed bg-background/60 p-4 sm:mx-10 print:mx-6 print:p-3">
         <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Billed to</div>
-        <div className="mt-1 font-semibold">{customer?.name ?? doc.customerName}</div>
-        {customer?.address && <div className="whitespace-pre-line text-sm text-muted-foreground">{customer.address}</div>}
+        <div className="mt-1 font-semibold print:text-sm">{customer?.name ?? doc.customerName}</div>
+        {customer?.address && <div className="whitespace-pre-line text-sm text-muted-foreground print:text-xs">{customer.address}</div>}
         <div className="mt-1 text-xs text-muted-foreground">
           {[customer?.gstin && `GSTIN ${customer.gstin}`, (doc.placeOfSupply || customer?.stateCode) && `Place of supply ${doc.placeOfSupply || customer?.stateCode} · ${stateName(doc.placeOfSupply || customer?.stateCode)}`, customer?.phone].filter(Boolean).join(" · ")}
         </div>
       </div>
-      {doc.deliveryDifferent && <div className="mx-6 mt-4 rounded-md border p-4 text-sm sm:mx-10" data-testid="document-delivery-address">
+      {doc.deliveryDifferent && <div className="mx-6 mt-4 rounded-md border p-4 text-sm sm:mx-10 print:mx-6 print:mt-2.5 print:p-3 print:text-xs" data-testid="document-delivery-address">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Deliver to</p>
         <p className="mt-1 font-semibold">{doc.deliveryName}</p><p className="whitespace-pre-line">{doc.deliveryAddress}</p>
         <p className="mt-1 text-xs text-muted-foreground">{doc.deliveryStateCode} · {stateName(doc.deliveryStateCode)}</p>
       </div>}
       <DocumentItems doc={doc} />
-      <div data-document-section className="grid gap-6 p-6 sm:grid-cols-[1fr_300px] sm:p-10">
+      <div data-document-section className="grid gap-6 p-6 sm:grid-cols-[1fr_300px] sm:p-10 print:grid-cols-[1fr_260px] print:gap-4 print:px-6 print:py-4">
         <div className="space-y-3 text-sm">
           <CompanyBankDetails business={business} />
           <div className="text-xs text-muted-foreground">{doc.taxType === "same_state" ? `CGST + ${doc.stateTaxLabel ?? "SGST"}` : TAX_LABEL[doc.taxType]} · rates {doc.inclusive ? "inclusive" : "exclusive"} of GST</div>
@@ -98,12 +98,22 @@ export function DocumentPaper({ doc, business, customer }: { doc: Document; busi
           )}
         </dl>
       </div>
-      <DocumentTerms doc={doc} businessName={business?.name} />
-      {(doc.presentation?.showAttribution || !doc.presentation || isQuote || isCreditNote) && <footer className="border-t px-6 py-3 text-[10px] text-muted-foreground sm:px-10">
-        {doc.presentation?.showAttribution ? <DocumentAttribution /> : !doc.presentation ? <span>Prepared with VianEasy</span> : null}
-        {isQuote && <p>Quotation — not a tax invoice; not valid for input tax credit</p>}
-        {isCreditNote && <p>Credit note — reduces taxable value and applicable GST against invoice {doc.sourceDocumentNumber}</p>}
-      </footer>}
+      <div className="print:break-inside-avoid">
+        <DocumentTerms doc={doc} businessName={business?.name} />
+        {(doc.presentation?.showAttribution || !doc.presentation || isQuote || isCreditNote) && <footer className="flex flex-wrap items-end justify-between gap-4 border-t px-6 py-3 text-[10px] text-muted-foreground sm:px-10 print:break-before-avoid print:px-6 print:py-2">
+          <div className="space-y-0.5">
+            {!doc.presentation && <span>Prepared with VianEasy</span>}
+            {isQuote && <p>Quotation — not a tax invoice; not valid for input tax credit</p>}
+            {isCreditNote && <p>Credit note — reduces taxable value and applicable GST against invoice {doc.sourceDocumentNumber}</p>}
+          </div>
+          {doc.presentation?.showAttribution && <div className="ml-auto print:hidden"><DocumentAttribution /></div>}
+        </footer>}
+      </div>
+      {doc.presentation?.showAttribution && (
+        <div className="hidden print:block print-running-attribution">
+          <DocumentAttribution />
+        </div>
+      )}
     </article>
   );
 }

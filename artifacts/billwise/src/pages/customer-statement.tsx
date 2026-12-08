@@ -74,7 +74,7 @@ export default function CustomerStatementPage() {
         </div>
       </div>
 
-      {st.data.showAttribution !== false && <div className="mt-6 border-t py-3 text-center"><DocumentAttribution /></div>}
+      {st.data.showAttribution !== false && <div className="mt-6 flex justify-end border-t py-3"><DocumentAttribution /></div>}
       <CustomerDialog open={edit} onOpenChange={setEdit} customer={c} />
       <AlertDialog open={confirm} onOpenChange={setConfirm}>
         <AlertDialogContent>

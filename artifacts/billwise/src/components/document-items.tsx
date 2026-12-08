@@ -7,8 +7,8 @@ export function DocumentItems({ doc }: { doc: Document }) {
   const detailed = doc.lineTotals?.length === doc.items.length;
   const stateTax = doc.stateTaxLabel ?? "SGST";
   return (
-    <div className="overflow-x-auto px-6 pt-6 sm:px-10 print:overflow-visible">
-      <table className={`w-full text-sm ${detailed ? "min-w-[650px] print:min-w-0 print:text-[10px]" : "min-w-[560px]"}`}>
+    <div className="overflow-x-auto px-6 pt-6 sm:px-10 print:overflow-visible print:px-6 print:pt-3">
+      <table className={`w-full text-sm ${detailed ? "min-w-[650px] print:min-w-0 print:text-[10px]" : "min-w-[560px] print:min-w-0 print:text-xs"}`}>
         <thead>
           <tr className="border-b-2 border-foreground/80 text-left text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
             <th className="py-2 pr-2">#</th><th className="py-2">Item / HSN-SAC</th>
@@ -24,28 +24,28 @@ export function DocumentItems({ doc }: { doc: Document }) {
             const taxFree = !!it.taxPreference && it.taxPreference !== "taxable";
             return (
               <tr key={i} className="border-b border-dashed align-top" data-testid={`printed-line-${i}`}>
-                <td className="py-3 pr-2 text-xs text-muted-foreground">{i + 1}</td>
-                <td className="max-w-[210px] break-words py-3">
+                <td className="py-3 pr-2 text-xs text-muted-foreground print:py-1.5">{i + 1}</td>
+                <td className="max-w-[210px] break-words py-3 print:py-1.5">
                   <div className="font-medium">{it.name}</div>
                   <div className="mt-0.5 text-[10px] text-muted-foreground">HSN/SAC {it.hsn || "—"}</div>
                   {it.kind === "charge" && <div className="text-[10px] text-muted-foreground">Additional charge</div>}
                 </td>
-                <td className="num px-1 py-3 text-right">{it.quantity}{it.unit && <div className="text-[10px] text-muted-foreground">{it.unit}</div>}</td>
-                <td className="num px-1 py-3 text-right">{inr(it.rate)}</td>
-                {t && <td className="num px-1 py-3 text-right">{it.discountPercent || 0}%<div className="text-[10px] text-muted-foreground">{inr(t.discountAmount)}</div></td>}
-                {t && <td className="num px-1 py-3 text-right">{inr(t.taxableAmount)}</td>}
-                <td className="num px-1 py-3 text-right text-[10px]">
+                <td className="num px-1 py-3 text-right print:py-1.5">{it.quantity}{it.unit && <div className="text-[10px] text-muted-foreground">{it.unit}</div>}</td>
+                <td className="num px-1 py-3 text-right print:py-1.5">{inr(it.rate)}</td>
+                {t && <td className="num px-1 py-3 text-right print:py-1.5">{it.discountPercent || 0}%<div className="text-[10px] text-muted-foreground">{inr(t.discountAmount)}</div></td>}
+                {t && <td className="num px-1 py-3 text-right print:py-1.5">{inr(t.taxableAmount)}</td>}
+                <td className="num px-1 py-3 text-right text-[10px] print:whitespace-nowrap print:py-1.5">
                   {doc.taxType === "no_gst" ? "—" : taxFree ? (
                     <div>{productTaxPreferenceLabel(it.taxPreference)}<div>{inr(t?.igst ?? 0)}</div></div>
                   ) : t ? (
-                    <div className="space-y-1">
+                    <div className="space-y-0.5">
                       {doc.taxType === "interstate"
-                        ? <div>IGST {it.gstRate}%<div>{inr(t.igst)}</div></div>
-                        : <><div>CGST {it.gstRate / 2}%<div>{inr(t.cgst)}</div></div><div>{stateTax} {it.gstRate / 2}%<div>{inr(t.sgst)}</div></div></>}
+                        ? <div>IGST {it.gstRate}% <span className="text-muted-foreground">{inr(t.igst)}</span></div>
+                        : <><div>CGST {it.gstRate / 2}% <span className="text-muted-foreground">{inr(t.cgst)}</span></div><div>{stateTax} {it.gstRate / 2}% <span className="text-muted-foreground">{inr(t.sgst)}</span></div></>}
                     </div>
                   ) : `${it.gstRate}%`}
                 </td>
-                <td className="num py-3 pl-1 text-right font-medium">{inr(t?.total ?? it.quantity * it.rate)}</td>
+                <td className="num py-3 pl-1 text-right font-medium print:py-1.5">{inr(t?.total ?? it.quantity * it.rate)}</td>
               </tr>
             );
           })}

@@ -115,7 +115,7 @@ export function ShellFrame({ businessName, children, isActive, email, initials, 
             })}
           </nav>
         </header>
-        <main className="mx-auto w-full max-w-[1200px] px-4 py-6 md:px-8 md:py-9">{children}</main>
+        <main className="mx-auto w-full max-w-[1200px] px-4 py-6 md:px-8 md:py-9 print:max-w-none print:p-0">{children}</main>
         <footer className="no-print mx-auto w-full max-w-[1200px] border-t px-4 py-5 text-xs text-muted-foreground md:px-8">
           <LegalLinks />
           <p className="mt-3">VianEasy is operated by {OPERATOR}.</p>
