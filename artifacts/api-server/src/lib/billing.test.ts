@@ -48,7 +48,9 @@ test("database persistence, tenant boundaries, paid defaults, numbering and allo
       data: JSON.stringify({ name: "Automated customer", stateCode: "29" }),
     });
     const first = await createDocument(id, { ...input, customerId });
-    const view = GetDocumentResponse.parse(documentView(first));
+    const storedRow = await requireDocument(sql, id, first.id);
+    const view = GetDocumentResponse.parse(documentView(storedRow));
+    assert.deepEqual(view.items, input.items, "invoice items should survive database read-back");
     assert.equal(view.paid, 0);
     assert.equal(view.status, "unpaid");
     assert.equal(view.balance, 1180);
