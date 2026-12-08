@@ -9,8 +9,9 @@ import { FileText, Plus, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const FILTERS: Record<ListDocumentsKind, string[]> = {
-  invoice: ["all", "unpaid", "part_paid", "overdue", "paid", "cancelled"],
+  invoice: ["all", "unpaid", "part_paid", "overdue", "paid", "credited", "cancelled"],
   quotation: ["all", "open", "invoiced", "cancelled"],
+  credit_note: ["all", "issued", "cancelled"],
 };
 
 export default function DocumentsList({ kind }: { kind: ListDocumentsKind }) {

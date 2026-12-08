@@ -3,7 +3,7 @@ import { Link, useLocation, useParams, useSearch } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useCreateDocument, useUpdateDocument, useGetDocument, useListCustomers, useGetWorkspace, getGetDocumentQueryKey,
-  type DocumentInputTaxType, type DocumentInputPaymentMode, type DocumentInput, type LineInput,
+  type Customer, type DocumentInputTaxType, type DocumentInputPaymentMode, type DocumentInput, type LineInput,
 } from "@workspace/api-client-react";
 import { PageHeader, Panel, LoadingRows, ErrorState, Field } from "@/components/bits";
 import { CustomerDialog } from "@/components/dialogs";
@@ -12,6 +12,10 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { errMsg, inr, previewTotals, getStateTaxLabel, today, TAX_LABEL, MODE_LABEL } from "@/lib/format";
+import {
+  PAYMENT_TERM_PRESETS, addDaysToIsoDate, hasCustomerShippingDefault, isPaymentTermPreset,
+  matchPaymentTermPreset, paymentTermDays, type PaymentTermChoice,
+} from "@/lib/payment-terms";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Pencil, Plus, Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -41,6 +45,8 @@ export default function DocumentEditor() {
   const [kind, setKind] = useState<"invoice" | "quotation">(sp.get("kind") === "quotation" ? "quotation" : "invoice");
   const [customerId, setCustomerId] = useState(sp.get("customerId") ?? "");
   const [date, setDate] = useState(today());
+  const [paymentTerm, setPaymentTerm] = useState<PaymentTermChoice>("net_15");
+  const [termTouched, setTermTouched] = useState(false);
   const [dueDate, setDueDate] = useState(today(15));
   const [taxType, setTaxType] = useState<DocumentInputTaxType>("same_state");
   const [taxTouched, setTaxTouched] = useState(false);
@@ -50,6 +56,7 @@ export default function DocumentEditor() {
   const [template, setTemplate] = useState<DocumentTemplate>("standard");
   const [supply, setSupplyState] = useState<Supply>(blankSupply);
   const [posTouched, setPosTouched] = useState(false);
+  const [deliveryTouched, setDeliveryTouched] = useState(false);
   const [terms, setTermsState] = useState<Terms>(blankTerms);
   const [initialPayment, setInitialPayment] = useState("0");
   const [paymentMode, setPaymentMode] = useState<DocumentInputPaymentMode>("upi");
@@ -58,14 +65,81 @@ export default function DocumentEditor() {
   const [newCust, setNewCust] = useState(false);
   const [editCust, setEditCust] = useState(false);
   const init = useRef<string | null>(null);
-  const setSupply = (p: Partial<Supply>) => setSupplyState((s) => ({ ...s, ...p }));
+  const appliedInitialCust = useRef<string | null>(null);
+  const setSupply = (p: Partial<Supply>) => {
+    if ("deliveryDifferent" in p || "deliveryName" in p || "deliveryAddress" in p || "deliveryStateCode" in p) {
+      setDeliveryTouched(true);
+    }
+    setSupplyState((s) => ({ ...s, ...p }));
+  };
   const setTerms = (p: Partial<Terms>) => setTermsState((s) => ({ ...s, ...p }));
+
+  function applyCustomerDefaults(target?: Customer, baseDate = date) {
+    if (isEdit) return;
+    if (!termTouched && kind === "invoice") {
+      if (isPaymentTermPreset(target?.defaultPaymentTerms)) {
+        setPaymentTerm(target.defaultPaymentTerms);
+        setDueDate(addDaysToIsoDate(baseDate, paymentTermDays(target.defaultPaymentTerms)));
+      } else {
+        setPaymentTerm("net_15");
+        setDueDate(addDaysToIsoDate(baseDate, 15));
+      }
+    }
+    if (!deliveryTouched) {
+      if (hasCustomerShippingDefault(target)) {
+        setSupplyState((s) => ({
+          ...s,
+          deliveryDifferent: true,
+          deliveryName: target?.shippingName?.trim() || target?.name || "",
+          deliveryAddress: target?.shippingAddress?.trim() || "",
+          deliveryStateCode: target?.shippingStateCode || target?.stateCode || "",
+        }));
+      } else {
+        setSupplyState((s) => ({
+          ...s,
+          deliveryDifferent: false,
+          deliveryName: "",
+          deliveryAddress: "",
+          deliveryStateCode: "",
+        }));
+      }
+    }
+  }
+
+  function handleDateChange(nextDate: string) {
+    setDate(nextDate);
+    if (kind === "invoice" && paymentTerm !== "custom") {
+      setDueDate(addDaysToIsoDate(nextDate, paymentTermDays(paymentTerm)));
+    }
+  }
+
+  function handlePaymentTermChange(nextTerm: PaymentTermChoice) {
+    setTermTouched(true);
+    setPaymentTerm(nextTerm);
+    if (nextTerm !== "custom") {
+      setDueDate(addDaysToIsoDate(date, paymentTermDays(nextTerm)));
+    }
+  }
+
+  function handleDueDateChange(nextDueDate: string) {
+    setDueDate(nextDueDate);
+    if (kind === "invoice") {
+      setTermTouched(true);
+      setPaymentTerm(matchPaymentTermPreset(date, nextDueDate));
+    }
+  }
 
   useEffect(() => {
     const d = existing.data;
-    if (d && init.current !== d.id) {
+    if (!d) return;
+    if (d.kind === "credit_note") {
+      nav(`/documents/${d.id}`);
+      return;
+    }
+    if (init.current !== d.id) {
       init.current = d.id;
       setKind(d.kind); setCustomerId(d.customerId); setDate(d.date); setDueDate(d.dueDate);
+      setPaymentTerm(matchPaymentTermPreset(d.date, d.dueDate)); setTermTouched(true);
       setTaxType(d.taxType); setTaxTouched(true); setInclusive(d.inclusive); setNotes(d.notes ?? "");
       setLines(d.items.map((it) => ({
         key: nextKey(), kind: (it.kind ?? "goods") as LineKind, name: it.name, hsn: it.hsn ?? "", unit: it.unit ?? "",
@@ -77,6 +151,7 @@ export default function DocumentEditor() {
         hsnRequirement: d.hsnRequirement ?? "four_digit",
       });
       setPosTouched(true);
+      setDeliveryTouched(true);
       setTemplate(d.presentation?.template ?? "standard");
       setTermsState({ paymentTerms: d.paymentTerms ?? "", deliveryTerms: d.deliveryTerms ?? "", authorisedSignatory: d.authorisedSignatory ?? "", signatoryDesignation: d.signatoryDesignation ?? "" });
     }
@@ -88,6 +163,12 @@ export default function DocumentEditor() {
   const cust = customers.data?.find((c) => c.id === customerId);
   const buyerRegistered = !!cust?.gstin;
   const noGst = taxType === "no_gst";
+
+  useEffect(() => {
+    if (isEdit || !cust || appliedInitialCust.current === cust.id) return;
+    appliedInitialCust.current = cust.id;
+    applyCustomerDefaults(cust);
+  }, [isEdit, cust]);
 
   // POS suggestion from customer state until user overrides
   useEffect(() => {
@@ -207,14 +288,26 @@ export default function DocumentEditor() {
               <Link href="/settings" className="font-semibold text-primary hover:underline" data-testid="link-business-settings">Open business settings</Link>
             </div>
           )}
-          <Panel className="grid gap-4 p-5 sm:grid-cols-3">
-            <div className="sm:col-span-3">
+          <Panel className={cn("grid gap-4 p-5", kind === "invoice" ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3")}>
+            <div className={kind === "invoice" ? "sm:col-span-2 lg:col-span-4" : "sm:col-span-3"}>
               <Field label="Customer">
                 <div className="flex min-w-0 flex-wrap gap-2 sm:flex-nowrap">
-                  <Select value={customerId} onValueChange={setCustomerId}>
-                    <SelectTrigger className="min-w-0 flex-1 basis-full sm:basis-0" data-testid="select-customer"><SelectValue placeholder={customers.isLoading ? "Loading..." : "Choose customer"} /></SelectTrigger>
+                  <Select
+                    value={customerId}
+                    onValueChange={(v) => {
+                      if (v === "__new__") {
+                        setNewCust(true);
+                        return;
+                      }
+                      setCustomerId(v);
+                      appliedInitialCust.current = v;
+                      applyCustomerDefaults(customers.data?.find((c) => c.id === v));
+                    }}
+                  >
+                    <SelectTrigger className="min-w-0 flex-1 basis-full sm:basis-0" data-testid="select-customer"><SelectValue placeholder={customers.isLoading ? "Loading..." : "Select or add a customer"} /></SelectTrigger>
                     <SelectContent>
                       {(customers.data ?? []).map((c) => <SelectItem key={c.id} value={c.id}>{c.name}{c.stateCode ? ` · ${c.stateCode}` : ""}</SelectItem>)}
+                      <SelectItem value="__new__" className="font-medium text-primary" data-testid="option-add-customer-inline">+ Add new customer</SelectItem>
                     </SelectContent>
                   </Select>
                   {cust && <Button type="button" variant="outline" onClick={() => setEditCust(true)} data-testid="button-edit-customer-inline"><Pencil className="h-4 w-4" />Edit</Button>}
@@ -228,8 +321,19 @@ export default function DocumentEditor() {
                 </p>
               )}
             </div>
-            <Field label="Date"><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} data-testid="input-date" /></Field>
-            <Field label={kind === "quotation" ? "Valid till" : "Due date"}><Input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} data-testid="input-due-date" /></Field>
+            <Field label="Date"><Input type="date" value={date} onChange={(e) => handleDateChange(e.target.value)} data-testid="input-date" /></Field>
+            {kind === "invoice" && (
+              <Field label="Payment terms">
+                <Select value={paymentTerm} onValueChange={(v) => handlePaymentTermChange(v as PaymentTermChoice)}>
+                  <SelectTrigger data-testid="select-payment-terms"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {PAYMENT_TERM_PRESETS.map((p) => <SelectItem key={p.id} value={p.id}>{p.label}</SelectItem>)}
+                    <SelectItem value="custom">Custom</SelectItem>
+                  </SelectContent>
+                </Select>
+              </Field>
+            )}
+            <Field label={kind === "quotation" ? "Valid till" : "Due date"}><Input type="date" value={dueDate} onChange={(e) => handleDueDateChange(e.target.value)} data-testid="input-due-date" /></Field>
             <Field label="Tax">
               <Select value={taxType} onValueChange={(v) => { setTaxType(v as DocumentInputTaxType); setTaxTouched(true); }}>
                 <SelectTrigger data-testid="select-tax-type"><SelectValue /></SelectTrigger>
@@ -237,7 +341,7 @@ export default function DocumentEditor() {
               </Select>
             </Field>
             {pos && bizState && !taxTouched && (
-              <p className="text-xs text-muted-foreground sm:col-span-3">Suggested from states: business {bizState}, place of supply {pos}.</p>
+              <p className={cn("text-xs text-muted-foreground", kind === "invoice" ? "sm:col-span-2 lg:col-span-4" : "sm:col-span-3")}>Suggested from states: business {bizState}, place of supply {pos}.</p>
             )}
           </Panel>
 
@@ -305,8 +409,23 @@ export default function DocumentEditor() {
           <Button className="w-full" size="lg" onClick={save} disabled={pending} data-testid="button-save-document">{pending ? "Saving..." : isEdit ? "Save changes" : `Create ${label}`}</Button>
         </aside>
       </div>
-      <CustomerDialog open={newCust} onOpenChange={setNewCust} onSaved={(c) => setCustomerId(c.id)} />
-      <CustomerDialog open={editCust} onOpenChange={setEditCust} customer={cust ?? null} />
+      <CustomerDialog
+        open={newCust}
+        onOpenChange={setNewCust}
+        onSaved={(c) => {
+          setCustomerId(c.id);
+          appliedInitialCust.current = c.id;
+          applyCustomerDefaults(c);
+        }}
+      />
+      <CustomerDialog
+        open={editCust}
+        onOpenChange={setEditCust}
+        customer={cust ?? null}
+        onSaved={(c) => {
+          if (!isEdit) applyCustomerDefaults(c);
+        }}
+      />
     </>
   );
 }

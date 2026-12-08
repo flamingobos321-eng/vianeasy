@@ -98,6 +98,17 @@ export type Business = BusinessInput & ({
   createdAt: string;
 });
 
+export type CustomerInputDefaultPaymentTerms = typeof CustomerInputDefaultPaymentTerms[keyof typeof CustomerInputDefaultPaymentTerms];
+
+
+export const CustomerInputDefaultPaymentTerms = {
+  '': '',
+  due_on_receipt: 'due_on_receipt',
+  net_7: 'net_7',
+  net_15: 'net_15',
+  net_30: 'net_30',
+} as const;
+
 export interface CustomerInput {
   /**
      * @minLength 2
@@ -114,6 +125,13 @@ export interface CustomerInput {
   address?: string;
   /** @maxLength 2 */
   stateCode?: string;
+  defaultPaymentTerms?: CustomerInputDefaultPaymentTerms;
+  /** @maxLength 120 */
+  shippingName?: string;
+  /** @maxLength 500 */
+  shippingAddress?: string;
+  /** @maxLength 2 */
+  shippingStateCode?: string;
 }
 
 export type Customer = CustomerInput & {
@@ -181,6 +199,7 @@ export type DocumentInputKind = typeof DocumentInputKind[keyof typeof DocumentIn
 export const DocumentInputKind = {
   invoice: 'invoice',
   quotation: 'quotation',
+  credit_note: 'credit_note',
 } as const;
 
 export type DocumentInputTaxType = typeof DocumentInputTaxType[keyof typeof DocumentInputTaxType];
@@ -286,6 +305,20 @@ export type Payment = PaymentInput & {
   id: string;
 };
 
+export interface CreditNoteInput {
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  date: string;
+  /** @maxLength 500 */
+  reason?: string;
+  /** @maxLength 2000 */
+  notes?: string;
+  /**
+     * @minItems 1
+     * @maxItems 100
+     */
+  items: LineInput[];
+}
+
 export type DocumentActionInputAction = typeof DocumentActionInputAction[keyof typeof DocumentActionInputAction];
 
 
@@ -319,6 +352,8 @@ export const DocumentStatus = {
   open: 'open',
   invoiced: 'invoiced',
   cancelled: 'cancelled',
+  issued: 'issued',
+  credited: 'credited',
 } as const;
 
 export type DocumentPresentationVersion = typeof DocumentPresentationVersion[keyof typeof DocumentPresentationVersion];
@@ -360,6 +395,12 @@ export type Document = DocumentInput & ({
   total: number;
   paid: number;
   balance: number;
+  credited?: number;
+  /** @nullable */
+  sourceDocumentId?: string | null;
+  /** @nullable */
+  sourceDocumentNumber?: string | null;
+  creditReason?: string;
   token: string;
   /** @nullable */
   convertedId?: string | null;
@@ -563,6 +604,7 @@ export type ListDocumentsKind = typeof ListDocumentsKind[keyof typeof ListDocume
 export const ListDocumentsKind = {
   invoice: 'invoice',
   quotation: 'quotation',
+  credit_note: 'credit_note',
 } as const;
 
 export type GetReportsParams = {

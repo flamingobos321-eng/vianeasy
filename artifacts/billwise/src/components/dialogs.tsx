@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  useCreateCustomer, useUpdateCustomer, useRecordPayment,
-  type Customer, type CustomerInput, type Document, type PaymentInputMode,
+  useCreateCustomer, useUpdateCustomer, useRecordPayment, getListCustomersQueryKey,
+  type Customer, type CustomerInput, type CustomerInputDefaultPaymentTerms, type Document, type PaymentInputMode,
 } from "@workspace/api-client-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Field } from "@/components/bits";
 import { STATES, errMsg, inr, today, MODE_LABEL } from "@/lib/format";
+import { PAYMENT_TERM_PRESETS, hasCustomerShippingDefault } from "@/lib/payment-terms";
 import { useToast } from "@/hooks/use-toast";
 
 const GSTIN_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/;
@@ -27,12 +29,16 @@ export function StateSelect({ value, onChange, allowEmpty, testId }: { value: st
   );
 }
 
-const blank: CustomerInput = { name: "", email: "", phone: "", gstin: "", address: "", stateCode: "" };
+const blank: CustomerInput = {
+  name: "", email: "", phone: "", gstin: "", address: "", stateCode: "",
+  defaultPaymentTerms: "", shippingName: "", shippingAddress: "", shippingStateCode: "",
+};
 
 export function CustomerDialog({ open, onOpenChange, customer, onSaved }: { open: boolean; onOpenChange: (o: boolean) => void; customer?: Customer | null; onSaved?: (c: Customer) => void }) {
   const qc = useQueryClient();
   const { toast } = useToast();
   const [f, setF] = useState<CustomerInput>(blank);
+  const [showShipping, setShowShipping] = useState(false);
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [serverErr, setServerErr] = useState("");
   const create = useCreateCustomer();
@@ -41,7 +47,14 @@ export function CustomerDialog({ open, onOpenChange, customer, onSaved }: { open
 
   useEffect(() => {
     if (open) {
-      setF(customer ? { name: customer.name, email: customer.email ?? "", phone: customer.phone ?? "", gstin: customer.gstin ?? "", address: customer.address ?? "", stateCode: customer.stateCode ?? "" } : blank);
+      setF(customer ? {
+        name: customer.name, email: customer.email ?? "", phone: customer.phone ?? "", gstin: customer.gstin ?? "",
+        address: customer.address ?? "", stateCode: customer.stateCode ?? "",
+        defaultPaymentTerms: (customer.defaultPaymentTerms ?? "") as CustomerInputDefaultPaymentTerms,
+        shippingName: customer.shippingName ?? "", shippingAddress: customer.shippingAddress ?? "",
+        shippingStateCode: customer.shippingStateCode ?? "",
+      } : blank);
+      setShowShipping(hasCustomerShippingDefault(customer));
       setErrs({}); setServerErr("");
     }
   }, [open, customer]);
@@ -56,9 +69,22 @@ export function CustomerDialog({ open, onOpenChange, customer, onSaved }: { open
     if (f.phone && f.phone.length > 15) e.phone = "Too long";
     setErrs(e);
     if (Object.keys(e).length) return;
-    const data: CustomerInput = { ...f, name: f.name.trim(), gstin: (f.gstin || "").toUpperCase() };
+    const data: CustomerInput = {
+      ...f,
+      name: f.name.trim(),
+      gstin: (f.gstin || "").toUpperCase(),
+      defaultPaymentTerms: (f.defaultPaymentTerms || "") as CustomerInputDefaultPaymentTerms,
+      shippingName: showShipping ? (f.shippingName ?? "").trim() : "",
+      shippingAddress: showShipping ? (f.shippingAddress ?? "").trim() : "",
+      shippingStateCode: showShipping ? (f.shippingStateCode ?? "") : "",
+    };
     const opts = {
       onSuccess: (c: Customer) => {
+        qc.setQueryData<Customer[]>(getListCustomersQueryKey(), (prev) => {
+          if (!prev) return [c];
+          const next = prev.some((row) => row.id === c.id) ? prev.map((row) => (row.id === c.id ? c : row)) : [...prev, c];
+          return next.sort((a, b) => a.name.localeCompare(b.name));
+        });
         qc.invalidateQueries();
         toast({ title: customer ? "Customer updated" : "Customer added", description: c.name });
         onSaved?.(c);
@@ -72,7 +98,7 @@ export function CustomerDialog({ open, onOpenChange, customer, onSaved }: { open
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl">{customer ? "Edit customer" : "New customer"}</DialogTitle>
           <DialogDescription>State code decides CGST+SGST versus IGST on documents.</DialogDescription>
@@ -83,7 +109,50 @@ export function CustomerDialog({ open, onOpenChange, customer, onSaved }: { open
           <Field label="Email" error={errs.email}><Input data-testid="input-customer-email" value={f.email} onChange={(e) => set("email")(e.target.value)} placeholder="accounts@example.in" maxLength={150} /></Field>
           <Field label="GSTIN" error={errs.gstin} hint="Optional for unregistered buyers"><Input data-testid="input-customer-gstin" className="num uppercase" value={f.gstin} onChange={(e) => set("gstin")(e.target.value)} maxLength={15} /></Field>
           <Field label="State"><StateSelect allowEmpty value={f.stateCode ?? ""} onChange={set("stateCode")} testId="select-customer-state" /></Field>
-          <div className="sm:col-span-2"><Field label="Address"><Textarea data-testid="input-customer-address" value={f.address} onChange={(e) => set("address")(e.target.value)} rows={2} maxLength={500} /></Field></div>
+          <div className="sm:col-span-2"><Field label="Billing address"><Textarea data-testid="input-customer-address" value={f.address} onChange={(e) => set("address")(e.target.value)} rows={2} maxLength={500} /></Field></div>
+          <div className="sm:col-span-2">
+            <Field label="Default payment terms" hint="Auto-fills the due date on new invoices for this customer.">
+              <Select
+                value={f.defaultPaymentTerms || "none"}
+                onValueChange={(v) => set("defaultPaymentTerms")(v === "none" ? "" : v)}
+              >
+                <SelectTrigger data-testid="select-customer-payment-terms"><SelectValue placeholder="Not set" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Not set (use Net 15 default)</SelectItem>
+                  {PAYMENT_TERM_PRESETS.map((p) => <SelectItem key={p.id} value={p.id}>{p.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </Field>
+          </div>
+          <div className="sm:col-span-2 space-y-3 rounded-md border p-3">
+            <label className="flex items-center justify-between gap-3 text-sm font-medium">
+              <span>Default shipping address</span>
+              <Switch checked={showShipping} onCheckedChange={setShowShipping} data-testid="switch-customer-shipping" />
+            </label>
+            {showShipping && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="sm:col-span-2 flex justify-end">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    data-testid="button-copy-billing-to-shipping"
+                    onClick={() => setF((p) => ({
+                      ...p,
+                      shippingName: p.name.trim(),
+                      shippingAddress: p.address ?? "",
+                      shippingStateCode: p.stateCode ?? "",
+                    }))}
+                  >
+                    Copy from billing
+                  </Button>
+                </div>
+                <Field label="Shipping name"><Input data-testid="input-customer-shipping-name" value={f.shippingName ?? ""} onChange={(e) => set("shippingName")(e.target.value)} placeholder="Warehouse or recipient" maxLength={120} /></Field>
+                <Field label="Shipping state"><StateSelect allowEmpty value={f.shippingStateCode ?? ""} onChange={set("shippingStateCode")} testId="select-customer-shipping-state" /></Field>
+                <div className="sm:col-span-2"><Field label="Shipping address"><Textarea data-testid="input-customer-shipping-address" value={f.shippingAddress ?? ""} onChange={(e) => set("shippingAddress")(e.target.value)} rows={2} maxLength={500} /></Field></div>
+              </div>
+            )}
+          </div>
         </div>
         {serverErr && <p className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive" data-testid="text-error">{serverErr}</p>}
         <DialogFooter>

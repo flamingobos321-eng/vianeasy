@@ -12,11 +12,12 @@ type BizLike = Partial<Business> & { name: string };
 /** The printable sheet. Used by detail, public view and demo. */
 export function DocumentPaper({ doc, business, customer }: { doc: Document; business?: BizLike | null; customer?: CustomerInput | null }) {
   const isQuote = doc.kind === "quotation";
-  const upiLink = business?.upiId && !isQuote && doc.balance > 0
+  const isCreditNote = doc.kind === "credit_note";
+  const upiLink = business?.upiId && !isQuote && !isCreditNote && doc.balance > 0
     ? `upi://pay?pa=${encodeURIComponent(business.upiId)}&pn=${encodeURIComponent(business.name)}&am=${doc.balance.toFixed(2)}&cu=INR&tn=${encodeURIComponent(doc.number)}`
     : null;
   return (
-    <article className={`${styles.sheet} print-sheet relative mx-auto max-w-[820px] overflow-hidden rounded-lg border bg-card text-card-foreground shadow-[0_30px_60px_-40px_hsl(228_40%_14%/.5)]`} data-template={doc.presentation?.template ?? "standard"} data-testid="doc-paper">
+    <article className={`${styles.sheet} print-sheet relative mx-auto w-full min-w-0 max-w-[820px] overflow-hidden rounded-lg border bg-card text-card-foreground shadow-[0_30px_60px_-40px_hsl(228_40%_14%/.5)]`} data-template={doc.presentation?.template ?? "standard"} data-testid="doc-paper">
       <div data-document-accent className="h-1.5 bg-[linear-gradient(90deg,hsl(var(--primary))_0_70%,hsl(var(--accent))_70%)]" />
       {doc.status === "cancelled" && (
         <div className="stamp pointer-events-none absolute right-10 top-24 rounded px-4 py-1 font-display text-2xl font-bold uppercase text-accent/70">Cancelled</div>
@@ -36,10 +37,12 @@ export function DocumentPaper({ doc, business, customer }: { doc: Document; busi
           </div>
         </div>
         <div className="sm:text-right">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">{isQuote ? "Quotation" : doc.taxType === "no_gst" ? "Invoice" : "Tax invoice"}</div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">{isCreditNote ? "Credit note" : isQuote ? "Quotation" : doc.taxType === "no_gst" ? "Invoice" : "Tax invoice"}</div>
           <div className="num mt-1 text-2xl font-semibold" data-testid="text-doc-number">{doc.number}</div>
           <div className="mt-2 text-sm"><span className="text-muted-foreground">Date</span> {fmtDate(doc.date)}</div>
-          <div className="text-sm"><span className="text-muted-foreground">{isQuote ? "Valid till" : "Due"}</span> {fmtDate(doc.dueDate)}</div>
+          {!isCreditNote && <div className="text-sm"><span className="text-muted-foreground">{isQuote ? "Valid till" : "Due"}</span> {fmtDate(doc.dueDate)}</div>}
+          {isCreditNote && doc.sourceDocumentNumber && <div className="text-sm" data-testid="text-source-invoice"><span className="text-muted-foreground">Against invoice</span> <span className="num font-medium">{doc.sourceDocumentNumber}</span></div>}
+          {isCreditNote && doc.creditReason && <div className="text-xs text-muted-foreground">Reason: {doc.creditReason}</div>}
           <div className="mt-2 sm:flex sm:justify-end"><StatusPill status={doc.status} /></div>
         </div>
       </div>
@@ -68,7 +71,7 @@ export function DocumentPaper({ doc, business, customer }: { doc: Document; busi
               <a href={upiLink} className="no-print ml-2 font-semibold text-accent underline underline-offset-2" data-testid="link-upi-pay">Open UPI app</a>
             </div>
           )}
-          {doc.payments.length > 0 && !isQuote && (
+          {doc.payments.length > 0 && !isQuote && !isCreditNote && (
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Payments received</div>
               {doc.payments.map((p) => <div key={p.id} className="num text-xs">{fmtDate(p.date)} · {MODE_LABEL[p.mode]} · {inr(p.amount)}</div>)}
@@ -81,14 +84,21 @@ export function DocumentPaper({ doc, business, customer }: { doc: Document; busi
           {doc.taxType === "same_state" && <><Row k={doc.reverseCharge ? "CGST — recipient pays" : "CGST"} v={inr(doc.cgst)} /><Row k={`${doc.stateTaxLabel ?? "SGST"}${doc.reverseCharge ? " — recipient pays" : ""}`} v={inr(doc.sgst)} /></>}
           {doc.taxType === "interstate" && <Row k={doc.reverseCharge ? "IGST — recipient pays" : "IGST"} v={inr(doc.igst)} />}
           {doc.reverseCharge && <p className="text-[10px] text-muted-foreground">GST above is not added to the supplier’s total.</p>}
-          <div className="flex justify-between border-t-2 border-foreground/80 pt-2 text-base font-semibold"><dt className="font-sans">Total</dt><dd data-testid="text-doc-total">{inr(doc.total)}</dd></div>
-          {!isQuote && <><Row k="Paid" v={inr(doc.paid)} /><div className="flex justify-between font-semibold text-accent"><dt className="font-sans">Balance due</dt><dd data-testid="text-doc-balance">{inr(doc.balance)}</dd></div></>}
+          <div className="flex justify-between border-t-2 border-foreground/80 pt-2 text-base font-semibold"><dt className="font-sans">{isCreditNote ? "Credit total" : "Total"}</dt><dd data-testid="text-doc-total">{inr(doc.total)}</dd></div>
+          {!isQuote && !isCreditNote && (
+            <>
+              <Row k="Paid" v={inr(doc.paid)} />
+              {(doc.credited ?? 0) > 0 && <Row k="Credited" v={`−${inr(doc.credited)}`} />}
+              <div className="flex justify-between font-semibold text-accent"><dt className="font-sans">Balance due</dt><dd data-testid="text-doc-balance">{inr(doc.balance)}</dd></div>
+            </>
+          )}
         </dl>
       </div>
       <DocumentTerms doc={doc} businessName={business?.name} />
-      {(doc.presentation?.showAttribution || !doc.presentation || isQuote) && <footer className="border-t px-6 py-3 text-[10px] text-muted-foreground sm:px-10">
+      {(doc.presentation?.showAttribution || !doc.presentation || isQuote || isCreditNote) && <footer className="border-t px-6 py-3 text-[10px] text-muted-foreground sm:px-10">
         {doc.presentation?.showAttribution ? <DocumentAttribution /> : !doc.presentation ? <span>Prepared with VianEasy</span> : null}
         {isQuote && <p>Quotation — not a tax invoice; not valid for input tax credit</p>}
+        {isCreditNote && <p>Credit note — reduces taxable value and applicable GST against invoice {doc.sourceDocumentNumber}</p>}
       </footer>}
     </article>
   );

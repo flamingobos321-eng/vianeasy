@@ -12,4 +12,5 @@ export type DocumentInputKind = typeof DocumentInputKind[keyof typeof DocumentIn
 export const DocumentInputKind = {
   invoice: 'invoice',
   quotation: 'quotation',
+  credit_note: 'credit_note',
 } as const;

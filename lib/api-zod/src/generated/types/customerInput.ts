@@ -5,6 +5,7 @@
  * Billwise private business billing API. All money is INR, rounded to paise.
  * OpenAPI spec version: 1.0.0
  */
+import type { CustomerInputDefaultPaymentTerms } from './customerInputDefaultPaymentTerms';
 
 export interface CustomerInput {
   /**
@@ -22,4 +23,11 @@ export interface CustomerInput {
   address?: string;
   /** @maxLength 2 */
   stateCode?: string;
+  defaultPaymentTerms?: CustomerInputDefaultPaymentTerms;
+  /** @maxLength 120 */
+  shippingName?: string;
+  /** @maxLength 500 */
+  shippingAddress?: string;
+  /** @maxLength 2 */
+  shippingStateCode?: string;
 }

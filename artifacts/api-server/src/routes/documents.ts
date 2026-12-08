@@ -4,13 +4,14 @@ import {
   CreateDocumentBody, CreateDocumentResponse, GetDocumentParams, GetDocumentResponse,
   ListDocumentsQueryParams, ListDocumentsResponse, UpdateDocumentBody, UpdateDocumentParams, UpdateDocumentResponse,
   RecordPaymentBody, RecordPaymentParams, RecordPaymentResponse, DocumentActionParams, DocumentActionBody, DocumentActionResponse,
+  CreateCreditNoteParams, CreateCreditNoteBody, CreateCreditNoteResponse,
   GetPublicDocumentParams, GetPublicDocumentResponse, type DocumentInput,
 } from "@workspace/api-zod";
 import { sql } from "../db/connection";
 import { BillingError, paise, rupees, today, validDate } from "../lib/billing-math";
 import {
-  addActivity, allDocuments, businessView, createDocument, createInTransaction, documentView,
-  prepareDocument, requireDocument, unpack, type BusinessRow, type PaymentRow,
+  addActivity, allDocuments, businessView, createCreditNote, createDocument, createInTransaction,
+  creditedPaiseForInvoice, documentView, prepareDocument, requireDocument, unpack, type BusinessRow, type PaymentRow,
 } from "../lib/billing-store";
 import { businessId, requireUser, requireBusiness } from "./billing-context";
 
@@ -23,7 +24,8 @@ router.get("/public/documents/:token", async (req, res): Promise<void> => {
   if (!row) throw new BillingError("Document not found.", 404);
   const data = unpack<{ _business: unknown; _customer: { name: string; gstin?: string; address?: string; stateCode?: string } }>(row.data);
   const payments = await sql<PaymentRow>("bw_payments").where({ document_id: row.id, business_id: row.business_id });
-  const doc = documentView(row, payments);
+  const credited = row.kind === "invoice" ? await creditedPaiseForInvoice(sql, row.business_id, row.id) : 0;
+  const doc = documentView(row, payments, credited);
   // No payment notes or customer contact details are exposed by a shared link.
   doc.payments = doc.payments.map((p) => ({ id: p.id, amount: p.amount, mode: p.mode, date: p.date }));
   res.setHeader("X-Robots-Tag", "noindex, nofollow");
@@ -57,18 +59,23 @@ router.get("/documents/:id", async (req, res): Promise<void> => {
   const b = businessId(res.locals);
   const row = await requireDocument(sql, b, id);
   const payments = await sql<PaymentRow>("bw_payments").where({ document_id: id, business_id: b }).orderBy("date", "desc");
-  res.json(GetDocumentResponse.parse(documentView(row, payments)));
+  const credited = row.kind === "invoice" ? await creditedPaiseForInvoice(sql, b, id) : 0;
+  res.json(GetDocumentResponse.parse(documentView(row, payments, credited)));
 });
 router.put("/documents/:id", async (req, res): Promise<void> => {
   const { id } = UpdateDocumentParams.parse(req.params);
   const input = UpdateDocumentBody.parse(req.body);
+  if (input.kind === "credit_note") throw new BillingError("Credit notes cannot be edited after issuance.", 409);
   const b = businessId(res.locals);
   await sql.transaction(async (trx) => {
     const business = await trx<BusinessRow>("bw_businesses").where("id", b).forUpdate().first();
     const row = await requireDocument(trx, b, id, true);
+    if (row.kind === "credit_note") throw new BillingError("Credit notes cannot be edited after issuance.", 409);
     if (row.state === "cancelled" || row.converted_id) throw new BillingError("Cancelled or converted documents cannot be edited.", 409);
     if (row.kind !== input.kind) throw new BillingError("Document type cannot be changed.");
     if ((input.initialPayment ?? 0) !== 0) throw new BillingError("Use Record payment to add receipts to an existing invoice.");
+    const credited = row.kind === "invoice" ? await creditedPaiseForInvoice(trx, b, id) : 0;
+    if (credited > 0) throw new BillingError("Invoices with active credit notes cannot be edited.", 409);
     const { totals, customer, customerData, input: canonical } = await prepareDocument(trx, business!, input);
     if (paise(totals.total) < Number(row.paid_paise)) throw new BillingError("The total cannot be less than payments already recorded.");
     const snapshot = {
@@ -86,7 +93,8 @@ router.put("/documents/:id", async (req, res): Promise<void> => {
   });
   const row = await requireDocument(sql, b, id);
   const payments = await sql<PaymentRow>("bw_payments").where({ document_id: id, business_id: b });
-  res.json(UpdateDocumentResponse.parse(documentView(row, payments)));
+  const credited = row.kind === "invoice" ? await creditedPaiseForInvoice(sql, b, id) : 0;
+  res.json(UpdateDocumentResponse.parse(documentView(row, payments, credited)));
 });
 router.post("/documents/:id/payments", async (req, res): Promise<void> => {
   const { id } = RecordPaymentParams.parse(req.params);
@@ -99,7 +107,8 @@ router.post("/documents/:id/payments", async (req, res): Promise<void> => {
     const row = await requireDocument(trx, b, id, true);
     if (row.kind !== "invoice" || row.state === "cancelled") throw new BillingError("Payments can only be recorded on active invoices.");
     if (input.date < row.date) throw new BillingError("Payment date cannot be before the invoice date.");
-    const balance = Number(row.total_paise) - Number(row.paid_paise);
+    const credited = await creditedPaiseForInvoice(trx, b, id);
+    const balance = Math.max(0, Number(row.total_paise) - Number(row.paid_paise) - credited);
     if (amount > balance) throw new BillingError("Payment cannot exceed the outstanding balance.");
     await trx("bw_payments").insert({
       id: randomUUID(), business_id: b, document_id: id, amount_paise: amount, date: input.date, data: JSON.stringify(input),
@@ -109,7 +118,15 @@ router.post("/documents/:id/payments", async (req, res): Promise<void> => {
   });
   const row = await requireDocument(sql, b, id);
   const payments = await sql<PaymentRow>("bw_payments").where({ document_id: id, business_id: b }).orderBy("date", "desc");
-  res.json(RecordPaymentResponse.parse(documentView(row, payments)));
+  const credited = await creditedPaiseForInvoice(sql, b, id);
+  res.json(RecordPaymentResponse.parse(documentView(row, payments, credited)));
+});
+router.post("/documents/:id/credit-notes", async (req, res): Promise<void> => {
+  const { id } = CreateCreditNoteParams.parse(req.params);
+  const input = CreateCreditNoteBody.parse(req.body);
+  const b = businessId(res.locals);
+  const row = await createCreditNote(b, id, input);
+  res.status(201).json(CreateCreditNoteResponse.parse(documentView(row, [])));
 });
 router.post("/documents/:id/action", async (req, res): Promise<void> => {
   const { id } = DocumentActionParams.parse(req.params);
@@ -119,6 +136,7 @@ router.post("/documents/:id/action", async (req, res): Promise<void> => {
     const business = await trx<BusinessRow>("bw_businesses").where("id", b).forUpdate().first();
     const row = await requireDocument(trx, b, id, true);
     if (action === "copy" || action === "convert") {
+      if (row.kind === "credit_note") throw new BillingError("Credit notes cannot be duplicated or converted.", 409);
       if (action === "convert" && (row.kind !== "quotation" || row.state === "cancelled")) throw new BillingError("Only an active quotation can be converted.");
       if (action === "convert" && row.converted_id) return requireDocument(trx, b, row.converted_id);
       const input = CreateDocumentBody.parse({
@@ -140,7 +158,10 @@ router.post("/documents/:id/action", async (req, res): Promise<void> => {
     }
     if (row.state === "cancelled" || row.converted_id) throw new BillingError("This document is already cancelled or converted.", 409);
     if (action === "cancel") {
-      if (Number(row.paid_paise) > 0) throw new BillingError("An invoice with recorded payments cannot be cancelled. A refund/credit-note workflow is required.", 409);
+      if (Number(row.paid_paise) > 0) throw new BillingError("An invoice with recorded payments cannot be cancelled. Issue a credit note instead.", 409);
+      if (row.kind === "invoice" && (await creditedPaiseForInvoice(trx, b, id)) > 0) {
+        throw new BillingError("An invoice with active credit notes cannot be cancelled. Cancel the credit notes first.", 409);
+      }
       await trx("bw_documents").where({ id, business_id: b }).update({ state: "cancelled" });
       await addActivity(trx, b, `${row.number} cancelled`, "document");
     } else {
@@ -150,6 +171,7 @@ router.post("/documents/:id/action", async (req, res): Promise<void> => {
     return requireDocument(trx, b, id);
   });
   const payments = await sql<PaymentRow>("bw_payments").where({ document_id: result.id, business_id: b });
-  res.json(DocumentActionResponse.parse(documentView(result, payments)));
+  const credited = result.kind === "invoice" ? await creditedPaiseForInvoice(sql, b, result.id) : 0;
+  res.json(DocumentActionResponse.parse(documentView(result, payments, credited)));
 });
 export default router;

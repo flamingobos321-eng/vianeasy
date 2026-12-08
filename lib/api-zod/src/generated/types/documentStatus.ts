@@ -17,4 +17,6 @@ export const DocumentStatus = {
   open: 'open',
   invoiced: 'invoiced',
   cancelled: 'cancelled',
+  issued: 'issued',
+  credited: 'credited',
 } as const;
