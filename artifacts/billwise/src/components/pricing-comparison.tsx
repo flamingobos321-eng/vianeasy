@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BILLING_PLANS, DOCUMENT_TEMPLATES, PRO_PRICING, PRO_TRIAL_DAYS } from "@workspace/api-zod/plans";
+import { BILLING_PLANS, DOCUMENT_TEMPLATES, PRO_TRIAL_DAYS } from "@workspace/api-zod/plans";
 import { SUBSCRIPTION_TAX } from "@workspace/api-zod/subscription-billing";
 import { Check, Clock3, FileText, LockKeyhole, Sparkles } from "lucide-react";
 import "./pricing-comparison.css";
@@ -8,6 +8,24 @@ type PricingComparisonProps = {
   currentPlan?: "free" | "pro";
   entitlementStatus?: "free" | "active" | "trialing" | "expired";
 };
+
+const DISPLAY_PRICING = {
+  monthly: {
+    founding: 149,
+    regular: 199,
+    period: "month",
+  },
+  yearly: {
+    founding: 1499,
+    regular: 1999,
+    period: "year",
+  },
+  foundingAnnualSaving: 149 * 12 - 1499,
+  taxLabel: "+ applicable GST",
+} as const;
+
+const FOUNDING_MEMBER_DISCLOSURE =
+  "Founding Member pricing applies only to the first subscription year. Subsequent renewals will be at the standard price, communicated before renewal.";
 
 const commonFeatures = [
   "GST invoices, quotations and credit notes",
@@ -20,8 +38,12 @@ const commonFeatures = [
 
 export default function PricingComparison({ currentPlan, entitlementStatus }: PricingComparisonProps) {
   const [cadence, setCadence] = useState<"monthly" | "yearly">("monthly");
-  const price = cadence === "monthly" ? PRO_PRICING.monthly : PRO_PRICING.yearly;
-  const taxPaise = Math.round(price * SUBSCRIPTION_TAX.rateBasisPoints / 100);
+  const tier = DISPLAY_PRICING[cadence];
+  const foundingPrice = tier.founding;
+  const regularPrice = tier.regular;
+  const foundingTaxPaise = Math.round(foundingPrice * SUBSCRIPTION_TAX.rateBasisPoints / 100);
+  const regularTaxPaise = Math.round(regularPrice * SUBSCRIPTION_TAX.rateBasisPoints / 100);
+  const inr = (amount: number) => amount.toLocaleString("en-IN");
   const money = (paise: number) => (paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const freeTemplate = DOCUMENT_TEMPLATES.find((template) => template.id === BILLING_PLANS.free.templates[0]);
 
@@ -37,10 +59,29 @@ export default function PricingComparison({ currentPlan, entitlementStatus }: Pr
           <div className="pricing-cadence" role="group" aria-label="Pro billing cadence">
             <button type="button" aria-pressed={cadence === "monthly"} onClick={() => setCadence("monthly")} data-testid="button-billing-monthly">Monthly</button>
             <button type="button" aria-pressed={cadence === "yearly"} onClick={() => setCadence("yearly")} data-testid="button-billing-yearly">
-              Yearly <span className="cadence-save">Save ₹{PRO_PRICING.annualSaving}</span>
+              Annual <span className="cadence-save">Save ₹{inr(DISPLAY_PRICING.foundingAnnualSaving)}</span>
             </button>
           </div>
         </div>
+      </div>
+
+      <div className="founding-offer-banner" data-testid="banner-founding-offer">
+        <div className="founding-offer-top">
+          <span className="founding-offer-badge"><Sparkles aria-hidden="true" /> Founding Member Offer</span>
+          <div className="founding-offer-rates">
+            <span>
+              <strong>Pro Monthly:</strong> ₹{inr(DISPLAY_PRICING.monthly.founding)}/month{" "}
+              <s className="founding-offer-strike">₹{inr(DISPLAY_PRICING.monthly.regular)}/month</s>
+            </span>
+            <span>
+              <strong>Pro Annual:</strong> ₹{inr(DISPLAY_PRICING.yearly.founding)}/year{" "}
+              <s className="founding-offer-strike">₹{inr(DISPLAY_PRICING.yearly.regular)}/year</s>
+            </span>
+          </div>
+        </div>
+        <p className="founding-offer-disclosure" data-testid="text-founding-disclosure">
+          {FOUNDING_MEMBER_DISCLOSURE}
+        </p>
       </div>
 
       <div className="pricing-includes" aria-label="Features included in both plans" data-testid="list-shared-plan-features">
@@ -63,7 +104,7 @@ export default function PricingComparison({ currentPlan, entitlementStatus }: Pr
           <p className="pricing-price-note">Free after your trial · no card needed</p>
           <div className="pricing-limit">
             <FileText aria-hidden="true" />
-            <span><strong>{BILLING_PLANS.free.monthlyLimit} invoices</strong> and <strong>{BILLING_PLANS.free.monthlyLimit} quotations</strong> each month</span>
+            <span><strong>{BILLING_PLANS.free.monthlyLimit} invoices</strong> and <strong>{BILLING_PLANS.free.monthlyLimit} quotations</strong> per calendar month</span>
           </div>
           <ul className="pricing-feature-list">
             <li><Check aria-hidden="true" />{freeTemplate?.name ?? "Standard"} document template</li>
@@ -75,7 +116,7 @@ export default function PricingComparison({ currentPlan, entitlementStatus }: Pr
         </article>
 
         <article className={`pricing-card pricing-pro ${currentPlan === "pro" ? "is-current" : ""}`} data-testid="card-plan-pro">
-          <div className="pro-ribbon"><Sparkles aria-hidden="true" /> More room for busy months</div>
+          <div className="pro-ribbon"><Sparkles aria-hidden="true" /> Founding Member Offer · First year</div>
           <div className="pricing-card-top">
             <div>
               <div className="pricing-plan-label">For a growing workload</div>
@@ -84,15 +125,19 @@ export default function PricingComparison({ currentPlan, entitlementStatus }: Pr
             <span className="plan-status plan-status-coming"><Clock3 aria-hidden="true" />{PRO_TRIAL_DAYS}-day free trial</span>
           </div>
           <div className="pricing-price" aria-live="polite" data-testid="text-pro-price">
-            <span className="price-amount">₹{price}</span><span className="price-period">/ {cadence === "monthly" ? "month" : "year"}</span>
+            <span className="price-amount">₹{inr(foundingPrice)}</span>
+            <span className="price-period">/ {tier.period}</span>
+            <span className="price-regular">Regular ₹{inr(regularPrice)}/{tier.period}</span>
           </div>
           <p className="pricing-price-note">
-            {cadence === "monthly" ? "Monthly · manual renewal" : <>Yearly · save ₹{PRO_PRICING.annualSaving}</>}
-            <span className="tax-note">{PRO_PRICING.taxLabel}</span>
+            {cadence === "monthly"
+              ? `Founding price · Regular price ₹${inr(regularPrice)}/month · manual renewal`
+              : <>Founding price · Regular price ₹{inr(regularPrice)}/year · save ₹{inr(DISPLAY_PRICING.foundingAnnualSaving)}</>}
+            <span className="tax-note">{DISPLAY_PRICING.taxLabel}</span>
           </p>
           <div className="pricing-limit pro-limit">
             <FileText aria-hidden="true" />
-            <span><strong>{BILLING_PLANS.pro.monthlyLimit} invoices</strong> and <strong>{BILLING_PLANS.pro.monthlyLimit} quotations</strong> each month</span>
+            <span><strong>{BILLING_PLANS.pro.monthlyLimit} invoices/month</strong> and <strong>{BILLING_PLANS.pro.monthlyLimit} quotations/month</strong></span>
           </div>
           <ul className="pricing-feature-list">
             <li><Check aria-hidden="true" />{DOCUMENT_TEMPLATES.map((template) => template.name).join(", ")} templates</li>
@@ -104,7 +149,8 @@ export default function PricingComparison({ currentPlan, entitlementStatus }: Pr
             <span><strong>Paid checkout is not available yet.</strong> One trial for new businesses only. No automatic charges; unpaid accounts return to Free.</span>
           </div>
           <p className="pricing-price-note" data-testid="text-subscription-total">
-            Base ₹{money(price * 100)} + GST 18% ₹{money(taxPaise)} = <strong>Total ₹{money(price * 100 + taxPaise)}</strong>.
+            Founding base ₹{money(foundingPrice * 100)} + GST 18% ₹{money(foundingTaxPaise)} = <strong>Total ₹{money(foundingPrice * 100 + foundingTaxPaise)}</strong>.
+            {" "}Standard renewal: ₹{money(regularPrice * 100)} + GST 18% ₹{money(regularTaxPaise)} = ₹{money(regularPrice * 100 + regularTaxPaise)}.
             {" "}Final tax split depends on place of supply. Manual renewal only; first purchase has a 7-day refund window when sales open. Subscription invoices are separate from customer documents and will not use your invoice allowance.
           </p>
           {currentPlan === "pro" && <div className="current-plan-note" data-testid="status-current-pro">
@@ -115,7 +161,7 @@ export default function PricingComparison({ currentPlan, entitlementStatus }: Pr
 
       <div className="pricing-footnote">
         <span>One business · One owner</span>
-        <span>Same Pro features on either billing cadence</span>
+        <span>Same Pro features on monthly or annual billing</span>
         <span>GST extra · no automatic renewal</span>
       </div>
 

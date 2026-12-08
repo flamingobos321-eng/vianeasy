@@ -79,9 +79,11 @@ describe("public legal information", () => {
   });
 
   it("publishes approved pricing and launch policies without claiming payments are live", () => {
-    assert.match(content, /₹99 per month or ₹999 paid upfront for a year/);
+    assert.match(content, /₹199 per month or ₹1,999 paid upfront for a year/);
+    assert.match(content, /₹149 per month.*₹1,499 paid upfront for a year/);
+    assert.match(content, /Founding Member pricing applies only to the first subscription year\. Subsequent renewals will be at the standard price, communicated before renewal\./);
     assert.match(content, /plus 18% GST/);
-    assert.match(content, /₹116.82 monthly or ₹1,178.82 yearly/);
+    assert.match(content, /₹234\.82 monthly or ₹2,358\.82 yearly/);
     assert.match(content, /renewals are manual/);
     assert.match(content, /within seven calendar days/);
     assert.match(content, /Renewal purchases do not restart/);

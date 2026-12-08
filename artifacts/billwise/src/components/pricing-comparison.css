@@ -65,6 +65,52 @@
 .pricing-cadence button[aria-pressed="true"] { background: var(--price-blue-deep); color: white; }
 .pricing-cadence button:focus-visible { outline: 3px solid hsl(31 85% 63%); outline-offset: 3px; }
 .cadence-save { color: hsl(36 92% 70%); font-size: .66rem; }
+.founding-offer-banner {
+  margin-bottom: .75rem;
+  border: 1px solid hsl(211 52% 74%);
+  border-radius: .75rem;
+  background: linear-gradient(135deg, hsl(210 68% 96%), hsl(0 0% 100%) 70%);
+  padding: .75rem .9rem;
+  box-shadow: 0 8px 22px hsl(214 48% 32% / .06);
+}
+.founding-offer-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+}
+.founding-offer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .38rem;
+  border-radius: 999px;
+  background: var(--price-blue-deep);
+  color: white;
+  padding: .26rem .62rem;
+  font-size: .7rem;
+  font-weight: 750;
+  letter-spacing: .02em;
+}
+.founding-offer-badge svg { width: .82rem; height: .82rem; }
+.founding-offer-rates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem 1.25rem;
+  font-size: .78rem;
+  color: var(--price-ink);
+}
+.founding-offer-strike {
+  color: var(--price-muted);
+  font-weight: 500;
+}
+.founding-offer-disclosure {
+  margin: .45rem 0 0;
+  color: var(--price-muted);
+  font-size: .72rem;
+  line-height: 1.42;
+}
 .pricing-includes {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -140,10 +186,17 @@
 .plan-status-available span { width: .4rem; height: .4rem; border-radius: 50%; background: hsl(153 55% 39%); }
 .plan-status-coming { border: 1px solid hsl(211 38% 83%); background: hsl(207 44% 96%); color: var(--price-blue-deep); }
 .plan-status-coming svg { width: .8rem; height: .8rem; }
-.pricing-price { display: flex; align-items: baseline; gap: .4rem; margin-top: .6rem; }
+.pricing-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .55rem; margin-top: .6rem; }
 .price-zero, .price-amount { font-family: var(--font-display); font-size: clamp(1.9rem, 2.8vw, 2.4rem); font-weight: 700; letter-spacing: -.07em; line-height: 1; }
 .price-zero { color: var(--price-blue-deep); }
 .price-period { color: var(--price-muted); font-size: .86rem; }
+.price-regular {
+  margin-left: .15rem;
+  color: var(--price-muted);
+  font-size: .82rem;
+  font-weight: 600;
+  text-decoration: line-through;
+}
 .pricing-price-note { min-height: 1.6rem; margin: .3rem 0 .6rem; color: var(--price-muted); font-size: .7rem; line-height: 1.38; }
 .tax-note { display: block; color: var(--price-ink); font-weight: 700; }
 .pricing-limit {
