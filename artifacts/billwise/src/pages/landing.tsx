@@ -10,7 +10,7 @@ export default function Landing() {
   return (
     <div className="paper-grain min-h-[100dvh] bg-background">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-        <Logo />
+        <Logo priority />
         <nav className="flex items-center gap-2 text-sm">
           <Link href="/demo" className="hidden rounded-md px-3 py-2 hover:bg-secondary sm:block" data-testid="link-demo-top">Live demo</Link>
           <Link href="/sign-in" className="rounded-md px-3 py-2 hover:bg-secondary" data-testid="link-sign-in">Sign in</Link>
