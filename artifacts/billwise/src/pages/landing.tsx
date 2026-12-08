@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { ArrowRight, Printer, Share2, Receipt, Landmark, FileSpreadsheet, MessageCircle, Download, Calculator } from "lucide-react";
+import { ArrowRight, Printer, Receipt, Landmark, FileSpreadsheet, MessageCircle, Download, Calculator, PackageSearch, FileMinus2, BarChart3 } from "lucide-react";
 import { Logo } from "@/components/bits";
 import CustomerTestimonials from "@/components/customer-testimonials";
 import { LegalLinks } from "@/components/legal-layout";
@@ -22,7 +22,7 @@ export default function Landing() {
         <div className="rise">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs"><span className="h-1.5 w-1.5 rounded-full bg-accent" /> GST billing for shops, studios and traders</div>
           <h1 className="font-display text-5xl font-semibold leading-[1.02] md:text-7xl">GST Billing <span className="text-accent">Made Simple.</span></h1>
-          <p className="mt-6 max-w-xl text-lg text-muted-foreground">Issue a GST invoice in under a minute. CGST, SGST or IGST worked out from the customer's state. Every rupee received lands against the right bill, and the outstanding list keeps itself.</p>
+          <p className="mt-6 max-w-xl text-lg text-muted-foreground">Move off spreadsheets in minutes. Save your products and customers once, raise Tax Invoices, Bills of Supply, quotations, or credit notes, track every rupee received, and export monthly & GST reports for your CA.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/sign-up" className="inline-flex items-center gap-2 rounded-md bg-accent px-5 py-3 font-semibold text-accent-foreground transition-transform hover:-translate-y-0.5" data-testid="link-hero-signup">Open your books <ArrowRight className="h-4 w-4" /></Link>
             <Link href="/demo" className="inline-flex items-center gap-2 rounded-md border bg-card px-5 py-3 font-semibold transition-colors hover:bg-secondary" data-testid="link-hero-demo">Walk through the demo</Link>
@@ -54,16 +54,18 @@ export default function Landing() {
       </section>
 
       <section className="border-y bg-card">
-        <div className="mx-auto grid max-w-6xl gap-px px-5 md:grid-cols-4">
+        <div className="mx-auto grid max-w-6xl gap-x-8 gap-y-2 px-5 py-4 sm:grid-cols-2 md:grid-cols-3">
           {[
-            [Receipt, "One flow, every GST type", "Same-state, interstate or no GST. Inclusive or exclusive rates. Quotes too."],
-            [Landmark, "Payments that reconcile", "Cash, UPI, bank, other. Part payments roll into a live balance per customer."],
-            [Share2, "Share on your terms", "Copy a public link or open WhatsApp with the message ready. You press send."],
-            [Printer, "Print-ready sheets", "Clean A4 layout. Use your browser's print or Save as PDF."],
+            [Receipt, "Every GST document type", "Tax Invoice, Bill of Supply, or No GST based on business and customer GST treatment. Inclusive or exclusive rates."],
+            [PackageSearch, "Saved products & HSN/SAC", "Store goods and services once with unit, default rate, and intra/inter-state GST rates so bills fill fast."],
+            [FileMinus2, "Quotes & credit notes", "Convert quotations into invoices in one click, and issue GST credit notes (CN-xxxx) for returns or adjustments."],
+            [Landmark, "Payments that reconcile", "Cash, UPI, bank, or other. Part payments and credit notes roll into a live balance per customer."],
+            [BarChart3, "Monthly & GST reports", "Review monthly totals, HSN summary, Nil/B2CS breakdown, and download clean CSVs for your CA."],
+            [Printer, "Print, PDF & WhatsApp", "Clean A4 templates with your logo and bank/UPI details, shareable link, or ready-to-send WhatsApp text."],
           ].map(([Icon, t, b], i) => {
             const I = Icon as typeof Receipt;
             return (
-              <div key={i} className="py-8 md:px-6">
+              <div key={i} className="py-6">
                 <I className="h-5 w-5 text-primary" />
                 <h3 className="mt-3 font-display text-lg font-semibold">{t as string}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{b as string}</p>
@@ -76,10 +78,16 @@ export default function Landing() {
       <section className="mx-auto grid max-w-6xl gap-10 px-5 py-20 md:grid-cols-2">
         <div>
           <h2 className="font-display text-4xl font-semibold">From quotation to cleared balance.</h2>
-          <p className="mt-4 text-muted-foreground">Send a quote, convert it to an invoice with taxes intact, record what comes in, and watch the debtor list shrink.</p>
+          <p className="mt-4 text-muted-foreground">Save your frequent items and customers once, send a quote, convert it to an invoice with taxes intact, issue credit notes when needed, and watch the debtor list shrink.</p>
         </div>
         <ol className="space-y-4">
-          {["Set up your business with GSTIN, state and UPI ID", "Add customers once, with their state for place of supply", "Raise a quotation or invoice; taxes are computed for you", "Record payments as they arrive; overdue bills surface on their own", "Export the month's register as CSV for your CA"].map((s, i) => (
+          {[
+            "Set up your business with GST registration type, GSTIN, logo, bank details and UPI ID",
+            "Save customers (with GST treatment & state) and frequent products (with HSN/SAC & tax rates)",
+            "Raise a quotation, Tax Invoice, Bill of Supply, or credit note; CGST/SGST or IGST calculates automatically",
+            "Record payments as they arrive; overdue bills and customer statements update on their own",
+            "Review Monthly & GST reports and export clean CSVs for your CA",
+          ].map((s, i) => (
             <li key={s} className="flex gap-4 border-b pb-4">
               <span className="num text-sm text-accent">0{i + 1}</span><span>{s}</span>
             </li>
@@ -92,7 +100,7 @@ export default function Landing() {
           <div>
             <p className="eyebrow mb-3 text-primary">A clearer month-end</p>
             <h2 id="month-end-heading" className="font-display text-3xl font-semibold leading-tight md:text-4xl">Know what came in.<br /><span className="text-primary">Know what is still due.</span></h2>
-            <p className="mt-4 max-w-lg text-muted-foreground">Record each payment against its invoice and keep the remaining balance visible. When it is time to review the month, export your register as a CSV for your own records or CA.</p>
+            <p className="mt-4 max-w-lg text-muted-foreground">Record each payment or credit note against its invoice and keep the remaining balance visible. At month-end, review your Monthly overview and GST report (including HSN summary) and export CSVs for your records or CA.</p>
             <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-foreground">
               <span className="inline-flex items-center gap-2"><MessageCircle className="h-4 w-4 text-primary" /> WhatsApp when you choose</span>
               <span className="inline-flex items-center gap-2"><Download className="h-4 w-4 text-primary" /> Print or save as PDF</span>
