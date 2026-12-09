@@ -124,6 +124,51 @@ export type Customer = CustomerInput & {
   documentCount: number;
 };
 
+export type ProductInputKind = typeof ProductInputKind[keyof typeof ProductInputKind];
+
+
+export const ProductInputKind = {
+  goods: 'goods',
+  service: 'service',
+} as const;
+
+export interface ProductInput {
+  /**
+     * @minLength 1
+     * @maxLength 180
+     */
+  name: string;
+  kind: ProductInputKind;
+  /**
+     * @maxLength 8
+     * @pattern ^(\d{4}|\d{6}|\d{8})?$
+     */
+  hsn?: string;
+  /** @maxLength 16 */
+  unit?: string;
+  /**
+     * @minimum 0
+     * @maximum 10000000
+     */
+  rate: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  gstRate: number;
+}
+
+export interface ProductArchiveInput {
+  archived: boolean;
+}
+
+export type Product = ProductInput & {
+  id: string;
+  archived: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type LineInputKind = typeof LineInputKind[keyof typeof LineInputKind];
 
 
@@ -549,6 +594,14 @@ export type GetWorkspace200 = {
 
 export type ListCustomersParams = {
 search?: string;
+};
+
+export type ListProductsParams = {
+/**
+ * @maxLength 180
+ */
+search?: string;
+includeArchived?: boolean;
 };
 
 export type ListDocumentsParams = {

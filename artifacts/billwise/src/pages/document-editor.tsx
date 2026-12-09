@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useParams, useSearch } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  useCreateDocument, useUpdateDocument, useGetDocument, useListCustomers, useGetWorkspace, getGetDocumentQueryKey,
-  type DocumentInputTaxType, type DocumentInputPaymentMode, type DocumentInput, type LineInput,
+  useCreateDocument, useUpdateDocument, useGetDocument, useListCustomers, useListProducts, useGetWorkspace, getGetDocumentQueryKey,
+  type DocumentInputTaxType, type DocumentInputPaymentMode, type DocumentInput, type LineInput, type Product,
 } from "@workspace/api-client-react";
 import { PageHeader, Panel, LoadingRows, ErrorState, Field } from "@/components/bits";
 import { CustomerDialog } from "@/components/dialogs";
@@ -19,6 +19,7 @@ import { LineRow, UqcDatalist, newLine, nextKey, type Line, type LineKind } from
 import { SupplyPanel, TermsPanel, type Supply, type Terms } from "@/components/editor/supply-panel";
 import { DocumentTemplatePicker } from "@/components/document-template-picker";
 import type { DocumentTemplate } from "@workspace/api-zod/plans";
+import { productLineDefaults } from "@/lib/product-line";
 
 const HSN_RE = /^(\d{4}|\d{6}|\d{8})$/;
 const blankSupply: Supply = { placeOfSupply: "", deliveryDifferent: false, deliveryName: "", deliveryAddress: "", deliveryStateCode: "", reverseCharge: false, hsnRequirement: "four_digit" };
@@ -34,6 +35,7 @@ export default function DocumentEditor() {
   const { toast } = useToast();
   const existing = useGetDocument(id ?? "", { query: { enabled: isEdit, queryKey: getGetDocumentQueryKey(id ?? "") } });
   const customers = useListCustomers();
+  const products = useListProducts();
   const ws = useGetWorkspace();
   const create = useCreateDocument();
   const update = useUpdateDocument();
@@ -247,6 +249,8 @@ export default function DocumentEditor() {
             <div className="divide-y divide-dashed">
               {lines.map((l, i) => (
                 <LineRow key={l.key} line={l} index={i} noGst={noGst} canRemove={lines.length > 1} errorKeys={errorKeys}
+                  products={products.data ?? []} productsLoading={products.isLoading} productsError={products.isError} retryProducts={() => products.refetch()}
+                  onSelectProduct={(product: Product) => setLine(l.key, productLineDefaults(product))}
                   onChange={(p) => setLine(l.key, p)} onRemove={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} />
               ))}
             </div>

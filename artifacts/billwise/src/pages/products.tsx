@@ -1,0 +1,110 @@
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { getListProductsQueryKey, useListProducts, useSetProductArchived, type Product } from "@workspace/api-client-react";
+import { Archive, PackageSearch, Plus, Search } from "lucide-react";
+import { PageHeader, Panel, LoadingRows, ErrorState, EmptyState } from "@/components/bits";
+import { ProductDialog } from "@/components/product-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { errMsg, inr } from "@/lib/format";
+import { useToast } from "@/hooks/use-toast";
+
+export default function ProductsPage() {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const [q, setQ] = useState("");
+  const [search, setSearch] = useState("");
+  const [includeArchived, setIncludeArchived] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<Product | null>(null);
+  useEffect(() => { const timer = setTimeout(() => setSearch(q.trim()), 250); return () => clearTimeout(timer); }, [q]);
+  const params = { ...(search ? { search } : {}), ...(includeArchived ? { includeArchived: true } : {}) };
+  const list = useListProducts(Object.keys(params).length ? params : undefined);
+  const archive = useSetProductArchived();
+
+  function setArchived(product: Product, archived: boolean) {
+    archive.mutate({ id: product.id, data: { archived } }, {
+      onSuccess: () => {
+        qc.invalidateQueries({ queryKey: getListProductsQueryKey() });
+        toast({ title: archived ? "Product archived" : "Product restored", description: product.name });
+      },
+      onError: (error: unknown) => toast({ title: "Could not update saved item", description: errMsg(error), variant: "destructive" }),
+    });
+  }
+
+  function createNew() {
+    setEditing(null);
+    setOpen(true);
+  }
+
+  return (
+    <>
+      <PageHeader eyebrow="Workspace" title="Products">
+        <Button onClick={createNew} data-testid="button-new-product"><Plus className="h-4 w-4" />New product or service</Button>
+      </PageHeader>
+      <p className="mb-5 max-w-2xl text-sm text-muted-foreground">
+        Save item details once, then use them on invoices and quotations. Each document keeps its own copy, so editing a saved item will not change earlier documents.
+      </p>
+      <Panel>
+        <div className="flex flex-col gap-3 border-b px-4 py-3 sm:flex-row sm:items-center">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <Input data-testid="input-search-products" value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search name, HSN/SAC or unit" className="border-0 bg-transparent shadow-none focus-visible:ring-0" />
+          </div>
+          <label className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
+            <Switch checked={includeArchived} onCheckedChange={setIncludeArchived} aria-label="Include archived products" data-testid="switch-include-archived-products" />
+            Include archived
+          </label>
+        </div>
+        {list.isLoading ? <LoadingRows />
+          : list.isError ? <ErrorState message={errMsg(list.error)} onRetry={() => list.refetch()} />
+            : (list.data ?? []).length === 0 ? (
+              <EmptyState
+                icon={<PackageSearch className="h-5 w-5" />}
+                title={search ? "No saved items match" : includeArchived ? "No products or services" : "No saved products yet"}
+                body={search ? `No items match “${search}”. Try another name, HSN/SAC or unit.` : "Add the goods and services you bill often, then select them while creating an invoice or quotation."}
+              >
+                {!search && <Button onClick={createNew}><Plus className="h-4 w-4" />Add your first item</Button>}
+              </EmptyState>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[760px] text-sm">
+                  <thead><tr className="border-b text-left text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+                    <th className="px-5 py-2.5">Name</th><th className="py-2.5">Type</th><th className="py-2.5">HSN / SAC</th><th className="py-2.5">Unit</th><th className="py-2.5 text-right">Default rate</th><th className="py-2.5 text-right">GST</th><th className="px-5 py-2.5" />
+                  </tr></thead>
+                  <tbody>
+                    {list.data!.map((product) => (
+                      <tr key={product.id} className="border-b border-dashed last:border-0 hover:bg-secondary/50" data-testid={`row-product-${product.id}`}>
+                        <td className="px-5 py-3">
+                          <div className="font-medium">{product.name}</div>
+                          {product.archived && <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground"><Archive className="h-3 w-3" />Archived</span>}
+                        </td>
+                        <td className="py-3 capitalize text-muted-foreground">{product.kind}</td>
+                        <td className="num py-3 text-muted-foreground">{product.hsn || "—"}</td>
+                        <td className="py-3 text-muted-foreground">{product.unit || "—"}</td>
+                        <td className="num py-3 text-right">{inr(product.rate)}</td>
+                        <td className="num py-3 text-right">{product.gstRate}%</td>
+                        <td className="px-5 py-3 text-right">
+                          <div className="flex justify-end gap-1">
+                            <Button size="sm" variant="ghost" onClick={() => { setEditing(product); setOpen(true); }} data-testid={`button-edit-product-${product.id}`}>Edit</Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              disabled={archive.isPending}
+                              onClick={() => setArchived(product, !product.archived)}
+                              data-testid={`${product.archived ? "button-restore" : "button-archive"}-product-${product.id}`}
+                            >{product.archived ? "Restore" : "Archive"}</Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+      </Panel>
+      <ProductDialog open={open} onOpenChange={setOpen} product={editing} />
+    </>
+  );
+}

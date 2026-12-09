@@ -53,6 +53,30 @@ test("encrypted MySQL + saved-logo recovery into isolated empty targets", { time
       try { await conn.query(schema); } finally { await conn.end(); }
       return name;
     };
+    await t.test("existing MySQL installation accepts the additive product migration", async () => {
+      const name = `migration_${targetNumber++}`;
+      await admin.query(`CREATE DATABASE \`${name}\``);
+      const conn = await mysql.createConnection({ socketPath: socket, user: "root", database: name, multipleStatements: true });
+      try {
+        await conn.query(`
+          CREATE TABLE bw_businesses (
+            id VARCHAR(36) PRIMARY KEY, owner_id VARCHAR(191) NOT NULL UNIQUE,
+            data TEXT NOT NULL, next_invoice INT NOT NULL DEFAULT 1,
+            next_quotation INT NOT NULL DEFAULT 1, created_at VARCHAR(30) NOT NULL
+          ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+          INSERT INTO bw_businesses SET id='existing-business', owner_id='existing-owner',
+            data='{"name":"Existing business"}', next_invoice=1, next_quotation=1,
+            created_at='2026-12-07T00:00:00.000Z';
+        `);
+        const migration = await readFile(new URL("./product-catalog.sql", import.meta.url), "utf8");
+        await conn.query(migration);
+        await conn.query(migration);
+        const [productTables] = await conn.query("SHOW TABLES LIKE 'bw_products'");
+        const [[existingBusiness]] = await conn.query("SELECT COUNT(*) AS count FROM bw_businesses WHERE id='existing-business'");
+        assert.equal(productTables.length, 1, "the migration creates the new catalog table");
+        assert.equal(Number(existingBusiness.count), 1, "the migration preserves existing business data");
+      } finally { await conn.end(); }
+    });
     const key = randomBytes(32);
     const env = {
       DB_CLIENT: "mysql2", LOGO_STORAGE_DRIVER: "filesystem", LOGO_STORAGE_DIR: path.join(dir, "source-logos"),
@@ -87,6 +111,11 @@ test("encrypted MySQL + saved-logo recovery into isolated empty targets", { time
       next_invoice: 2, next_quotation: 1, created_at: "2026-12-07T00:00:00.000Z",
     });
     await source.query("INSERT INTO bw_customers SET ?", { id: "customer", business_id: businessId, name: "Fixture", data: "{}" });
+    await source.query("INSERT INTO bw_products SET ?", {
+      id: "product", business_id: businessId, name: "Fixture product",
+      data: JSON.stringify({ kind: "goods", hsn: "1234", unit: "NOS", rate: 12.5, gstRate: 18 }),
+      archived_at: null, created_at: "2026-12-07T00:00:00.000Z", updated_at: "2026-12-07T00:00:00.000Z",
+    });
     await source.query("INSERT INTO bw_documents SET ?", {
       id: "invoice", business_id: businessId, customer_id: "customer", kind: "invoice",
       number: "INV-1", date: "2026-12-07", due_date: "2026-12-07", total_paise: "9007199254740993",
@@ -102,7 +131,7 @@ test("encrypted MySQL + saved-logo recovery into isolated empty targets", { time
     });
     await source.end();
     const result = await backup(env, connect);
-    assert.equal(result.rows, 5);
+    assert.equal(result.rows, 6);
     assert.equal(result.files, 2);
     const archive = await readFile(result.file);
     assert.equal(archive.subarray(0, 4).toString(), "BWB2");
@@ -141,12 +170,15 @@ test("encrypted MySQL + saved-logo recovery into isolated empty targets", { time
     await t.test("restored invoice resolves its original logo, not the replacement", async () => {
       const recovered = await target();
       await mkdir(recovered.LOGO_STORAGE_DIR, { mode: 0o700 });
-      assert.deepEqual(await restore(result.file, recovered, connect), { rows: 5, files: 2 });
+      assert.deepEqual(await restore(result.file, recovered, connect), { rows: 6, files: 2 });
       const conn = await connect(recovered);
       try {
         const [[invoice]] = await conn.query("SELECT * FROM bw_documents");
         const [[business]] = await conn.query("SELECT * FROM bw_businesses");
+        const [[product]] = await conn.query("SELECT * FROM bw_products");
         assert.equal(invoice.total_paise, "9007199254740993");
+        assert.equal(product.name, "Fixture product");
+        assert.equal(JSON.parse(product.data).gstRate, 18);
         const snapshotUrl = JSON.parse(invoice.data)._business.logoUrl;
         const branding = JSON.parse(business.data);
         assert.equal(snapshotUrl, oldUrl);
@@ -225,7 +257,7 @@ test("encrypted MySQL + saved-logo recovery into isolated empty targets", { time
         return { ...r, row: { ...r.row, data: JSON.stringify(data) } };
       });
       const cleanFile = await writeArchive("legacy-clean.bwb", [metadata, ...clean], "BWB1");
-      assert.deepEqual(await restore(cleanFile, await target(), connect), { rows: 5, files: 0 });
+      assert.deepEqual(await restore(cleanFile, await target(), connect), { rows: 6, files: 0 });
     });
     await t.test("PostgreSQL and cloud storage are rejected before any connection", async () => {
       const forbiddenConnect = () => { throw new Error("Must not connect"); };

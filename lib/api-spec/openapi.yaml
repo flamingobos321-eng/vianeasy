@@ -209,6 +209,69 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Customer" }
+  /products:
+    get:
+      operationId: listProducts
+      parameters:
+        - { name: search, in: query, schema: { type: string, maxLength: 180 } }
+        - { name: includeArchived, in: query, schema: { type: boolean, default: false } }
+      responses:
+        "200":
+          description: Products and services owned by the current business
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Product" }
+    post:
+      operationId: createProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductInput" }
+      responses:
+        "201":
+          description: Product or service created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+  /products/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    put:
+      operationId: updateProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductInput" }
+      responses:
+        "200":
+          description: Product or service updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+        "404":
+          description: Product not found in this business
+  /products/{id}/archive:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    patch:
+      operationId: setProductArchived
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductArchiveInput" }
+      responses:
+        "200":
+          description: Product archive status updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+        "404":
+          description: Product not found in this business
   /customers/{id}:
     parameters:
       - { $ref: "#/components/parameters/Id" }
@@ -468,6 +531,31 @@ components:
             invoiced: { type: number }
             paid: { type: number }
             documentCount: { type: integer }
+    ProductInput:
+      type: object
+      required: [name, kind, rate, gstRate]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 180 }
+        kind: { type: string, enum: [goods, service] }
+        hsn: { type: string, maxLength: 8, pattern: '^(\d{4}|\d{6}|\d{8})?$' }
+        unit: { type: string, maxLength: 16 }
+        rate: { type: number, minimum: 0, maximum: 10000000, multipleOf: 0.01 }
+        gstRate: { type: number, minimum: 0, maximum: 100, multipleOf: 0.01 }
+    ProductArchiveInput:
+      type: object
+      required: [archived]
+      properties:
+        archived: { type: boolean }
+    Product:
+      allOf:
+        - { $ref: "#/components/schemas/ProductInput" }
+        - type: object
+          required: [id, archived, createdAt, updatedAt]
+          properties:
+            id: { type: string }
+            archived: { type: boolean }
+            createdAt: { type: string }
+            updatedAt: { type: string }
     LineInput:
       type: object
       required: [name, quantity, rate, gstRate]
