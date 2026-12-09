@@ -3,7 +3,16 @@ export const BILLING_PLANS = {
   free: { name: "Free", monthlyLimit: 10, templates: ["standard"] },
   pro: { name: "Pro", monthlyLimit: 200, templates: ["standard", "classic", "compact"] },
 } as const;
-export const PRO_PRICING = { monthly: 99, yearly: 999, annualSaving: 189, taxLabel: "+ applicable GST" } as const;
+export const PRO_PRICING = {
+  monthly: 149,
+  yearly: 1499,
+  annualSaving: 289,
+  standardMonthly: 199,
+  standardYearly: 1999,
+  standardAnnualSaving: 389,
+  taxLabel: "+ applicable GST",
+} as const;
+export type ProPricingTier = "founding" | "standard";
 export const PRO_TRIAL_DAYS = 7;
 export const DOCUMENT_TEMPLATES = [
   { id: "standard", name: "Standard", description: "The familiar balanced invoice layout." },

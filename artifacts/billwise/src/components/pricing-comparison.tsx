@@ -41,9 +41,9 @@ export default function PricingComparison({ currentPlan, entitlementStatus }: Pr
   const tier = DISPLAY_PRICING[cadence];
   const foundingPrice = tier.founding;
   const regularPrice = tier.regular;
-  const foundingTaxPaise = Math.round(foundingPrice * SUBSCRIPTION_TAX.rateBasisPoints / 100);
   const regularTaxPaise = Math.round(regularPrice * SUBSCRIPTION_TAX.rateBasisPoints / 100);
   const inr = (amount: number) => amount.toLocaleString("en-IN");
+  const foundingTaxPaise = Math.round(foundingPrice * SUBSCRIPTION_TAX.rateBasisPoints / 100);
   const money = (paise: number) => (paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const freeTemplate = DOCUMENT_TEMPLATES.find((template) => template.id === BILLING_PLANS.free.templates[0]);
 
@@ -146,7 +146,7 @@ export default function PricingComparison({ currentPlan, entitlementStatus }: Pr
           </ul>
           <div className="coming-soon-note" role="status" data-testid="status-pro-coming-soon">
             <LockKeyhole aria-hidden="true" />
-            <span><strong>Paid checkout is not available yet.</strong> One trial for new businesses only. No automatic charges; unpaid accounts return to Free.</span>
+            <span><strong>Paid checkout is not available yet.</strong> Test checkout availability is shown in Pro billing on the Plans page. One {PRO_TRIAL_DAYS}-day trial for new businesses only. Existing businesses do not receive a new trial. No automatic charges; unpaid accounts return to Free.</span>
           </div>
           <p className="pricing-price-note" data-testid="text-subscription-total">
             Founding base ₹{money(foundingPrice * 100)} + GST 18% ₹{money(foundingTaxPaise)} = <strong>Total ₹{money(foundingPrice * 100 + foundingTaxPaise)}</strong>.

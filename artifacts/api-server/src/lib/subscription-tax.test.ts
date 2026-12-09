@@ -28,12 +28,14 @@ describe("isolated subscription tax preparation", () => {
   });
 
   it("calculates monthly and annual CGST/SGST or IGST entirely in paise", () => {
-    for (const [cadence, base, tax, total] of [
-      ["monthly", 9900, 1782, 11682],
-      ["yearly", 99900, 17982, 117882],
+    for (const [tier, cadence, base, tax, total] of [
+      ["founding", "monthly", 14900, 2682, 17582],
+      ["founding", "yearly", 149900, 26982, 176882],
+      ["standard", "monthly", 19900, 3582, 23482],
+      ["standard", "yearly", 199900, 35982, 235882],
     ] as const) {
-      const local = calculateSubscriptionQuote(cadence, "27", fixture);
-      const interstate = calculateSubscriptionQuote(cadence, "29", fixture);
+      const local = calculateSubscriptionQuote(cadence, "27", fixture, tier);
+      const interstate = calculateSubscriptionQuote(cadence, "29", fixture, tier);
       assert.equal(local.basePaise, base);
       assert.equal(local.cgstPaise, tax / 2);
       assert.equal(local.sgstPaise, tax / 2);
@@ -49,7 +51,7 @@ describe("isolated subscription tax preparation", () => {
   });
 
   it("does not hardcode the proposed rate or silently accept unsupported cases", () => {
-    assert.equal(calculateSubscriptionQuote("monthly", "29", { ...fixture, rateBasisPoints: 1200 }).taxPaise, 1188);
+    assert.equal(calculateSubscriptionQuote("monthly", "29", { ...fixture, rateBasisPoints: 1200 }).taxPaise, 1788);
     for (const state of ["", "00", "97", "99", "US", "28", " 27"]) {
       assert.throws(() => calculateSubscriptionQuote("monthly", state, fixture), /supported Indian/);
     }
@@ -61,9 +63,9 @@ describe("isolated subscription tax preparation", () => {
 
   it("rounds each tax head independently, then adds the actual heads", () => {
     const local = calculateSubscriptionQuote("monthly", "27", { ...fixture, rateBasisPoints: 1 });
-    assert.equal(local.cgstPaise, 0);
-    assert.equal(local.sgstPaise, 0);
-    assert.equal(local.totalPaise, 9900);
+    assert.equal(local.cgstPaise, 1);
+    assert.equal(local.sgstPaise, 1);
+    assert.equal(local.totalPaise, 14902);
     assert.equal(calculateSubscriptionQuote("monthly", "29", { ...fixture, rateBasisPoints: 1 }).igstPaise, 1);
   });
 });

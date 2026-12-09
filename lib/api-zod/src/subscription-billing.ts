@@ -21,7 +21,7 @@ export const SUBSCRIPTION_TAX = Object.freeze({
   approvalReference: "Owner confirmed 18% GST on 7 December 2026",
   placeOfSupplyRuleReference: "Domestic recipient billing location; IGST Act section 12",
 });
-export const SUBSCRIPTION_PROVIDER = "razorpay";
+export const SUBSCRIPTION_PROVIDER = "cashfree";
 
 /** Commercial terms approved; actual provider integration remains a launch gate. */
 export const SUBSCRIPTION_LAUNCH = Object.freeze({

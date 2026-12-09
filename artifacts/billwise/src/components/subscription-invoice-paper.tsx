@@ -31,7 +31,7 @@ export function SubscriptionInvoicePaper({ invoice }: { invoice: SubscriptionInv
       </dl>
       <section className="border-t pt-4 text-sm">
         <h2 className="font-bold">Payment acknowledgement</h2>
-        <p className="break-all">Razorpay payment: {invoice.paymentId}</p>
+        <p className="break-all">{invoice.paymentProvider === "cashfree" ? "Cashfree" : "Razorpay"} payment: {invoice.paymentId}</p>
         <p>Captured (UTC): {invoice.paymentCapturedAt}</p>
         <p>Terms version: {invoice.policyVersion} · Manual renewal; no automatic debit.</p>
         <p className="mt-3">Support: hello@viantechnovations.com</p>

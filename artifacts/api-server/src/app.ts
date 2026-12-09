@@ -11,6 +11,7 @@ import router from "./routes";
 import { logger } from "./lib/logger";
 import { BillingError } from "./lib/billing-math";
 import { CLERK_PROXY_PATH, clerkProxyMiddleware, getClerkProxyHost } from "./middlewares/clerkProxyMiddleware";
+import proWebhookRouter from "./routes/pro-webhook";
 
 const app: Express = express();
 app.set("trust proxy", 1);
@@ -42,6 +43,8 @@ app.use((_req, res, next) => {
   next();
 });
 app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
+// Provider events use raw-body HMAC authentication, not browser cookies/CSRF.
+app.use(proWebhookRouter);
 app.use(express.json({ limit: "256kb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use((req, res, next) => {

@@ -2,7 +2,7 @@
 
 ## Product rules
 
-- Prices are INR, excluding applicable GST: Pro ₹99 monthly or ₹999 upfront yearly. Annual saving is ₹189 versus twelve monthly base payments. Monthly and annual features match.
+- Prices are INR, excluding applicable GST: Founding Member Offer (first subscription year) is ₹149 monthly or ₹1,499 upfront yearly (saving ₹289 versus twelve monthly base payments). Subsequent standard renewals are ₹199 monthly or ₹1,999 upfront yearly (saving ₹389). Monthly and annual features match.
 - One business, one owner. Existing workspace ownership and records are not removed.
 - Free: 10 invoices and 10 quotations per UTC calendar month. Pro: 200 of each.
 - Quotas count creation timestamps, not invoice dates. Copies and conversions are new issuances; cancellations do not restore quota. Counts have both a start and end boundary.
@@ -34,11 +34,16 @@ New documents save a versioned presentation snapshot:
 
 ## Paid launch is not enabled
 
+Cashfree sandbox checkout and the manual-renewal ledger are implemented behind
+disabled runtime gates. See [Cashfree integration](cashfree-integration.md)
+for configuration, verification, reconciliation and remaining launch blockers.
+No live payment path is enabled.
+
 Paid pricing is informational and checkout is clearly marked coming soon. A new workspace's seven-day trial is available without payment. Existing users are not upgraded, and no money is collected or automatically charged. Terms and cancellation disclosures explain the trial and automatic return to Free.
 
 Current cancellation/refund wording describes the no-sales position and distinguishes future subscriptions from customer transactions.
 
-See [subscription launch preparation](subscription-launch-preparation.md) for certificate-derived seller particulars, the owner-confirmed 18% GST, approved manual-renewal/seven-day first-purchase refund policy, subscription invoice delivery and the Razorpay handoff. Checkout remains unavailable until the separate payment implementation is ready.
+See [subscription launch preparation](subscription-launch-preparation.md) for certificate-derived seller particulars, the owner-confirmed 18% GST, approved manual-renewal/seven-day first-purchase refund policy and subscription invoice delivery. Cashfree replaces the originally selected Razorpay provider. Checkout remains unavailable until account connection, webhook delivery and checkout checks pass.
 
 Before enabling purchases:
 

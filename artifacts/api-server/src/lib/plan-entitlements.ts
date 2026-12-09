@@ -20,11 +20,25 @@ export function createProTrial(now = new Date()) {
 export function resolveEntitlement(data: unknown, now = new Date()) {
   const record = data as { _subscription?: {
     status?: unknown; plan?: unknown; currentPeriodStart?: unknown; currentPeriodEnd?: unknown;
+    periods?: { currentPeriodStart?: unknown; currentPeriodEnd?: unknown }[];
+    environment?: unknown;
   }; _trial?: { version?: unknown; startedAt?: unknown; endsAt?: unknown } } | null;
   const sub = record?._subscription;
-  const start = utcInstant(sub?.currentPeriodStart);
-  const end = utcInstant(sub?.currentPeriodEnd);
+  // Trusted billing ledger can contain future renewals and refunded gaps.
+  // Select an active segment, then extend through contiguous purchased periods.
+  const periods = Array.isArray(sub?.periods) ? sub.periods.map((p) => ({
+    start: utcInstant(p.currentPeriodStart), end: utcInstant(p.currentPeriodEnd),
+  })).filter((p) => Number.isFinite(p.start) && p.end > p.start).sort((a, b) => a.start - b.start) : [];
+  const current = periods.find((p) => p.start <= now.getTime() && now.getTime() < p.end);
+  let start = current?.start ?? (periods.length ? periods[periods.length - 1].start : utcInstant(sub?.currentPeriodStart));
+  let end = current?.end ?? (periods.length ? periods[periods.length - 1].end : utcInstant(sub?.currentPeriodEnd));
+  if (current) for (const period of periods) {
+    if (period.start <= end && period.end > end) end = period.end;
+  }
   const valid = sub?.plan === "pro" && sub.status === "active" &&
+    // Earlier payment integrations were sandbox-only. Untagged legacy periods
+    // must not become production entitlements merely by changing credentials.
+    (sub.environment ?? "sandbox") === (process.env.CASHFREE_ENVIRONMENT ?? "sandbox") &&
     Number.isFinite(start) && Number.isFinite(end) && end > start;
   const activePaid = valid && start <= now.getTime() && end > now.getTime();
   const trial = record?._trial;

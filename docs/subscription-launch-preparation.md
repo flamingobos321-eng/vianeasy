@@ -1,5 +1,10 @@
 # Subscription launch preparation
 
+> Current gateway: the owner subsequently selected Cashfree and stated that
+> their gateway is approved. This does not verify API access or webhook
+> delivery. See [Cashfree integration](cashfree-integration.md); paid checkout
+> remains disabled.
+
 ## Status: approved commercial policy, invoice delivery implemented; checkout disabled
 
 On 7 December 2026 the owner explicitly confirmed “tax 18%” and “i am okay with
@@ -10,7 +15,9 @@ seven-day first-purchase refund policy and support terms below.
 Public pages disclose the approved paid-launch terms conditionally, while
 remaining truthful that checkout is unavailable. A separate subscription invoice
 store and authenticated history/detail/print/Save as PDF UI are implemented.
-No provider is connected and no charges or refunds can be initiated.
+Cashfree sandbox API authentication has passed a read-only check. Live checkout
+and refund initiation remain unavailable; actual webhook delivery and the
+rendered checkout flow still require confirmation.
 Owner approval is not legal approval or independent GST-registration verification.
 
 ## Seller evidence
@@ -104,9 +111,9 @@ The approved launch policy is:
 6. **Process.** Request support by email with a non-sensitive payment reference.
    Refund to the original payment method where supported. Do not request full
    card details or authentication codes.
-7. **Timing.** Refund to the original method through Razorpay. Timing depends
+7. **Timing.** Refund to the original method through the original provider. Timing depends
    on method and bank; communicate the applicable estimate, not a guaranteed
-   credit date. Razorpay's documentation redirects to country-specific pages;
+   credit date. Check Cashfree's merchant-account documentation and
    verify the Indian account's actual enabled methods before adding numerical
    timelines. No instant refund or fixed support-response deadline is promised.
 8. **Access after refund.** For a fully refunded subscription, end that purchased
@@ -118,7 +125,7 @@ The approved launch policy is:
    or uptime SLA promise.
 
 These are approved business choices, not claims that law requires this exact
-window or policy. Razorpay integration must implement them before charges open.
+window or policy. The Cashfree integration must implement them before charges open.
 
 ## Subscription tax invoices and receipts — implementation contract
 
@@ -169,7 +176,7 @@ send email, charge or refund money, or consume merchant/customer document quotas
 Delivery is authenticated in-app retrieval, not an unimplemented email promise.
 No fabricated sample purchase is exposed in real accounts.
 
-Razorpay implementation must verify captured status, order/payment ownership,
+The payment implementation must verify captured status, order/payment ownership,
 amount/currency and original purchase metadata before calling the writer with
 the saved buyer and service period. Call within the payment reconciliation
 transaction/outbox design as appropriate; retrying the same purchase returns the
@@ -203,7 +210,7 @@ Before creating a provider order, checkout, subscription or mandate:
 2. Confirm seller status, applicable classification/SAC/rate, statutory invoice
    timing/signature/e-invoice requirements and retention.
 3. Preserve the owner-approved policy choices and disclose provider-feasible estimates.
-4. Wire and verify the implemented invoice writer from verified Razorpay events.
+4. Verify the implemented invoice writer from authenticated Cashfree payments and events.
 5. Update Terms, Cancellation & Refund Policy, privacy and checkout with the
    actual provider, data shared, renewal/cancellation/refund behaviour and support.
 6. Require all readiness conditions, then display the server-calculated base,

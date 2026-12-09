@@ -438,6 +438,76 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Subscription" }
+  /subscription/billing:
+    get:
+      operationId: getProBilling
+      responses:
+        "200":
+          description: Server-owned manual renewal status and purchase history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProBilling" }
+  /subscription/checkout:
+    post:
+      operationId: createProCheckout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProCheckoutInput" }
+      responses:
+        "200":
+          description: Persisted tenant-bound Cashfree checkout session
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProCheckout" }
+        "503":
+          description: Checkout is disabled or provider is unavailable
+  /subscription/verify:
+    post:
+      operationId: verifyProPayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProPaymentVerification" }
+      responses:
+        "200":
+          description: Fresh status after provider verification, not a client activation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProBilling" }
+  /subscription/reconcile:
+    post:
+      operationId: reconcileProBilling
+      responses:
+        "200":
+          description: Status recovered directly from Cashfree
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProBilling" }
+  /subscription/cancel:
+    post:
+      operationId: cancelProRenewal
+      responses:
+        "200":
+          description: Renewal stopped; paid access retained until expiry
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProBilling" }
+  /subscription/webhook:
+    post:
+      operationId: receiveCashfreeEvent
+      security: []
+      description: Raw body HMAC authenticated. Never uses browser or Clerk identity.
+      responses:
+        "200":
+          description: Verified event processed or safely ignored
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Success" }
+        "401":
+          description: Invalid webhook signature
   /subscription/invoices:
     get:
       operationId: listSubscriptionInvoices
@@ -798,6 +868,7 @@ components:
         monthly:
           type: array
           items: { $ref: "#/components/schemas/MonthlyPoint" }
+# refused_by: statement_fold · collision: none (1 contested hunk(s), neither side deleted the other's lines)
     GstReturnAmount:
       type: object
       required: [taxable, cgst, sgst, igst, total]
@@ -884,6 +955,61 @@ components:
             documentsIssued:
               type: array
               items: { $ref: "#/components/schemas/GstReturnDocument" }
+    ProPaymentVerification:
+      type: object
+      required: [purchaseId]
+      properties:
+        purchaseId: { type: string, format: uuid }
+    ProCheckoutInput:
+      type: object
+      required: [cadence, buyer, customerPhone, requestKey, policyVersion]
+      properties:
+        cadence: { type: string, enum: [monthly, yearly] }
+        buyer: { $ref: "#/components/schemas/SubscriptionBillingParty" }
+        customerPhone: { type: string, pattern: '^[6-9]\d{9}$' }
+        requestKey: { type: string, format: uuid }
+        policyVersion: { type: string, maxLength: 30 }
+    ProCheckout:
+      type: object
+      required: [purchaseId, orderId, paymentSessionId, amountPaise, currency, cadence, mode]
+      properties:
+        purchaseId: { type: string }
+        orderId: { type: string }
+        paymentSessionId: { type: string }
+        amountPaise: { type: integer }
+        currency: { type: string, enum: [INR] }
+        cadence: { type: string, enum: [monthly, yearly] }
+        mode: { type: string, enum: [sandbox, production] }
+    ProPurchase:
+      type: object
+      required: [id, provider, mode, cadence, status, totalPaise, createdAt, serviceStart, serviceEnd, paymentId, refundedPaise]
+      properties:
+        id: { type: string }
+        provider: { type: string, enum: [cashfree, razorpay] }
+        mode: { type: string, enum: [sandbox, production] }
+        cadence: { type: string, enum: [monthly, yearly] }
+        status: { type: string, enum: [creating, pending, failed, paid, refunded, expired] }
+        totalPaise: { type: integer }
+        createdAt: { type: string }
+        serviceStart: { type: ["string", "null"] }
+        serviceEnd: { type: ["string", "null"] }
+        paymentId: { type: ["string", "null"] }
+        refundedPaise: { type: integer }
+    ProBilling:
+      type: object
+      required: [checkoutAvailable, mode, disabledReason, status, cancelledAt, policyVersion, pricingTier, purchases]
+      properties:
+        resumeInput: { $ref: "#/components/schemas/ProCheckoutInput" }
+        checkoutAvailable: { type: boolean }
+        mode: { type: string, enum: [sandbox, production] }
+        disabledReason: { type: ["string", "null"] }
+        status: { type: string, enum: [free, trialing, paid, pending, failed, expired, cancelled, refunded] }
+        cancelledAt: { type: ["string", "null"] }
+        policyVersion: { type: string }
+        pricingTier: { type: string, enum: [founding, standard] }
+        purchases:
+          type: array
+          items: { $ref: "#/components/schemas/ProPurchase" }
     SubscriptionBillingParty:
       type: object
       required: [name, address, stateCode, gstin]
@@ -920,7 +1046,7 @@ components:
         placeOfSupplyStateCode: { type: string }
         paymentId: { type: string }
         paymentCapturedAt: { type: string }
-        paymentProvider: { type: string, enum: [razorpay] }
+        paymentProvider: { type: string, enum: [razorpay, cashfree] }
         reverseCharge: { type: boolean }
         calculationVersion: { type: integer }
     Subscription:

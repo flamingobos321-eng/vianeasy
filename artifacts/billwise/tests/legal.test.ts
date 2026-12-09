@@ -105,7 +105,7 @@ describe("public legal information", () => {
     assert.match(content, /renewals are manual/);
     assert.match(content, /within seven calendar days/);
     assert.match(content, /Renewal purchases do not restart/);
-    assert.match(content, /Razorpay.*not yet connected/);
+    assert.match(content, /Cashfree.*connection and checkout checks/);
     assert.match(content, /without consuming your document allowance/);
     assert.match(content, /does not rewrite those snapshots/);
     assert.doesNotMatch(content, /Stripe|Whop|guaranteed refund|legally approved/i);
