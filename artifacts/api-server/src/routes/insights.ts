@@ -10,6 +10,7 @@ import { today, BillingError } from "../lib/billing-math";
 import { requireUser, requireBusiness, businessId, type Context } from "./billing-context";
 import { resolveEntitlement, usageWindow } from "../lib/plan-entitlements";
 import { buildGstReturnReport } from "../lib/gst-return-report";
+import { checkoutReadiness } from "../lib/cashfree";
 
 const router = Router();
 router.use(["/dashboard", "/activity", "/reports", "/subscription"], requireUser, requireBusiness);
@@ -74,7 +75,7 @@ router.get("/subscription", async (_req, res): Promise<void> => {
     ...entitlement, period: window.period,
     invoiceUsage: Number(usage.find((u) => u.kind === "invoice")?.count ?? 0),
     quotationUsage: Number(usage.find((u) => u.kind === "quotation")?.count ?? 0),
-    checkoutAvailable: false,
+    checkoutAvailable: checkoutReadiness().checkoutAvailable,
   }));
 });
 export default router;

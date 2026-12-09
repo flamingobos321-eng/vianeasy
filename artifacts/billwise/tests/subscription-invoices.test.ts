@@ -32,6 +32,12 @@ test("subscription invoice print view uses saved values, escapes buyer data and 
   assert.doesNotMatch(local, /IGST 18%|<script>/);
   assert.match(local, /&lt;script&gt;buyer&lt;\/script&gt;/);
   assert.match(local, /116\.82/);
+  assert.match(local, /Razorpay payment: pay_snapshot/);
+  const cashfree = renderToStaticMarkup(createElement(SubscriptionInvoicePaper, { invoice: {
+    ...invoice, paymentProvider: "cashfree", paymentId: "1453995084705707520",
+  } }));
+  assert.match(cashfree, /Cashfree payment: 1453995084705707520/);
+  assert.doesNotMatch(cashfree, /Razorpay payment/);
   const interstate = renderToStaticMarkup(createElement(SubscriptionInvoicePaper, { invoice: {
     ...invoice, placeOfSupplyStateCode: "29", buyer: { ...invoice.buyer, stateCode: "29" },
     cgstPaise: 0, sgstPaise: 0, igstPaise: 1782,

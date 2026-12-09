@@ -20,6 +20,9 @@ for (const name of ["backup.mjs", "restore.mjs", "backup-common.mjs", "cleanup-l
 }
 await cp(path.join(root, "hostinger/schema.sql"), path.join(out, "schema.sql"));
 await cp(path.join(root, "hostinger/product-catalog.sql"), path.join(out, "product-catalog.sql"));
+await cp(path.join(root, "hostinger/pro-billing.sql"), path.join(out, "pro-billing.sql"));
+await cp(path.join(root, "hostinger/cashfree-upgrade.sql"), path.join(out, "cashfree-upgrade.sql"));
+await cp(path.join(root, "hostinger/subscription-billing.sql"), path.join(out, "subscription-billing.sql"));
 await cp(path.join(root, "hostinger/README.md"), path.join(out, "README.md"));
 const source = JSON.parse(await readFile(path.join(root, "artifacts/api-server/package.json"), "utf8"));
 const workspace = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
@@ -32,7 +35,10 @@ for (const name of ["knex", "mysql2", "pg", "pino", "pino-pretty", "thread-strea
 }
 await writeFile(path.join(out, "package.json"), JSON.stringify({
   name: "billwise-hostinger", version: "1.0.0", private: true, type: "module",
-  engines: { node: ">=22" }, scripts: { start: "node dist/index.mjs", backup: "node ops/backup.mjs", "cleanup:logos": "node ops/cleanup-logos.mjs" },
+  engines: { node: ">=22" }, scripts: {
+    start: "node dist/index.mjs", backup: "node ops/backup.mjs", "cleanup:logos": "node ops/cleanup-logos.mjs",
+    "pro:reconcile": "node dist/reconcile-pro.mjs", "pro:check": "node dist/check-cashfree.mjs",
+  },
   dependencies: deps,
   // npm installs this standalone package without pnpm's workspace overrides.
   overrides: workspace.overrides,

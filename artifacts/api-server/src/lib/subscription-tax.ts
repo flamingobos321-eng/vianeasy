@@ -1,5 +1,5 @@
 import Decimal from "decimal.js";
-import { PRO_PRICING } from "@workspace/api-zod/plans";
+import { PRO_PRICING, type ProPricingTier } from "@workspace/api-zod/plans";
 import { SUBSCRIPTION_LAUNCH, SUBSCRIPTION_SELLER } from "@workspace/api-zod/subscription-billing";
 import { BillingError } from "./billing-math";
 
@@ -28,6 +28,7 @@ export function calculateSubscriptionQuote(
   cadence: "monthly" | "yearly",
   placeOfSupplyStateCode: string,
   rule?: ApprovedSubscriptionTaxRule,
+  tier: ProPricingTier = "founding",
 ) {
   if (!rule || !rule.approvalReference?.trim() || !rule.placeOfSupplyRuleReference?.trim()) {
     throw new BillingError("Subscription tax treatment requires approval before a total can be offered.", 503);
@@ -39,10 +40,16 @@ export function calculateSubscriptionQuote(
   if (cadence !== "monthly" && cadence !== "yearly") {
     throw new BillingError("Choose monthly or yearly subscription billing.");
   }
+  if (tier !== "founding" && tier !== "standard") {
+    throw new BillingError("Invalid subscription pricing tier.");
+  }
   if (!domesticStates.has(placeOfSupplyStateCode)) {
     throw new BillingError("A supported Indian place-of-supply state is required.");
   }
-  const basePaise = PRO_PRICING[cadence] * 100;
+  const baseInr = tier === "standard"
+    ? (cadence === "monthly" ? PRO_PRICING.standardMonthly : PRO_PRICING.standardYearly)
+    : PRO_PRICING[cadence];
+  const basePaise = baseInr * 100;
   const intraState = placeOfSupplyStateCode === SUBSCRIPTION_SELLER.stateCode;
   const tax = new Decimal(basePaise).mul(rule.rateBasisPoints).div(10000);
   // Independently round each applicable tax head to paise; total is their sum.

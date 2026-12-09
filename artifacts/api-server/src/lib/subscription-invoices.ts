@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { Knex } from "knex";
 import { GetSubscriptionInvoiceResponse, type SubscriptionBillingParty, type SubscriptionInvoice } from "@workspace/api-zod";
+import type { ProPricingTier } from "@workspace/api-zod/plans";
 import { SUBSCRIPTION_POLICY_VERSION, SUBSCRIPTION_SELLER, SUBSCRIPTION_TAX } from "@workspace/api-zod/subscription-billing";
 import { sql } from "../db/connection";
 import { BillingError } from "./billing-math";
@@ -11,17 +12,18 @@ type InvoiceRow = {
 };
 
 /**
- * Trusted payment adapter input ONLY. The Razorpay integration must verify the
+ * Trusted payment adapter input ONLY. The payment integration must verify the
  * captured payment, ownership, original order amount and persisted buyer/period
  * before calling. No browser-facing issuance endpoint exists.
  */
 export type CapturedSubscriptionPurchase = {
   businessId: string;
   cadence: "monthly" | "yearly";
+  pricingTier?: ProPricingTier;
   buyer: SubscriptionBillingParty;
   serviceStart: string;
   serviceEnd: string;
-  payment: { id: string; status: "captured"; amountPaise: number; currency: "INR"; capturedAt: string };
+  payment: { id: string; provider?: "razorpay" | "cashfree"; status: "captured"; amountPaise: number; currency: "INR"; capturedAt: string };
 };
 
 function instant(value: string) {
@@ -70,9 +72,9 @@ export async function issueCapturedSubscriptionInvoice(input: CapturedSubscripti
   }
   const start = instant(input.serviceStart), end = instant(input.serviceEnd);
   const captured = instant(input.payment.capturedAt);
-  if (end <= start || captured > now.getTime() || start > now.getTime() ||
+  if (end <= start || captured > now.getTime() ||
       input.payment.status !== "captured" || input.payment.currency !== "INR" ||
-      !/^pay_[A-Za-z0-9]+$/.test(input.payment.id) || input.payment.id.length > 100 ||
+      !(input.payment.provider === "cashfree" ? /^\d{1,40}$/ : /^pay_[A-Za-z0-9]+$/).test(input.payment.id) || input.payment.id.length > 100 ||
       !Number.isSafeInteger(input.payment.amountPaise)) {
     throw new BillingError("A verified captured INR payment and valid service period are required.");
   }
@@ -80,6 +82,7 @@ export async function issueCapturedSubscriptionInvoice(input: CapturedSubscripti
     businessId: input.businessId, cadence: input.cadence, buyer,
     serviceStart: new Date(start).toISOString(), serviceEnd: new Date(end).toISOString(),
     payment: { id: input.payment.id, status: input.payment.status, amountPaise: input.payment.amountPaise,
+      ...(input.payment.provider === "cashfree" ? { provider: "cashfree" } : {}),
       currency: input.payment.currency, capturedAt: new Date(captured).toISOString() },
   })).digest("hex");
 
@@ -99,7 +102,7 @@ export async function issueCapturedSubscriptionInvoice(input: CapturedSubscripti
       }
       return view(existing);
     }
-    const quote = calculateSubscriptionQuote(input.cadence, buyer.stateCode, SUBSCRIPTION_TAX);
+    const quote = calculateSubscriptionQuote(input.cadence, buyer.stateCode, SUBSCRIPTION_TAX, input.pricingTier ?? "founding");
     if (input.payment.amountPaise !== quote.totalPaise) {
       throw new BillingError("Captured payment does not match the subscription tax total.", 409);
     }
@@ -119,7 +122,7 @@ export async function issueCapturedSubscriptionInvoice(input: CapturedSubscripti
       seller: { name: SUBSCRIPTION_SELLER.legalName, address: SUBSCRIPTION_SELLER.registeredAddress,
         gstin: SUBSCRIPTION_SELLER.gstin, stateCode: SUBSCRIPTION_SELLER.stateCode },
       buyer, paymentId: input.payment.id, paymentCapturedAt: new Date(captured).toISOString(),
-      paymentProvider: "razorpay", reverseCharge: false,
+      paymentProvider: input.payment.provider ?? "razorpay", reverseCharge: false,
     });
     await trx("bw_subscription_invoices").insert({
       id: invoice.id, business_id: input.businessId, number: invoice.number, payment_id: invoice.paymentId,

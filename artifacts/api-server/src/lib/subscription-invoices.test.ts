@@ -27,7 +27,7 @@ function purchase(businessId: string, extra: Partial<CapturedSubscriptionPurchas
     businessId, cadence: "monthly",
     buyer: { name: "Subscription test buyer", address: "Test billing address, Pune 412105", stateCode: "27", gstin: null },
     serviceStart: "2026-12-07T11:00:00.000Z", serviceEnd: "2027-01-07T11:00:00.000Z",
-    payment: { id: `pay_${randomUUID().replaceAll("-", "")}`, status: "captured", currency: "INR", amountPaise: 11682, capturedAt: "2026-12-07T11:00:00.000Z" },
+    payment: { id: `pay_${randomUUID().replaceAll("-", "")}`, status: "captured", currency: "INR", amountPaise: 17582, capturedAt: "2026-12-07T11:00:00.000Z" },
     ...extra,
   };
 }
@@ -45,9 +45,9 @@ test("captured payment creates one immutable seller invoice outside customer quo
     const invoice = results[0];
     assert.match(invoice.number, /^VE2627-\d{6}$/);
     assert.ok(invoice.number.length <= 16);
-    assert.equal(invoice.totalPaise, 11682);
-    assert.equal(invoice.cgstPaise, 891);
-    assert.equal(invoice.sgstPaise, 891);
+    assert.equal(invoice.totalPaise, 17582);
+    assert.equal(invoice.cgstPaise, 1341);
+    assert.equal(invoice.sgstPaise, 1341);
     assert.equal(invoice.seller.gstin, "27ABDFV3473G1ZZ");
     assert.equal(invoice.sac, "998315");
     assert.equal(invoice.status, "paid");
@@ -70,12 +70,12 @@ test("concurrent businesses share a unique seller series; annual interstate GST 
   await withBusinesses(async ([first, second]) => {
     const one = purchase(first);
     const two = purchase(second, { cadence: "yearly", buyer: { name: "Annual buyer", address: "Test Bengaluru billing address", stateCode: "29", gstin: "29ABCDE1234F1Z5" }, serviceEnd: "2027-12-07T11:00:00.000Z" });
-    two.payment.amountPaise = 117882;
+    two.payment.amountPaise = 176882;
     const invoices = await Promise.all([one, two].map(p => issueCapturedSubscriptionInvoice(p, sql, now)));
     assert.notEqual(invoices[0].number, invoices[1].number);
-    assert.equal(invoices[1].igstPaise, 17982);
+    assert.equal(invoices[1].igstPaise, 26982);
     assert.equal(invoices[1].cgstPaise + invoices[1].sgstPaise, 0);
-    assert.equal(invoices[1].basePaise, 99900);
+    assert.equal(invoices[1].basePaise, 149900);
   });
 });
 

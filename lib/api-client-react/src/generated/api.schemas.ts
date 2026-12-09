@@ -671,6 +671,18 @@ export interface GstReturnReport {
   gstr1: GstReturnReportGstr1;
 }
 
+export interface ProPaymentVerification {
+  purchaseId: string;
+}
+
+export type ProCheckoutInputCadence = typeof ProCheckoutInputCadence[keyof typeof ProCheckoutInputCadence];
+
+
+export const ProCheckoutInputCadence = {
+  monthly: 'monthly',
+  yearly: 'yearly',
+} as const;
+
 export interface SubscriptionBillingParty {
   /**
      * @minLength 2
@@ -686,6 +698,146 @@ export interface SubscriptionBillingParty {
   stateCode: string;
   /** @nullable */
   gstin: string | null;
+}
+
+export interface ProCheckoutInput {
+  cadence: ProCheckoutInputCadence;
+  buyer: SubscriptionBillingParty;
+  /** @pattern ^[6-9]\d{9}$ */
+  customerPhone: string;
+  requestKey: string;
+  /** @maxLength 30 */
+  policyVersion: string;
+}
+
+export type ProCheckoutCurrency = typeof ProCheckoutCurrency[keyof typeof ProCheckoutCurrency];
+
+
+export const ProCheckoutCurrency = {
+  INR: 'INR',
+} as const;
+
+export type ProCheckoutCadence = typeof ProCheckoutCadence[keyof typeof ProCheckoutCadence];
+
+
+export const ProCheckoutCadence = {
+  monthly: 'monthly',
+  yearly: 'yearly',
+} as const;
+
+export type ProCheckoutMode = typeof ProCheckoutMode[keyof typeof ProCheckoutMode];
+
+
+export const ProCheckoutMode = {
+  sandbox: 'sandbox',
+  production: 'production',
+} as const;
+
+export interface ProCheckout {
+  purchaseId: string;
+  orderId: string;
+  paymentSessionId: string;
+  amountPaise: number;
+  currency: ProCheckoutCurrency;
+  cadence: ProCheckoutCadence;
+  mode: ProCheckoutMode;
+}
+
+export type ProPurchaseProvider = typeof ProPurchaseProvider[keyof typeof ProPurchaseProvider];
+
+
+export const ProPurchaseProvider = {
+  cashfree: 'cashfree',
+  razorpay: 'razorpay',
+} as const;
+
+export type ProPurchaseMode = typeof ProPurchaseMode[keyof typeof ProPurchaseMode];
+
+
+export const ProPurchaseMode = {
+  sandbox: 'sandbox',
+  production: 'production',
+} as const;
+
+export type ProPurchaseCadence = typeof ProPurchaseCadence[keyof typeof ProPurchaseCadence];
+
+
+export const ProPurchaseCadence = {
+  monthly: 'monthly',
+  yearly: 'yearly',
+} as const;
+
+export type ProPurchaseStatus = typeof ProPurchaseStatus[keyof typeof ProPurchaseStatus];
+
+
+export const ProPurchaseStatus = {
+  creating: 'creating',
+  pending: 'pending',
+  failed: 'failed',
+  paid: 'paid',
+  refunded: 'refunded',
+  expired: 'expired',
+} as const;
+
+export interface ProPurchase {
+  id: string;
+  provider: ProPurchaseProvider;
+  mode: ProPurchaseMode;
+  cadence: ProPurchaseCadence;
+  status: ProPurchaseStatus;
+  totalPaise: number;
+  createdAt: string;
+  /** @nullable */
+  serviceStart: string | null;
+  /** @nullable */
+  serviceEnd: string | null;
+  /** @nullable */
+  paymentId: string | null;
+  refundedPaise: number;
+}
+
+export type ProBillingMode = typeof ProBillingMode[keyof typeof ProBillingMode];
+
+
+export const ProBillingMode = {
+  sandbox: 'sandbox',
+  production: 'production',
+} as const;
+
+export type ProBillingStatus = typeof ProBillingStatus[keyof typeof ProBillingStatus];
+
+
+export const ProBillingStatus = {
+  free: 'free',
+  trialing: 'trialing',
+  paid: 'paid',
+  pending: 'pending',
+  failed: 'failed',
+  expired: 'expired',
+  cancelled: 'cancelled',
+  refunded: 'refunded',
+} as const;
+
+export type ProBillingPricingTier = typeof ProBillingPricingTier[keyof typeof ProBillingPricingTier];
+
+
+export const ProBillingPricingTier = {
+  founding: 'founding',
+  standard: 'standard',
+} as const;
+
+export interface ProBilling {
+  resumeInput?: ProCheckoutInput;
+  checkoutAvailable: boolean;
+  mode: ProBillingMode;
+  /** @nullable */
+  disabledReason: string | null;
+  status: ProBillingStatus;
+  /** @nullable */
+  cancelledAt: string | null;
+  policyVersion: string;
+  pricingTier: ProBillingPricingTier;
+  purchases: ProPurchase[];
 }
 
 export type SubscriptionInvoiceKind = typeof SubscriptionInvoiceKind[keyof typeof SubscriptionInvoiceKind];
@@ -722,6 +874,7 @@ export type SubscriptionInvoicePaymentProvider = typeof SubscriptionInvoicePayme
 
 export const SubscriptionInvoicePaymentProvider = {
   razorpay: 'razorpay',
+  cashfree: 'cashfree',
 } as const;
 
 export interface SubscriptionInvoice {

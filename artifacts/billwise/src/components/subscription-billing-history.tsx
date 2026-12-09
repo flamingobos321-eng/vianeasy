@@ -15,7 +15,7 @@ export default function SubscriptionBillingHistory() {
         {invoices.isLoading ? <LoadingRows /> : invoices.isError ? (
           <ErrorState message={errMsg(invoices.error)} onRetry={() => invoices.refetch()} />
         ) : !invoices.data?.length ? (
-          <p data-testid="subscription-invoices-empty" className="text-sm">No subscription purchases yet. Checkout is not available; nothing has been charged.</p>
+          <p data-testid="subscription-invoices-empty" className="text-sm">No subscription invoice is available yet. Check the Pro purchase history above; payment records may appear before a tax invoice is issued.</p>
         ) : (
           <ul className="divide-y">
             {invoices.data.map((invoice) => (

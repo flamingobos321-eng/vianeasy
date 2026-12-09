@@ -11,4 +11,5 @@ export type SubscriptionInvoicePaymentProvider = typeof SubscriptionInvoicePayme
 
 export const SubscriptionInvoicePaymentProvider = {
   razorpay: 'razorpay',
+  cashfree: 'cashfree',
 } as const;
