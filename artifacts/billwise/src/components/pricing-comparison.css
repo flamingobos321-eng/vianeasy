@@ -227,7 +227,7 @@
   font-weight: 750;
 }
 .plan-availability-copy { color: var(--price-muted); font-weight: 600; }
-.coming-soon-note {
+.pricing-checkout-note {
   display: flex;
   align-items: flex-start;
   gap: .65rem;
@@ -240,8 +240,8 @@
   font-size: .68rem;
   line-height: 1.35;
 }
-.coming-soon-note svg { width: 1rem; height: 1rem; flex: 0 0 auto; margin-top: .08rem; }
-.coming-soon-note strong { color: var(--price-blue-deep); }
+.pricing-checkout-note svg { width: 1rem; height: 1rem; flex: 0 0 auto; margin-top: .08rem; }
+.pricing-checkout-note strong { color: var(--price-blue-deep); }
 .pricing-footnote { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; padding: .65rem .15rem; color: var(--price-muted); font-size: .66rem; }
 .pricing-footnote span + span::before { content: "·"; margin-right: 1.5rem; color: hsl(211 49% 64%); }
 .pricing-usage-note {
