@@ -501,4 +501,3154 @@ export const createWorkspaceResponseOneBankBranchMax = 120;
 
 export const CreateWorkspaceResponse = zod.object({
   "name": zod.string().min(createWorkspaceResponseOneNameMin).max(createWorkspaceResponseOneNameMax),
-  "stateCode": zod.string().regex(crear#���B��B����&7W'&V�7�#���B�V�V҅�t��"uҒ��&6FV�6R#���B�V�V҅�v���F�ǒr�w�V&ǒuҒ��&��FR#���B�V�V҅�w6�F&��r�w&�GV7F���uҐ�Ґ���W��'B6��7BfW&�g�&���V�D&�G����B��&�V7B���'W&6�6T�B#���B�WV�B���Ґ��W��'B6��7BfW&�g�&���V�E&W7��6U&W7V�T��WD'W�W$��T֖��#��W��'B6��7BfW&�g�&���V�E&W7��6U&W7V�T��WD'W�W$��T�������W��'B6��7BfW&�g�&���V�E&W7��6U&W7V�T��WD'W�W$FG&W74֖��S��W��'B6��7BfW&�g�&���V�E&W7��6U&W7V�T��WD'W�W$FG&W74���#���W��'B6��7BfW&�g�&���V�E&W7��6U&W7V�T��WD'W�W%7FFT6�FU&VtW���Wr&VtW��u���G�'�Br���W��'B6��7BfW&�g�&���V�E&W7��6U&W7V�T��WD7W7F��W%���U&VtW���Wr&VtW��u�bӕ���G���Br���W��'B6��7BfW&�g�&���V�E&W7��6U&W7V�T��WE�Ɩ7�fW'6������3�����W��'B6��7BfW&�g�&���V�E&W7��6R���B��&�V7B���'&W7V�T��WB#���B��&�V7B���&6FV�6R#���B�V�V҅�v���F�ǒr�w�V&ǒuҒ��&'W�W"#���B��&�V7B���&��R#���B�7G&��r���֖�fW&�g�&���V�E&W7��6U&W7V�T��WD'W�W$��T֖�����fW&�g�&���V�E&W7��6U&W7V�T��WD'W�W$��T�����&FG&W72#���B�7G&��r���֖�fW&�g�&���V�E&W7��6U&W7V�T��WD'W�W$FG&W74֖�����fW&�g�&���V�E&W7��6U&W7V�T��WD'W�W$FG&W74�����'7FFT6�FR#���B�7G&��r���&VvW��fW&�g�&���V�E&W7��6U&W7V�T��WD'W�W%7FFT6�FU&VtW����&w7F��#���B�7G&��r����V��&�R���Ғ��&7W7F��W%���R#���B�7G&��r���&VvW��fW&�g�&���V�E&W7��6U&W7V�T��WD7W7F��W%���U&VtW����'&WVW7D�W�#���B�WV�B����'�Ɩ7�fW'6���#���B�7G&��r������fW&�g�&���V�E&W7��6U&W7V�T��WE�Ɩ7�fW'6�������Ғ��F������&6�V6��WDf��&�R#���B�&���Vₒ��&��FR#���B�V�V҅�w6�F&��r�w&�GV7F���uҒ��&F�6&�VE&V6��#���B�7G&��r����V��&�R����'7FGW2#���B�V�V҅�vg&VRr�wG&�Ɩ�rr�w�Br�wV�F��rr�vf��VBr�vW��&VBr�v6�6V��VBr�w&VgV�FVBuҒ��&6�6V��VDB#���B�7G&��r����V��&�R����'�Ɩ7�fW'6���#���B�7G&��r����'&�6��uF�W"#���B�V�V҅�vf�V�F��rr�w7F�F&BuҒ��'W&6�6W2#���B�'&����B��&�V7B���&�B#���B�7G&��r����'&�f�FW"#���B�V�V҅�v66�g&VRr�w&��'�uҒ��&��FR#���B�V�V҅�w6�F&��r�w&�GV7F���uҒ��&6FV�6R#���B�V�V҅�v���F�ǒr�w�V&ǒuҒ��'7FGW2#���B�V�V҅�v7&VF��rr�wV�F��rr�vf��VBr�w�Br�w&VgV�FVBr�vW��&VBuҒ��'F�F��6R#���B��B����&7&VFVDB#���B�7G&��r����'6W'f�6U7F'B#���B�7G&��r����V��&�R����'6W'f�6TV�B#���B�7G&��r����V��&�R����'��V�D�B#���B�7G&��r����V��&�R����'&VgV�FVE�6R#���B��B���Ғ��Ґ���W��'B6��7B&V6��6��U&�&��Ɩ�u&W7��6U&W7V�T��WD'W�W$��T֖��#��W��'B6��7B&V6��6��U&�&��Ɩ�u&W7��6U&W7V�T��WD'W�W$��T�������W��'B6��7B&V6��6��U&�&��Ɩ�u&W7��6U&W7V�T��WD'W�W$FG&W74֖��S��W��'B6��7B&V6��6��U&�&��Ɩ�u&W7��6U&W7V�T��WD'W�W$FG&W74���#���W��'B6��7B&V6��6��U&�&��Ɩ�u&W7��6U&W7V�T��WD'W�W%7FFT6�FU&VtW���Wr&VtW��u���G�'�Br���W��'B6��7B&V6��6��U&�&��Ɩ�u&W7��6U&W7V�T��WD7W7F��W%���U&VtW���Wr&VtW��u�bӕ���G���Br���W��'B6��7B&V6��6��U&�&��Ɩ�u&W7��6U&W7V�T��WE�Ɩ7�fW'6������3�����W��'B6��7B&V6��6��U&�&��Ɩ�u&W7��6R���B��&�V7B���'&W7V�T��WB#���B��&�V7B���&6FV�6R#���B�V�V҅�v���F�ǒr�w�V&ǒuҒ��&'W�W"#���B��&�V7B���&��R#���B�7G&��r���֖�&V6��6��U&�&��Ɩ�u&W7��6U&W7V�T��WD'W�W$��T֖�����&V6��6��U&�&��Ɩ�u&W7��6U&W7V�T��WD'W�W$��T�����&FG&W72#���B�7G&��r���֖�&V6��6��U&�&��Ɩ�u&W7��6U&W7V�T��WD'W�W$FG&W74֖�����&V6��6��U&�&��Ɩ�u&W7��6U&W7V�T��WD'W�W$FG&W74�����'7FFT6�FR#���B�7G&��r���&VvW��&V6��6��U&�&��Ɩ�u&W7��6U&W7V�T��WD'W�W%7FFT6�FU&VtW����&w7F��#���B�7G&��r����V��&�R���Ғ��&7W7F��W%���R#���B�7G&��r���&VvW��&V6��6��U&�&��Ɩ�u&W7��6U&W7V�T��WD7W7F��W%���U&VtW����'&WVW7D�W�#���B�WV�B����'�Ɩ7�fW'6���#���B�7G&��r������&V6��6��U&�&��Ɩ�u&W7��6U&W7V�T��WE�Ɩ7�fW'6�������Ғ��F������&6�V6��WDf��&�R#���B�&���Vₒ��&��FR#���B�V�V҅�w6�F&��r�w&�GV7F���uҒ��&F�6&�VE&V6��#���B�7G&��r����V��&�R����'7FGW2#���B�V�V҅�vg&VRr�wG&�Ɩ�rr�w�Br�wV�F��rr�vf��VBr�vW��&VBr�v6�6V��VBr�w&VgV�FVBuҒ��&6�6V��VDB#���B�7G&��r����V��&�R����'�Ɩ7�fW'6���#���B�7G&��r����'&�6��uF�W"#���B�V�V҅�vf�V�F��rr�w7F�F&BuҒ��'W&6�6W2#���B�'&����B��&�V7B���&�B#���B�7G&��r����'&�f�FW"#���B�V�V҅�v66�g&VRr�w&��'�uҒ��&��FR#���B�V�V҅�w6�F&��r�w&�GV7F���uҒ��&6FV�6R#���B�V�V҅�v���F�ǒr�w�V&ǒuҒ��'7FGW2#���B�V�V҅�v7&VF��rr�wV�F��rr�vf��VBr�w�Br�w&VgV�FVBr�vW��&VBuҒ��'F�F��6R#���B��B����&7&VFVDB#���B�7G&��r����'6W'f�6U7F'B#���B�7G&��r����V��&�R����'6W'f�6TV�B#���B�7G&��r����V��&�R����'��V�D�B#���B�7G&��r����V��&�R����'&VgV�FVE�6R#���B��B���Ғ��Ґ���W��'B6��7B6�6V�&�&V�Wv�&W7��6U&W7V�T��WD'W�W$��T֖��#��W��'B6��7B6�6V�&�&V�Wv�&W7��6U&W7V�T��WD'W�W$��T�������W��'B6��7B6�6V�&�&V�Wv�&W7��6U&W7V�T��WD'W�W$FG&W74֖��S��W��'B6��7B6�6V�&�&V�Wv�&W7��6U&W7V�T��WD'W�W$FG&W74���#���W��'B6��7B6�6V�&�&V�Wv�&W7��6U&W7V�T��WD'W�W%7FFT6�FU&VtW���Wr&VtW��u���G�'�Br���W��'B6��7B6�6V�&�&V�Wv�&W7��6U&W7V�T��WD7W7F��W%���U&VtW���Wr&VtW��u�bӕ���G���Br���W��'B6��7B6�6V�&�&V�Wv�&W7��6U&W7V�T��WE�Ɩ7�fW'6������3�����W��'B6��7B6�6V�&�&V�Wv�&W7��6R���B��&�V7B���'&W7V�T��WB#���B��&�V7B���&6FV�6R#���B�V�V҅�v���F�ǒr�w�V&ǒuҒ��&'W�W"#���B��&�V7B���&��R#���B�7G&��r���֖�6�6V�&�&V�Wv�&W7��6U&W7V�T��WD'W�W$��T֖�����6�6V�&�&V�Wv�&W7��6U&W7V�T��WD'W�W$��T�����&FG&W72#���B�7G&��r���֖�6�6V�&�&V�Wv�&W7��6U&W7V�T��WD'W�W$FG&W74֖�����6�6V�&�&V�Wv�&W7��6U&W7V�T��WD'W�W$FG&W74�����'7FFT6�FR#���B�7G&��r���&VvW��6�6V�&�&V�Wv�&W7��6U&W7V�T��WD'W�W%7FFT6�FU&VtW����&w7F��#���B�7G&��r����V��&�R���Ғ��&7W7F��W%���R#���B�7G&��r���&VvW��6�6V�&�&V�Wv�&W7��6U&W7V�T��WD7W7F��W%���U&VtW����'&WVW7D�W�#���B�WV�B����'�Ɩ7�fW'6���#���B�7G&��r������6�6V�&�&V�Wv�&W7��6U&W7V�T��WE�Ɩ7�fW'6�������Ғ��F������&6�V6��WDf��&�R#���B�&���Vₒ��&��FR#���B�V�V҅�w6�F&��r�w&�GV7F���uҒ��&F�6&�VE&V6��#���B�7G&��r����V��&�R����'7FGW2#���B�V�V҅�vg&VRr�wG&�Ɩ�rr�w�Br�wV�F��rr�vf��VBr�vW��&VBr�v6�6V��VBr�w&VgV�FVBuҒ��&6�6V��VDB#���B�7G&��r����V��&�R����'�Ɩ7�fW'6���#���B�7G&��r����'&�6��uF�W"#���B�V�V҅�vf�V�F��rr�w7F�F&BuҒ��'W&6�6W2#���B�'&����B��&�V7B���&�B#���B�7G&��r����'&�f�FW"#���B�V�V҅�v66�g&VRr�w&��'�uҒ��&��FR#���B�V�V҅�w6�F&��r�w&�GV7F���uҒ��&6FV�6R#���B�V�V҅�v���F�ǒr�w�V&ǒuҒ��'7FGW2#���B�V�V҅�v7&VF��rr�wV�F��rr�vf��VBr�w�Br�w&VgV�FVBr�vW��&VBuҒ��'F�F��6R#���B��B����&7&VFVDB#���B�7G&��r����'6W'f�6U7F'B#���B�7G&��r����V��&�R����'6W'f�6TV�B#���B�7G&��r����V��&�R����'��V�D�B#���B�7G&��r����V��&�R����'&VgV�FVE�6R#���B��B���Ғ��Ґ���򢠢�&r&�G���2WF�V�F�6FVB��WfW"W6W2'&�w6W"�"6�W&��FV�F�G����W��'B6��7B&V6V�fT66�g&VTWfV�E&W7��6R���B��&�V7B���'7V66W72#���B�&���Vₐ�Ґ���W��'B6��7BƗ7E7V'67&�F����f��6W5&W7��6T�V�&W$���c���W��'B6��7BƗ7E7V'67&�F����f��6W5&W7��6U6V��W$��T֖��#��W��'B6��7BƗ7E7V'67&�F����f��6W5&W7��6U6V��W$��T�������W��'B6��7BƗ7E7V'67&�F����f��6W5&W7��6U6V��W$FG&W74֖��S��W��'B6��7BƗ7E7V'67&�F����f��6W5&W7��6U6V��W$FG&W74���#���W��'B6��7BƗ7E7V'67&�F����f��6W5&W7��6U6V��W%7FFT6�FU&VtW���Wr&VtW��u���G�'�Br���W��'B6��7BƗ7E7V'67&�F����f��6W5&W7��6T'W�W$��T֖��#��W��'B6��7BƗ7E7V'67&�F����f��6W5&W7��6T'W�W$��T�������W��'B6��7BƗ7E7V'67&�F����f��6W5&W7��6T'W�W$FG&W74֖��S��W��'B6��7BƗ7E7V'67&�F����f��6W5&W7��6T'W�W$FG&W74���#���W��'B6��7BƗ7E7V'67&�F����f��6W5&W7��6T'W�W%7FFT6�FU&VtW���Wr&VtW��u���G�'�Br����W��'B6��7BƗ7E7V'67&�F����f��6W5&W7��6T6w7E�6T֖�����W��'B6��7BƗ7E7V'67&�F����f��6W5&W7��6U6w7E�6T֖�����W��'B6��7BƗ7E7V'67&�F����f��6W5&W7��6T�w7E�6T֖�����W��'B6��7BƗ7E7V'67&�F����f��6W5&W7��6UF��6T֖��������W��'B6��7BƗ7E7V'67&�F����f��6W5&W7��6T�FV����B��&�V7B���&�B#���B�7G&��r����&�V�&W"#���B�7G&��r������Ɨ7E7V'67&�F����f��6W5&W7��6T�V�&W$�����&�77VVD��#���B�7G&��r����&�77VVDB#���B�7G&��r����'6W'f�6U7F'B#���B�7G&��r����'6W'f�6TV�B#���B�7G&��r����&���B#���B�V�V҅�wF����f��6RuҒ��'7FGW2#���B�V�V҅�w�BuҒ��&7W'&V�7�#���B�V�V҅�t��"uҒ��'�Ɩ7�fW'6���#���B�7G&��r����'6V��W"#���B��&�V7B���&��R#���B�7G&��r���֖�Ɨ7E7V'67&�F����f��6W5&W7��6U6V��W$��T֖�����Ɨ7E7V'67&�F����f��6W5&W7��6U6V��W$��T�����&FG&W72#���B�7G&��r���֖�Ɨ7E7V'67&�F����f��6W5&W7��6U6V��W$FG&W74֖�����Ɨ7E7V'67&�F����f��6W5&W7��6U6V��W$FG&W74�����'7FFT6�FR#���B�7G&��r���&VvW��Ɨ7E7V'67&�F����f��6W5&W7��6U6V��W%7FFT6�FU&VtW����&w7F��#���B�7G&��r����V��&�R���Ғ��&'W�W"#���B��&�V7B���&��R#���B�7G&��r���֖�Ɨ7E7V'67&�F����f��6W5&W7��6T'W�W$��T֖�����Ɨ7E7V'67&�F����f��6W5&W7��6T'W�W$��T�����&FG&W72#���B�7G&��r���֖�Ɨ7E7V'67&�F����f��6W5&W7��6T'W�W$FG&W74֖�����Ɨ7E7V'67&�F����f��6W5&W7��6T'W�W$FG&W74�����'7FFT6�FR#���B�7G&��r���&VvW��Ɨ7E7V'67&�F����f��6W5&W7��6T'W�W%7FFT6�FU&VtW����&w7F��#���B�7G&��r����V��&�R���Ғ��&6FV�6R#���B�V�V҅�v���F�ǒr�w�V&ǒuҒ��&&6U�6R#���B��B���֖����&6w7E�6R#���B��B���֖�Ɨ7E7V'67&�F����f��6W5&W7��6T6w7E�6T֖���'6w7E�6R#���B��B���֖�Ɨ7E7V'67&�F����f��6W5&W7��6U6w7E�6T֖���&�w7E�6R#���B��B���֖�Ɨ7E7V'67&�F����f��6W5&W7��6T�w7E�6T֖���'F��6R#���B��B���֖�Ɨ7E7V'67&�F����f��6W5&W7��6UF��6T֖���'F�F��6R#���B��B���֖����'&FT&6�5���G2#���B��B����'62#���B�7G&��r����'�6T�e7WǕ7FFT6�FR#���B�7G&��r����'��V�D�B#���B�7G&��r����'��V�D6GW&VDB#���B�7G&��r����'��V�E&�f�FW"#���B�V�V҅�w&��'�r�v66�g&VRuҒ��'&WfW'6T6�&vR#���B�&���Vₒ��&6�7V�F���fW'6���#���B��B���Ґ�W��'B6��7BƗ7E7V'67&�F����f��6W5&W7��6R���B�'&��Ɨ7E7V'67&�F����f��6W5&W7��6T�FVҐ���W��'B6��7BvWE7V'67&�F����f��6U&�2���B��&�V7B���&�B#���B�6�W&6R�7G&��r���Ґ��W��'B6��7BvWE7V'67&�F����f��6U&W7��6T�V�&W$���c���W��'B6��7BvWE7V'67&�F����f��6U&W7��6U6V��W$��T֖��#��W��'B6��7BvWE7V'67&�F����f��6U&W7��6U6V��W$��T�������W��'B6��7BvWE7V'67&�F����f��6U&W7��6U6V��W$FG&W74֖��S��W��'B6��7BvWE7V'67&�F����f��6U&W7��6U6V��W$FG&W74���#���W��'B6��7BvWE7V'67&�F����f��6U&W7��6U6V��W%7FFT6�FU&VtW���Wr&VtW��u���G�'�Br���W��'B6��7BvWE7V'67&�F����f��6U&W7��6T'W�W$��T֖��#��W��'B6��7BvWE7V'67&�F����f��6U&W7��6T'W�W$��T�������W��'B6��7BvWE7V'67&�F����f��6U&W7��6T'W�W$FG&W74֖��S��W��'B6��7BvWE7V'67&�F����f��6U&W7��6T'W�W$FG&W74���#���W��'B6��7BvWE7V'67&�F����f��6U&W7��6T'W�W%7FFT6�FU&VtW���Wr&VtW��u���G�'�Br����W��'B6��7BvWE7V'67&�F����f��6U&W7��6T6w7E�6T֖�����W��'B6��7BvWE7V'67&�F����f��6U&W7��6U6w7E�6T֖�����W��'B6��7BvWE7V'67&�F����f��6U&W7��6T�w7E�6T֖�����W��'B6��7BvWE7V'67&�F����f��6U&W7��6UF��6T֖��������W��'B6��7BvWE7V'67&�F����f��6U&W7��6R���B��&�V7B���&�B#���B�7G&��r����&�V�&W"#���B�7G&��r������vWE7V'67&�F����f��6U&W7��6T�V�&W$�����&�77VVD��#���B�7G&��r����&�77VVDB#���B�7G&��r����'6W'f�6U7F'B#���B�7G&��r����'6W'f�6TV�B#���B�7G&��r����&���B#���B�V�V҅�wF����f��6RuҒ��'7FGW2#���B�V�V҅�w�BuҒ��&7W'&V�7�#���B�V�V҅�t��"uҒ��'�Ɩ7�fW'6���#���B�7G&��r����'6V��W"#���B��&�V7B���&��R#���B�7G&��r���֖�vWE7V'67&�F����f��6U&W7��6U6V��W$��T֖�����vWE7V'67&�F����f��6U&W7��6U6V��W$��T�����&FG&W72#���B�7G&��r���֖�vWE7V'67&�F����f��6U&W7��6U6V��W$FG&W74֖�����vWE7V'67&�F����f��6U&W7��6U6V��W$FG&W74�����'7FFT6�FR#���B�7G&��r���&VvW��vWE7V'67&�F����f��6U&W7��6U6V��W%7FFT6�FU&VtW����&w7F��#���B�7G&��r����V��&�R���Ғ��&'W�W"#���B��&�V7B���&��R#���B�7G&��r���֖�vWE7V'67&�F����f��6U&W7��6T'W�W$��T֖�����vWE7V'67&�F����f��6U&W7��6T'W�W$��T�����&FG&W72#���B�7G&��r���֖�vWE7V'67&�F����f��6U&W7��6T'W�W$FG&W74֖�����vWE7V'67&�F����f��6U&W7��6T'W�W$FG&W74�����'7FFT6�FR#���B�7G&��r���&VvW��vWE7V'67&�F����f��6U&W7��6T'W�W%7FFT6�FU&VtW����&w7F��#���B�7G&��r����V��&�R���Ғ��&6FV�6R#���B�V�V҅�v���F�ǒr�w�V&ǒuҒ��&&6U�6R#���B��B���֖����&6w7E�6R#���B��B���֖�vWE7V'67&�F����f��6U&W7��6T6w7E�6T֖���'6w7E�6R#���B��B���֖�vWE7V'67&�F����f��6U&W7��6U6w7E�6T֖���&�w7E�6R#���B��B���֖�vWE7V'67&�F����f��6U&W7��6T�w7E�6T֖���'F��6R#���B��B���֖�vWE7V'67&�F����f��6U&W7��6UF��6T֖���'F�F��6R#���B��B���֖����'&FT&6�5���G2#���B��B����'62#���B�7G&��r����'�6T�e7WǕ7FFT6�FR#���B�7G&��r����'��V�D�B#���B�7G&��r����'��V�D6GW&VDB#���B�7G&��r����'��V�E&�f�FW"#���B�V�V҅�w&��'�r�v66�g&VRuҒ��'&WfW'6T6�&vR#���B�&���Vₒ��&6�7V�F���fW'6���#���B��B���Ґ���W��'B6��7BvWEV&Ɩ4F�7V�V�E&�2���B��&�V7B���'F��V�#���B�6�W&6R�7G&��r���Ґ��W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��TFFU&VtW���Wr&VtW��u���G�G����G�'����G�'�Br���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��TGVTFFU&VtW���Wr&VtW��u���G�G����G�'����G�'�Br���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FV���T�������W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FVԇ6��������W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FV�V�D���c���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FV�F�66�V�EW&6V�D֖����W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FV�F�66�V�EW&6V�D������W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FV�V�F�G�W�6�W6�fT֖����W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FV�V�F�G�������W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FV�&FT֖����W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FV�&FT������W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FV�w7E&FT֖����W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FV�w7E&FT������W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4������W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T��FW4���#���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��U�6T�e7Wǔ���#���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��TFVƗfW'���T���#���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��TFVƗfW'�FG&W74���S���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��TFVƗfW'�7FFT6�FT���#���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��U��V�EFW&�4������W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��TFVƗfW'�FW&�4������W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��TWF��&�6VE6�v�F�'�������W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��U6�v�F�'�FW6�v�F���������W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T��F����V�D֖�����W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�EGv���V�G4�FV���T��V�DW�6�W6�fT֖�����W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�EGv���V�G4�FV���TFFU&VtW���Wr&VtW��u���G�G����G�'����G�'�Br���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�EGv���V�G4�FV���T��FT���S���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��T��T֖��#��W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��T��T���#���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��U7FFT6�FU&VtW���Wr&VtW��u���G�'�Br���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��TV������S���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��U���T���S���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��Tw7F�����S���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��TFG&W74���S���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��UW��D������W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��T&�66�V�D���FW$���#���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��T&���T���#���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��T&�66�V�D�V�&W$���C����W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��T&�66�V�D�V�&W%&VtW���Wr&VtW��u�զףӒ�ҢBr���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��T&洖g64�������W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��T&洖g65&VtW���Wr&VtW��uⅴզץ׳G��զףӕ׳gғ�Br���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��T&�'&�6����#���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T7W7F��W$��T֖��#��W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T7W7F��W$��T���#���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T7W7F��W$V������S���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T7W7F��W%���T���S���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T7W7F��W$w7F�����S���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T7W7F��W$FG&W74���S���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T7W7F��W%7FFT6�FT���#���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T7W7F��W%6����t��T���#���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T7W7F��W%6����tFG&W74���S���W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6T7W7F��W%6����u7FFT6�FT���#�����W��'B6��7BvWEV&Ɩ4F�7V�V�E&W7��6R���B��&�V7B���&F�7V�V�B#���B��&�V7B���'FV��FR#���B�V�V҅�w7F�F&Br�v6�76�2r�v6��7BuҒ��F������&���B#���B�V�V҅�v��f��6Rr�wV�FF���r�v7&VF�E���FRuҒ��&7W7F��W$�B#���B�7G&��r����&FFR#���B�7G&��r���&VvW��vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��TFFU&VtW����&GVTFFR#���B�7G&��r���&VvW��vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��TGVTFFU&VtW����'F�G�R#���B�V�V҅�w6�U�7FFRr�v��FW'7FFRr�v���w7BuҒ��&��6�W6�fR#���B�&���Vₒ��&�FV�2#���B�'&����B��&�V7B���&��R#���B�7G&��r���֖������vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FV���T�����&�6�#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FVԇ6������F������&���B#���B�V�V҅�vv��G2r�w6W'f�6Rr�v6�&vRuҒ��F������'V�B#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FV�V�D�����F������'F�&VfW&V�6R#���B�V�V҅�wF�&�Rr�v����F�&�Rr�v�WE��e�66�Rr�v����w7E�7WǒuҒ��F������&F�66�V�EW&6V�B#���B��V�&W"���֖�vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FV�F�66�V�EW&6V�D֖�����vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FV�F�66�V�EW&6V�D�����F������'V�F�G�#���B��V�&W"���wB�vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FV�V�F�G�W�6�W6�fT֖�����vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FV�V�F�G������'&FR#���B��V�&W"���֖�vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FV�&FT֖�����vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FV�&FT�����&w7E&FR#���B��V�&W"���֖�vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FV�w7E&FT֖�����vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�FV�w7E&FT����Ғ��֖������vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T�FV�4�����&��FW2#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T��FW4�����F������'�6T�e7Wǒ#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��U�6T�e7Wǔ�����F������&FVƗfW'�F�ffW&V�B#���B�&���Vₒ��F������&FVƗfW'���R#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��TFVƗfW'���T�����F������&FVƗfW'�FG&W72#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��TFVƗfW'�FG&W74�����F������&FVƗfW'�7FFT6�FR#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��TFVƗfW'�7FFT6�FT�����F������'&WfW'6T6�&vR#���B�&���Vₒ��F������&�6�&WV�&V�V�B#���B�V�V҅�vf�W%�F�v�Br�w6���F�v�Br�v#&5�W�V�BuҒ��F������'��V�EFW&�2#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��U��V�EFW&�4�����F������&FVƗfW'�FW&�2#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��TFVƗfW'�FW&�4�����F������&WF��&�6VE6�v�F�'�#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��TWF��&�6VE6�v�F�'������F������'6�v�F�'�FW6�v�F���#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��U6�v�F�'�FW6�v�F��������F������&��F����V�B#���B��V�&W"���֖�vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�D��T��F����V�D֖���F������'��V�D��FR#���B�V�V҅�v66�r�wW�r�v&�r�v�F�W"uҒ��F�����Ғ��B���B��&�V7B���'&W6V�FF���#���B��&�V7B���'fW'6���#���B�ƗFW&���'FV��FR#���B�V�V҅�w7F�F&Br�v6�76�2r�v6��7BuҒ��'6��tGG&�'WF���#���B�&���Vₐ�Ғ��F������&6�7V�F���fW'6���#���B��B����F������&Ɩ�UF�F�2#���B�'&����B��&�V7B���&w&�74��V�B#���B��V�&W"����&F�66�V�D��V�B#���B��V�&W"����'F�&�T��V�B#���B��V�&W"����&6w7B#���B��V�&W"����'6w7B#���B��V�&W"����&�w7B#���B��V�&W"����'F�F�#���B��V�&W"���Ғ���F������&F�66�V�EF�F�#���B��V�&W"����F������'7FFUF��&V�#���B�V�V҅�u4u5Br�uUDu5BuҒ��F������&F�7V�V�D6�72#���B�V�V҅�wF����f��6Rr�v&�����e�7Wǒr�v��f��6U�7V��&�����e�7Wǒr�v6���W&6�����f��6Rr�wV�FF���r�v7&VF�E���FRuҒ��F������&�B#���B�7G&��r����&�V�&W"#���B�7G&��r����&7W7F��W$��R#���B�7G&��r����'7FGW2#���B�V�V҅�wV��Br�w'E��Br�w�Br�v�fW&GVRr�v�V�r�v��f��6VBr�v6�6V��VBr�v�77VVBr�v7&VF�FVBuҒ��'7V'F�F�#���B��V�&W"����&6w7B#���B��V�&W"����'6w7B#���B��V�&W"����&�w7B#���B��V�&W"����'F�F�#���B��V�&W"����'�B#���B��V�&W"����&&��6R#���B��V�&W"����&7&VF�FVB#���B��V�&W"����F������'6�W&6TF�7V�V�D�B#���B�7G&��r����V�Ɨ6�����'6�W&6TF�7V�V�D�V�&W"#���B�7G&��r����V�Ɨ6�����&7&VF�E&V6��#���B�7G&��r����F������'F��V�#���B�7G&��r����&6��fW'FVD�B#���B�7G&��r����V�Ɨ6�����'6V�DB#���B�7G&��r����V�Ɨ6�����'��V�G2#���B�'&����B��&�V7B���&��V�B#���B��V�&W"���wB�vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�EGv���V�G4�FV���T��V�DW�6�W6�fT֖���&��FR#���B�V�V҅�v66�r�wW�r�v&�r�v�F�W"uҒ��&FFR#���B�7G&��r���&VvW��vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�EGv���V�G4�FV���TFFU&VtW����&��FR#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6TF�7V�V�EGv���V�G4�FV���T��FT�����F�����Ғ��B���B��&�V7B���&�B#���B�7G&��r���Ғ���Ғ���&'W6��W72#���B��&�V7B���&��R#���B�7G&��r���֖�vWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��T��T֖�����vWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��T��T�����'7FFT6�FR#���B�7G&��r���&VvW��vWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��U7FFT6�FU&VtW����&V���#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��TV��������F������'���R#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��U���T�����F������&w7E&Vv�7G&F���G�R#���B�V�V҅�w&VwV�"r�v6���6�F���r�wV�&Vv�7FW&VBuҒ��F������&w7F��#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��Tw7F�������F������&FG&W72#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��TFG&W74�����F������'W��B#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��UW��D�����F������&&�66�V�D���FW"#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��T&�66�V�D���FW$�����F������&&���R#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��T&���T�����F������&&�66�V�D�V�&W"#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��T&�66�V�D�V�&W$����&VvW��vWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��T&�66�V�D�V�&W%&VtW����F������&&洖g62#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��T&洖g64����&VvW��vWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��T&洖g65&VtW����F������&&�'&�6�#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6T'W6��W74��T&�'&�6������F�����Ғ��B���B��&�V7B���&�B#���B�7G&��r����&��v�W&�#���B�7G&��r����V�Ɨ6�����'��#���B�V�V҅�vg&VRr�w&�uҒ��&7&VFVDB#���B�7G&��r���Ғ���&7W7F��W"#���B��&�V7B���&��R#���B�7G&��r���֖�vWEV&Ɩ4F�7V�V�E&W7��6T7W7F��W$��T֖�����vWEV&Ɩ4F�7V�V�E&W7��6T7W7F��W$��T�����&V���#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6T7W7F��W$V��������F������'���R#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6T7W7F��W%���T�����F������&w7EG&VF�V�B#���B�V�V҅�w&Vv�7FW&VE�&VwV�"r�w&Vv�7FW&VE�6���6�F���r�wV�&Vv�7FW&VBr�v6��7V�W"uҒ��F������&w7F��#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6T7W7F��W$w7F�������F������&FG&W72#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6T7W7F��W$FG&W74�����F������'7FFT6�FR#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6T7W7F��W%7FFT6�FT�����F������&FVfV�E��V�EFW&�2#���B�V�V҅�rr�vGVU����&V6V�Br�v�WE�rr�v�WE�Rr�v�WE�3uҒ��F������'6����t��R#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6T7W7F��W%6����t��T�����F������'6����tFG&W72#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6T7W7F��W%6����tFG&W74�����F������'6����u7FFT6�FR#���B�7G&��r������vWEV&Ɩ4F�7V�V�E&W7��6T7W7F��W%6����u7FFT6�FT�����F�����Ґ�Ґ��
+  "stateCode": zod.string().regex(createWorkspaceResponseOneStateCodeRegExp),
+  "email": zod.string().max(createWorkspaceResponseOneEmailMax).optional(),
+  "phone": zod.string().max(createWorkspaceResponseOnePhoneMax).optional(),
+  "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
+  "gstin": zod.string().max(createWorkspaceResponseOneGstinMax).optional(),
+  "address": zod.string().max(createWorkspaceResponseOneAddressMax).optional(),
+  "upiId": zod.string().max(createWorkspaceResponseOneUpiIdMax).optional(),
+  "bankAccountHolder": zod.string().max(createWorkspaceResponseOneBankAccountHolderMax).optional(),
+  "bankName": zod.string().max(createWorkspaceResponseOneBankNameMax).optional(),
+  "bankAccountNumber": zod.string().max(createWorkspaceResponseOneBankAccountNumberMax).regex(createWorkspaceResponseOneBankAccountNumberRegExp).optional(),
+  "bankIfsc": zod.string().max(createWorkspaceResponseOneBankIfscMax).regex(createWorkspaceResponseOneBankIfscRegExp).optional(),
+  "bankBranch": zod.string().max(createWorkspaceResponseOneBankBranchMax).optional()
+}).and(zod.object({
+  "id": zod.string(),
+  "logoUrl": zod.string().nullish(),
+  "plan": zod.enum(['free', 'pro']),
+  "createdAt": zod.string()
+}))
+
+
+export const updateWorkspaceBodyNameMin = 2;
+export const updateWorkspaceBodyNameMax = 120;
+
+export const updateWorkspaceBodyStateCodeRegExp = new RegExp('^\\d{2}$');
+export const updateWorkspaceBodyEmailMax = 150;
+
+export const updateWorkspaceBodyPhoneMax = 15;
+
+export const updateWorkspaceBodyGstinMax = 15;
+
+export const updateWorkspaceBodyAddressMax = 500;
+
+export const updateWorkspaceBodyUpiIdMax = 100;
+
+export const updateWorkspaceBodyBankAccountHolderMax = 120;
+
+export const updateWorkspaceBodyBankNameMax = 120;
+
+export const updateWorkspaceBodyBankAccountNumberMax = 40;
+
+
+export const updateWorkspaceBodyBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
+export const updateWorkspaceBodyBankIfscMax = 11;
+
+
+export const updateWorkspaceBodyBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
+export const updateWorkspaceBodyBankBranchMax = 120;
+
+
+
+export const UpdateWorkspaceBody = zod.object({
+  "name": zod.string().min(updateWorkspaceBodyNameMin).max(updateWorkspaceBodyNameMax),
+  "stateCode": zod.string().regex(updateWorkspaceBodyStateCodeRegExp),
+  "email": zod.string().max(updateWorkspaceBodyEmailMax).optional(),
+  "phone": zod.string().max(updateWorkspaceBodyPhoneMax).optional(),
+  "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
+  "gstin": zod.string().max(updateWorkspaceBodyGstinMax).optional(),
+  "address": zod.string().max(updateWorkspaceBodyAddressMax).optional(),
+  "upiId": zod.string().max(updateWorkspaceBodyUpiIdMax).optional(),
+  "bankAccountHolder": zod.string().max(updateWorkspaceBodyBankAccountHolderMax).optional(),
+  "bankName": zod.string().max(updateWorkspaceBodyBankNameMax).optional(),
+  "bankAccountNumber": zod.string().max(updateWorkspaceBodyBankAccountNumberMax).regex(updateWorkspaceBodyBankAccountNumberRegExp).optional(),
+  "bankIfsc": zod.string().max(updateWorkspaceBodyBankIfscMax).regex(updateWorkspaceBodyBankIfscRegExp).optional(),
+  "bankBranch": zod.string().max(updateWorkspaceBodyBankBranchMax).optional()
+})
+
+export const updateWorkspaceResponseOneNameMin = 2;
+export const updateWorkspaceResponseOneNameMax = 120;
+
+export const updateWorkspaceResponseOneStateCodeRegExp = new RegExp('^\\d{2}$');
+export const updateWorkspaceResponseOneEmailMax = 150;
+
+export const updateWorkspaceResponseOnePhoneMax = 15;
+
+export const updateWorkspaceResponseOneGstinMax = 15;
+
+export const updateWorkspaceResponseOneAddressMax = 500;
+
+export const updateWorkspaceResponseOneUpiIdMax = 100;
+
+export const updateWorkspaceResponseOneBankAccountHolderMax = 120;
+
+export const updateWorkspaceResponseOneBankNameMax = 120;
+
+export const updateWorkspaceResponseOneBankAccountNumberMax = 40;
+
+
+export const updateWorkspaceResponseOneBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
+export const updateWorkspaceResponseOneBankIfscMax = 11;
+
+
+export const updateWorkspaceResponseOneBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
+export const updateWorkspaceResponseOneBankBranchMax = 120;
+
+
+
+export const UpdateWorkspaceResponse = zod.object({
+  "name": zod.string().min(updateWorkspaceResponseOneNameMin).max(updateWorkspaceResponseOneNameMax),
+  "stateCode": zod.string().regex(updateWorkspaceResponseOneStateCodeRegExp),
+  "email": zod.string().max(updateWorkspaceResponseOneEmailMax).optional(),
+  "phone": zod.string().max(updateWorkspaceResponseOnePhoneMax).optional(),
+  "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
+  "gstin": zod.string().max(updateWorkspaceResponseOneGstinMax).optional(),
+  "address": zod.string().max(updateWorkspaceResponseOneAddressMax).optional(),
+  "upiId": zod.string().max(updateWorkspaceResponseOneUpiIdMax).optional(),
+  "bankAccountHolder": zod.string().max(updateWorkspaceResponseOneBankAccountHolderMax).optional(),
+  "bankName": zod.string().max(updateWorkspaceResponseOneBankNameMax).optional(),
+  "bankAccountNumber": zod.string().max(updateWorkspaceResponseOneBankAccountNumberMax).regex(updateWorkspaceResponseOneBankAccountNumberRegExp).optional(),
+  "bankIfsc": zod.string().max(updateWorkspaceResponseOneBankIfscMax).regex(updateWorkspaceResponseOneBankIfscRegExp).optional(),
+  "bankBranch": zod.string().max(updateWorkspaceResponseOneBankBranchMax).optional()
+}).and(zod.object({
+  "id": zod.string(),
+  "logoUrl": zod.string().nullish(),
+  "plan": zod.enum(['free', 'pro']),
+  "createdAt": zod.string()
+}))
+
+
+export const requestBusinessLogoUploadBodyNameMax = 200;
+
+export const requestBusinessLogoUploadBodySizeMax = 2097152;
+
+
+
+export const RequestBusinessLogoUploadBody = zod.object({
+  "name": zod.string().min(1).max(requestBusinessLogoUploadBodyNameMax),
+  "size": zod.int().min(1).max(requestBusinessLogoUploadBodySizeMax),
+  "contentType": zod.enum(['image/png', 'image/jpeg', 'image/webp'])
+})
+
+export const RequestBusinessLogoUploadResponse = zod.object({
+  "uploadId": zod.string(),
+  "uploadUrl": zod.string()
+})
+
+
+export const saveBusinessLogoBodyUploadIdRegExp = new RegExp('^[a-f0-9]{32}$');
+
+
+export const SaveBusinessLogoBody = zod.object({
+  "uploadId": zod.string().regex(saveBusinessLogoBodyUploadIdRegExp)
+})
+
+export const saveBusinessLogoResponseOneNameMin = 2;
+export const saveBusinessLogoResponseOneNameMax = 120;
+
+export const saveBusinessLogoResponseOneStateCodeRegExp = new RegExp('^\\d{2}$');
+export const saveBusinessLogoResponseOneEmailMax = 150;
+
+export const saveBusinessLogoResponseOnePhoneMax = 15;
+
+export const saveBusinessLogoResponseOneGstinMax = 15;
+
+export const saveBusinessLogoResponseOneAddressMax = 500;
+
+export const saveBusinessLogoResponseOneUpiIdMax = 100;
+
+export const saveBusinessLogoResponseOneBankAccountHolderMax = 120;
+
+export const saveBusinessLogoResponseOneBankNameMax = 120;
+
+export const saveBusinessLogoResponseOneBankAccountNumberMax = 40;
+
+
+export const saveBusinessLogoResponseOneBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
+export const saveBusinessLogoResponseOneBankIfscMax = 11;
+
+
+export const saveBusinessLogoResponseOneBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
+export const saveBusinessLogoResponseOneBankBranchMax = 120;
+
+
+
+export const SaveBusinessLogoResponse = zod.object({
+  "name": zod.string().min(saveBusinessLogoResponseOneNameMin).max(saveBusinessLogoResponseOneNameMax),
+  "stateCode": zod.string().regex(saveBusinessLogoResponseOneStateCodeRegExp),
+  "email": zod.string().max(saveBusinessLogoResponseOneEmailMax).optional(),
+  "phone": zod.string().max(saveBusinessLogoResponseOnePhoneMax).optional(),
+  "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
+  "gstin": zod.string().max(saveBusinessLogoResponseOneGstinMax).optional(),
+  "address": zod.string().max(saveBusinessLogoResponseOneAddressMax).optional(),
+  "upiId": zod.string().max(saveBusinessLogoResponseOneUpiIdMax).optional(),
+  "bankAccountHolder": zod.string().max(saveBusinessLogoResponseOneBankAccountHolderMax).optional(),
+  "bankName": zod.string().max(saveBusinessLogoResponseOneBankNameMax).optional(),
+  "bankAccountNumber": zod.string().max(saveBusinessLogoResponseOneBankAccountNumberMax).regex(saveBusinessLogoResponseOneBankAccountNumberRegExp).optional(),
+  "bankIfsc": zod.string().max(saveBusinessLogoResponseOneBankIfscMax).regex(saveBusinessLogoResponseOneBankIfscRegExp).optional(),
+  "bankBranch": zod.string().max(saveBusinessLogoResponseOneBankBranchMax).optional()
+}).and(zod.object({
+  "id": zod.string(),
+  "logoUrl": zod.string().nullish(),
+  "plan": zod.enum(['free', 'pro']),
+  "createdAt": zod.string()
+}))
+
+
+export const removeBusinessLogoResponseOneNameMin = 2;
+export const removeBusinessLogoResponseOneNameMax = 120;
+
+export const removeBusinessLogoResponseOneStateCodeRegExp = new RegExp('^\\d{2}$');
+export const removeBusinessLogoResponseOneEmailMax = 150;
+
+export const removeBusinessLogoResponseOnePhoneMax = 15;
+
+export const removeBusinessLogoResponseOneGstinMax = 15;
+
+export const removeBusinessLogoResponseOneAddressMax = 500;
+
+export const removeBusinessLogoResponseOneUpiIdMax = 100;
+
+export const removeBusinessLogoResponseOneBankAccountHolderMax = 120;
+
+export const removeBusinessLogoResponseOneBankNameMax = 120;
+
+export const removeBusinessLogoResponseOneBankAccountNumberMax = 40;
+
+
+export const removeBusinessLogoResponseOneBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
+export const removeBusinessLogoResponseOneBankIfscMax = 11;
+
+
+export const removeBusinessLogoResponseOneBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
+export const removeBusinessLogoResponseOneBankBranchMax = 120;
+
+
+
+export const RemoveBusinessLogoResponse = zod.object({
+  "name": zod.string().min(removeBusinessLogoResponseOneNameMin).max(removeBusinessLogoResponseOneNameMax),
+  "stateCode": zod.string().regex(removeBusinessLogoResponseOneStateCodeRegExp),
+  "email": zod.string().max(removeBusinessLogoResponseOneEmailMax).optional(),
+  "phone": zod.string().max(removeBusinessLogoResponseOnePhoneMax).optional(),
+  "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
+  "gstin": zod.string().max(removeBusinessLogoResponseOneGstinMax).optional(),
+  "address": zod.string().max(removeBusinessLogoResponseOneAddressMax).optional(),
+  "upiId": zod.string().max(removeBusinessLogoResponseOneUpiIdMax).optional(),
+  "bankAccountHolder": zod.string().max(removeBusinessLogoResponseOneBankAccountHolderMax).optional(),
+  "bankName": zod.string().max(removeBusinessLogoResponseOneBankNameMax).optional(),
+  "bankAccountNumber": zod.string().max(removeBusinessLogoResponseOneBankAccountNumberMax).regex(removeBusinessLogoResponseOneBankAccountNumberRegExp).optional(),
+  "bankIfsc": zod.string().max(removeBusinessLogoResponseOneBankIfscMax).regex(removeBusinessLogoResponseOneBankIfscRegExp).optional(),
+  "bankBranch": zod.string().max(removeBusinessLogoResponseOneBankBranchMax).optional()
+}).and(zod.object({
+  "id": zod.string(),
+  "logoUrl": zod.string().nullish(),
+  "plan": zod.enum(['free', 'pro']),
+  "createdAt": zod.string()
+}))
+
+
+/**
+ * Private upload transport for the Hostinger filesystem adapter only
+ */
+export const uploadHostedBusinessLogoPathUploadIdRegExp = new RegExp('^[a-f0-9]{32}$');
+
+
+export const UploadHostedBusinessLogoParams = zod.object({
+  "uploadId": zod.coerce.string().regex(uploadHostedBusinessLogoPathUploadIdRegExp)
+})
+
+export const UploadHostedBusinessLogoResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+/**
+ * Serves a sanitised logo used on shareable billing documents, never original uploads
+ */
+export const getBusinessLogoPathLogoIdRegExp = new RegExp('^[a-f0-9]{32}$');
+
+
+export const GetBusinessLogoParams = zod.object({
+  "businessId": zod.uuid(),
+  "logoId": zod.coerce.string().regex(getBusinessLogoPathLogoIdRegExp)
+})
+
+export const GetBusinessLogoResponse = zod.unknown()
+
+
+export const getDashboardResponseRecentDocumentsItemOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getDashboardResponseRecentDocumentsItemOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getDashboardResponseRecentDocumentsItemOneItemsItemNameMax = 180;
+
+export const getDashboardResponseRecentDocumentsItemOneItemsItemHsnMax = 8;
+
+export const getDashboardResponseRecentDocumentsItemOneItemsItemUnitMax = 16;
+
+export const getDashboardResponseRecentDocumentsItemOneItemsItemDiscountPercentMin = 0;
+export const getDashboardResponseRecentDocumentsItemOneItemsItemDiscountPercentMax = 100;
+
+export const getDashboardResponseRecentDocumentsItemOneItemsItemQuantityExclusiveMin = 0;
+export const getDashboardResponseRecentDocumentsItemOneItemsItemQuantityMax = 1000000;
+
+export const getDashboardResponseRecentDocumentsItemOneItemsItemRateMin = 0;
+export const getDashboardResponseRecentDocumentsItemOneItemsItemRateMax = 10000000;
+
+export const getDashboardResponseRecentDocumentsItemOneItemsItemGstRateMin = 0;
+export const getDashboardResponseRecentDocumentsItemOneItemsItemGstRateMax = 100;
+
+export const getDashboardResponseRecentDocumentsItemOneItemsMax = 100;
+
+export const getDashboardResponseRecentDocumentsItemOneNotesMax = 2000;
+
+export const getDashboardResponseRecentDocumentsItemOnePlaceOfSupplyMax = 2;
+
+export const getDashboardResponseRecentDocumentsItemOneDeliveryNameMax = 120;
+
+export const getDashboardResponseRecentDocumentsItemOneDeliveryAddressMax = 500;
+
+export const getDashboardResponseRecentDocumentsItemOneDeliveryStateCodeMax = 2;
+
+export const getDashboardResponseRecentDocumentsItemOnePaymentTermsMax = 1000;
+
+export const getDashboardResponseRecentDocumentsItemOneDeliveryTermsMax = 1000;
+
+export const getDashboardResponseRecentDocumentsItemOneAuthorisedSignatoryMax = 100;
+
+export const getDashboardResponseRecentDocumentsItemOneSignatoryDesignationMax = 100;
+
+export const getDashboardResponseRecentDocumentsItemOneInitialPaymentMin = 0;
+
+export const getDashboardResponseRecentDocumentsItemTwoPaymentsItemOneAmountExclusiveMin = 0;
+
+export const getDashboardResponseRecentDocumentsItemTwoPaymentsItemOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getDashboardResponseRecentDocumentsItemTwoPaymentsItemOneNoteMax = 500;
+
+export const getDashboardResponseTopDebtorsItemOneNameMin = 2;
+export const getDashboardResponseTopDebtorsItemOneNameMax = 120;
+
+export const getDashboardResponseTopDebtorsItemOneEmailMax = 150;
+
+export const getDashboardResponseTopDebtorsItemOnePhoneMax = 15;
+
+export const getDashboardResponseTopDebtorsItemOneGstinMax = 15;
+
+export const getDashboardResponseTopDebtorsItemOneAddressMax = 500;
+
+export const getDashboardResponseTopDebtorsItemOneStateCodeMax = 2;
+
+export const getDashboardResponseTopDebtorsItemOneShippingNameMax = 120;
+
+export const getDashboardResponseTopDebtorsItemOneShippingAddressMax = 500;
+
+export const getDashboardResponseTopDebtorsItemOneShippingStateCodeMax = 2;
+
+
+
+export const GetDashboardResponse = zod.object({
+  "totalInvoiced": zod.number(),
+  "collected": zod.number(),
+  "outstanding": zod.number(),
+  "overdue": zod.number(),
+  "customerCount": zod.int(),
+  "invoiceCount": zod.int(),
+  "quotationCount": zod.int(),
+  "recentDocuments": zod.array(zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
+  "kind": zod.enum(['invoice', 'quotation', 'credit_note']),
+  "customerId": zod.string(),
+  "date": zod.string().regex(getDashboardResponseRecentDocumentsItemOneDateRegExp),
+  "dueDate": zod.string().regex(getDashboardResponseRecentDocumentsItemOneDueDateRegExp),
+  "taxType": zod.enum(['same_state', 'interstate', 'no_gst']),
+  "inclusive": zod.boolean(),
+  "items": zod.array(zod.object({
+  "name": zod.string().min(1).max(getDashboardResponseRecentDocumentsItemOneItemsItemNameMax),
+  "hsn": zod.string().max(getDashboardResponseRecentDocumentsItemOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(getDashboardResponseRecentDocumentsItemOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
+  "discountPercent": zod.number().min(getDashboardResponseRecentDocumentsItemOneItemsItemDiscountPercentMin).max(getDashboardResponseRecentDocumentsItemOneItemsItemDiscountPercentMax).optional(),
+  "quantity": zod.number().gt(getDashboardResponseRecentDocumentsItemOneItemsItemQuantityExclusiveMin).max(getDashboardResponseRecentDocumentsItemOneItemsItemQuantityMax),
+  "rate": zod.number().min(getDashboardResponseRecentDocumentsItemOneItemsItemRateMin).max(getDashboardResponseRecentDocumentsItemOneItemsItemRateMax),
+  "gstRate": zod.number().min(getDashboardResponseRecentDocumentsItemOneItemsItemGstRateMin).max(getDashboardResponseRecentDocumentsItemOneItemsItemGstRateMax)
+})).min(1).max(getDashboardResponseRecentDocumentsItemOneItemsMax),
+  "notes": zod.string().max(getDashboardResponseRecentDocumentsItemOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(getDashboardResponseRecentDocumentsItemOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(getDashboardResponseRecentDocumentsItemOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(getDashboardResponseRecentDocumentsItemOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(getDashboardResponseRecentDocumentsItemOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(getDashboardResponseRecentDocumentsItemOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(getDashboardResponseRecentDocumentsItemOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(getDashboardResponseRecentDocumentsItemOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(getDashboardResponseRecentDocumentsItemOneSignatoryDesignationMax).optional(),
+  "initialPayment": zod.number().min(getDashboardResponseRecentDocumentsItemOneInitialPaymentMin).optional(),
+  "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
+}).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
+  "id": zod.string(),
+  "number": zod.string(),
+  "customerName": zod.string(),
+  "status": zod.enum(['unpaid', 'part_paid', 'paid', 'overdue', 'open', 'invoiced', 'cancelled', 'issued', 'credited']),
+  "subtotal": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number(),
+  "paid": zod.number(),
+  "balance": zod.number(),
+  "credited": zod.number().optional(),
+  "sourceDocumentId": zod.string().nullish(),
+  "sourceDocumentNumber": zod.string().nullish(),
+  "creditReason": zod.string().optional(),
+  "token": zod.string(),
+  "convertedId": zod.string().nullish(),
+  "sentAt": zod.string().nullish(),
+  "payments": zod.array(zod.object({
+  "amount": zod.number().gt(getDashboardResponseRecentDocumentsItemTwoPaymentsItemOneAmountExclusiveMin),
+  "mode": zod.enum(['cash', 'upi', 'bank', 'other']),
+  "date": zod.string().regex(getDashboardResponseRecentDocumentsItemTwoPaymentsItemOneDateRegExp),
+  "note": zod.string().max(getDashboardResponseRecentDocumentsItemTwoPaymentsItemOneNoteMax).optional()
+}).and(zod.object({
+  "id": zod.string()
+})))
+}))),
+  "topDebtors": zod.array(zod.object({
+  "name": zod.string().min(getDashboardResponseTopDebtorsItemOneNameMin).max(getDashboardResponseTopDebtorsItemOneNameMax),
+  "email": zod.string().max(getDashboardResponseTopDebtorsItemOneEmailMax).optional(),
+  "phone": zod.string().max(getDashboardResponseTopDebtorsItemOnePhoneMax).optional(),
+  "gstTreatment": zod.enum(['registered_regular', 'registered_composition', 'unregistered', 'consumer']).optional(),
+  "gstin": zod.string().max(getDashboardResponseTopDebtorsItemOneGstinMax).optional(),
+  "address": zod.string().max(getDashboardResponseTopDebtorsItemOneAddressMax).optional(),
+  "stateCode": zod.string().max(getDashboardResponseTopDebtorsItemOneStateCodeMax).optional(),
+  "defaultPaymentTerms": zod.enum(['', 'due_on_receipt', 'net_7', 'net_15', 'net_30']).optional(),
+  "shippingName": zod.string().max(getDashboardResponseTopDebtorsItemOneShippingNameMax).optional(),
+  "shippingAddress": zod.string().max(getDashboardResponseTopDebtorsItemOneShippingAddressMax).optional(),
+  "shippingStateCode": zod.string().max(getDashboardResponseTopDebtorsItemOneShippingStateCodeMax).optional()
+}).and(zod.object({
+  "id": zod.string(),
+  "balance": zod.number(),
+  "invoiced": zod.number(),
+  "paid": zod.number(),
+  "documentCount": zod.int()
+}))),
+  "monthly": zod.array(zod.object({
+  "month": zod.string(),
+  "invoiced": zod.number(),
+  "collected": zod.number()
+}))
+})
+
+
+export const GetActivityResponseItem = zod.object({
+  "id": zod.string(),
+  "text": zod.string(),
+  "date": zod.string(),
+  "type": zod.string()
+})
+export const GetActivityResponse = zod.array(GetActivityResponseItem)
+
+
+export const ListCustomersQueryParams = zod.object({
+  "search": zod.coerce.string().optional()
+})
+
+export const listCustomersResponseOneNameMin = 2;
+export const listCustomersResponseOneNameMax = 120;
+
+export const listCustomersResponseOneEmailMax = 150;
+
+export const listCustomersResponseOnePhoneMax = 15;
+
+export const listCustomersResponseOneGstinMax = 15;
+
+export const listCustomersResponseOneAddressMax = 500;
+
+export const listCustomersResponseOneStateCodeMax = 2;
+
+export const listCustomersResponseOneShippingNameMax = 120;
+
+export const listCustomersResponseOneShippingAddressMax = 500;
+
+export const listCustomersResponseOneShippingStateCodeMax = 2;
+
+
+
+export const ListCustomersResponseItem = zod.object({
+  "name": zod.string().min(listCustomersResponseOneNameMin).max(listCustomersResponseOneNameMax),
+  "email": zod.string().max(listCustomersResponseOneEmailMax).optional(),
+  "phone": zod.string().max(listCustomersResponseOnePhoneMax).optional(),
+  "gstTreatment": zod.enum(['registered_regular', 'registered_composition', 'unregistered', 'consumer']).optional(),
+  "gstin": zod.string().max(listCustomersResponseOneGstinMax).optional(),
+  "address": zod.string().max(listCustomersResponseOneAddressMax).optional(),
+  "stateCode": zod.string().max(listCustomersResponseOneStateCodeMax).optional(),
+  "defaultPaymentTerms": zod.enum(['', 'due_on_receipt', 'net_7', 'net_15', 'net_30']).optional(),
+  "shippingName": zod.string().max(listCustomersResponseOneShippingNameMax).optional(),
+  "shippingAddress": zod.string().max(listCustomersResponseOneShippingAddressMax).optional(),
+  "shippingStateCode": zod.string().max(listCustomersResponseOneShippingStateCodeMax).optional()
+}).and(zod.object({
+  "id": zod.string(),
+  "balance": zod.number(),
+  "invoiced": zod.number(),
+  "paid": zod.number(),
+  "documentCount": zod.int()
+}))
+export const ListCustomersResponse = zod.array(ListCustomersResponseItem)
+
+
+export const createCustomerBodyNameMin = 2;
+export const createCustomerBodyNameMax = 120;
+
+export const createCustomerBodyEmailMax = 150;
+
+export const createCustomerBodyPhoneMax = 15;
+
+export const createCustomerBodyGstinMax = 15;
+
+export const createCustomerBodyAddressMax = 500;
+
+export const createCustomerBodyStateCodeMax = 2;
+
+export const createCustomerBodyShippingNameMax = 120;
+
+export const createCustomerBodyShippingAddressMax = 500;
+
+export const createCustomerBodyShippingStateCodeMax = 2;
+
+
+
+export const CreateCustomerBody = zod.object({
+  "name": zod.string().min(createCustomerBodyNameMin).max(createCustomerBodyNameMax),
+  "email": zod.string().max(createCustomerBodyEmailMax).optional(),
+  "phone": zod.string().max(createCustomerBodyPhoneMax).optional(),
+  "gstTreatment": zod.enum(['registered_regular', 'registered_composition', 'unregistered', 'consumer']).optional(),
+  "gstin": zod.string().max(createCustomerBodyGstinMax).optional(),
+  "address": zod.string().max(createCustomerBodyAddressMax).optional(),
+  "stateCode": zod.string().max(createCustomerBodyStateCodeMax).optional(),
+  "defaultPaymentTerms": zod.enum(['', 'due_on_receipt', 'net_7', 'net_15', 'net_30']).optional(),
+  "shippingName": zod.string().max(createCustomerBodyShippingNameMax).optional(),
+  "shippingAddress": zod.string().max(createCustomerBodyShippingAddressMax).optional(),
+  "shippingStateCode": zod.string().max(createCustomerBodyShippingStateCodeMax).optional()
+})
+
+export const createCustomerResponseOneNameMin = 2;
+export const createCustomerResponseOneNameMax = 120;
+
+export const createCustomerResponseOneEmailMax = 150;
+
+export const createCustomerResponseOnePhoneMax = 15;
+
+export const createCustomerResponseOneGstinMax = 15;
+
+export const createCustomerResponseOneAddressMax = 500;
+
+export const createCustomerResponseOneStateCodeMax = 2;
+
+export const createCustomerResponseOneShippingNameMax = 120;
+
+export const createCustomerResponseOneShippingAddressMax = 500;
+
+export const createCustomerResponseOneShippingStateCodeMax = 2;
+
+
+
+export const CreateCustomerResponse = zod.object({
+  "name": zod.string().min(createCustomerResponseOneNameMin).max(createCustomerResponseOneNameMax),
+  "email": zod.string().max(createCustomerResponseOneEmailMax).optional(),
+  "phone": zod.string().max(createCustomerResponseOnePhoneMax).optional(),
+  "gstTreatment": zod.enum(['registered_regular', 'registered_composition', 'unregistered', 'consumer']).optional(),
+  "gstin": zod.string().max(createCustomerResponseOneGstinMax).optional(),
+  "address": zod.string().max(createCustomerResponseOneAddressMax).optional(),
+  "stateCode": zod.string().max(createCustomerResponseOneStateCodeMax).optional(),
+  "defaultPaymentTerms": zod.enum(['', 'due_on_receipt', 'net_7', 'net_15', 'net_30']).optional(),
+  "shippingName": zod.string().max(createCustomerResponseOneShippingNameMax).optional(),
+  "shippingAddress": zod.string().max(createCustomerResponseOneShippingAddressMax).optional(),
+  "shippingStateCode": zod.string().max(createCustomerResponseOneShippingStateCodeMax).optional()
+}).and(zod.object({
+  "id": zod.string(),
+  "balance": zod.number(),
+  "invoiced": zod.number(),
+  "paid": zod.number(),
+  "documentCount": zod.int()
+}))
+
+
+export const listProductsQuerySearchMax = 180;
+
+export const listProductsQueryIncludeArchivedDefault = false;
+
+export const ListProductsQueryParams = zod.object({
+  "search": zod.coerce.string().max(listProductsQuerySearchMax).optional(),
+  "includeArchived": zod.coerce.boolean().default(listProductsQueryIncludeArchivedDefault)
+})
+
+export const listProductsResponseOneNameMax = 180;
+
+export const listProductsResponseOneHsnMax = 8;
+
+
+export const listProductsResponseOneHsnRegExp = new RegExp('^(\\d{4}|\\d{6}|\\d{8})?$');
+export const listProductsResponseOneUnitMax = 16;
+
+export const listProductsResponseOneRateMin = 0;
+export const listProductsResponseOneRateMax = 10000000;
+export const listProductsResponseOneRateMultipleOf = 0.01;
+
+export const listProductsResponseOneTaxPreferenceDefault = `taxable`;
+export const listProductsResponseOneIntraGstRateMin = 0;
+export const listProductsResponseOneIntraGstRateMax = 100;
+export const listProductsResponseOneIntraGstRateMultipleOf = 0.01;
+
+export const listProductsResponseOneInterGstRateMin = 0;
+export const listProductsResponseOneInterGstRateMax = 100;
+export const listProductsResponseOneInterGstRateMultipleOf = 0.01;
+
+export const listProductsResponseOneGstRateMin = 0;
+export const listProductsResponseOneGstRateMax = 100;
+export const listProductsResponseOneGstRateMultipleOf = 0.01;
+
+
+
+export const ListProductsResponseItem = zod.object({
+  "name": zod.string().min(1).max(listProductsResponseOneNameMax),
+  "kind": zod.enum(['goods', 'service']),
+  "hsn": zod.string().max(listProductsResponseOneHsnMax).regex(listProductsResponseOneHsnRegExp).optional(),
+  "unit": zod.string().max(listProductsResponseOneUnitMax).optional(),
+  "rate": zod.number().min(listProductsResponseOneRateMin).max(listProductsResponseOneRateMax).multipleOf(listProductsResponseOneRateMultipleOf),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).default(listProductsResponseOneTaxPreferenceDefault),
+  "intraGstRate": zod.number().min(listProductsResponseOneIntraGstRateMin).max(listProductsResponseOneIntraGstRateMax).multipleOf(listProductsResponseOneIntraGstRateMultipleOf).optional(),
+  "interGstRate": zod.number().min(listProductsResponseOneInterGstRateMin).max(listProductsResponseOneInterGstRateMax).multipleOf(listProductsResponseOneInterGstRateMultipleOf).optional(),
+  "gstRate": zod.number().min(listProductsResponseOneGstRateMin).max(listProductsResponseOneGstRateMax).multipleOf(listProductsResponseOneGstRateMultipleOf)
+}).and(zod.object({
+  "id": zod.string(),
+  "archived": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}))
+export const ListProductsResponse = zod.array(ListProductsResponseItem)
+
+
+export const createProductBodyNameMax = 180;
+
+export const createProductBodyHsnMax = 8;
+
+
+export const createProductBodyHsnRegExp = new RegExp('^(\\d{4}|\\d{6}|\\d{8})?$');
+export const createProductBodyUnitMax = 16;
+
+export const createProductBodyRateMin = 0;
+export const createProductBodyRateMax = 10000000;
+export const createProductBodyRateMultipleOf = 0.01;
+
+export const createProductBodyTaxPreferenceDefault = `taxable`;
+export const createProductBodyIntraGstRateMin = 0;
+export const createProductBodyIntraGstRateMax = 100;
+export const createProductBodyIntraGstRateMultipleOf = 0.01;
+
+export const createProductBodyInterGstRateMin = 0;
+export const createProductBodyInterGstRateMax = 100;
+export const createProductBodyInterGstRateMultipleOf = 0.01;
+
+export const createProductBodyGstRateMin = 0;
+export const createProductBodyGstRateMax = 100;
+export const createProductBodyGstRateMultipleOf = 0.01;
+
+
+
+export const CreateProductBody = zod.object({
+  "name": zod.string().min(1).max(createProductBodyNameMax),
+  "kind": zod.enum(['goods', 'service']),
+  "hsn": zod.string().max(createProductBodyHsnMax).regex(createProductBodyHsnRegExp).optional(),
+  "unit": zod.string().max(createProductBodyUnitMax).optional(),
+  "rate": zod.number().min(createProductBodyRateMin).max(createProductBodyRateMax).multipleOf(createProductBodyRateMultipleOf),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).default(createProductBodyTaxPreferenceDefault),
+  "intraGstRate": zod.number().min(createProductBodyIntraGstRateMin).max(createProductBodyIntraGstRateMax).multipleOf(createProductBodyIntraGstRateMultipleOf).optional(),
+  "interGstRate": zod.number().min(createProductBodyInterGstRateMin).max(createProductBodyInterGstRateMax).multipleOf(createProductBodyInterGstRateMultipleOf).optional(),
+  "gstRate": zod.number().min(createProductBodyGstRateMin).max(createProductBodyGstRateMax).multipleOf(createProductBodyGstRateMultipleOf)
+})
+
+export const createProductResponseOneNameMax = 180;
+
+export const createProductResponseOneHsnMax = 8;
+
+
+export const createProductResponseOneHsnRegExp = new RegExp('^(\\d{4}|\\d{6}|\\d{8})?$');
+export const createProductResponseOneUnitMax = 16;
+
+export const createProductResponseOneRateMin = 0;
+export const createProductResponseOneRateMax = 10000000;
+export const createProductResponseOneRateMultipleOf = 0.01;
+
+export const createProductResponseOneTaxPreferenceDefault = `taxable`;
+export const createProductResponseOneIntraGstRateMin = 0;
+export const createProductResponseOneIntraGstRateMax = 100;
+export const createProductResponseOneIntraGstRateMultipleOf = 0.01;
+
+export const createProductResponseOneInterGstRateMin = 0;
+export const createProductResponseOneInterGstRateMax = 100;
+export const createProductResponseOneInterGstRateMultipleOf = 0.01;
+
+export const createProductResponseOneGstRateMin = 0;
+export const createProductResponseOneGstRateMax = 100;
+export const createProductResponseOneGstRateMultipleOf = 0.01;
+
+
+
+export const CreateProductResponse = zod.object({
+  "name": zod.string().min(1).max(createProductResponseOneNameMax),
+  "kind": zod.enum(['goods', 'service']),
+  "hsn": zod.string().max(createProductResponseOneHsnMax).regex(createProductResponseOneHsnRegExp).optional(),
+  "unit": zod.string().max(createProductResponseOneUnitMax).optional(),
+  "rate": zod.number().min(createProductResponseOneRateMin).max(createProductResponseOneRateMax).multipleOf(createProductResponseOneRateMultipleOf),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).default(createProductResponseOneTaxPreferenceDefault),
+  "intraGstRate": zod.number().min(createProductResponseOneIntraGstRateMin).max(createProductResponseOneIntraGstRateMax).multipleOf(createProductResponseOneIntraGstRateMultipleOf).optional(),
+  "interGstRate": zod.number().min(createProductResponseOneInterGstRateMin).max(createProductResponseOneInterGstRateMax).multipleOf(createProductResponseOneInterGstRateMultipleOf).optional(),
+  "gstRate": zod.number().min(createProductResponseOneGstRateMin).max(createProductResponseOneGstRateMax).multipleOf(createProductResponseOneGstRateMultipleOf)
+}).and(zod.object({
+  "id": zod.string(),
+  "archived": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}))
+
+
+export const UpdateProductParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const updateProductBodyNameMax = 180;
+
+export const updateProductBodyHsnMax = 8;
+
+
+export const updateProductBodyHsnRegExp = new RegExp('^(\\d{4}|\\d{6}|\\d{8})?$');
+export const updateProductBodyUnitMax = 16;
+
+export const updateProductBodyRateMin = 0;
+export const updateProductBodyRateMax = 10000000;
+export const updateProductBodyRateMultipleOf = 0.01;
+
+export const updateProductBodyTaxPreferenceDefault = `taxable`;
+export const updateProductBodyIntraGstRateMin = 0;
+export const updateProductBodyIntraGstRateMax = 100;
+export const updateProductBodyIntraGstRateMultipleOf = 0.01;
+
+export const updateProductBodyInterGstRateMin = 0;
+export const updateProductBodyInterGstRateMax = 100;
+export const updateProductBodyInterGstRateMultipleOf = 0.01;
+
+export const updateProductBodyGstRateMin = 0;
+export const updateProductBodyGstRateMax = 100;
+export const updateProductBodyGstRateMultipleOf = 0.01;
+
+
+
+export const UpdateProductBody = zod.object({
+  "name": zod.string().min(1).max(updateProductBodyNameMax),
+  "kind": zod.enum(['goods', 'service']),
+  "hsn": zod.string().max(updateProductBodyHsnMax).regex(updateProductBodyHsnRegExp).optional(),
+  "unit": zod.string().max(updateProductBodyUnitMax).optional(),
+  "rate": zod.number().min(updateProductBodyRateMin).max(updateProductBodyRateMax).multipleOf(updateProductBodyRateMultipleOf),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).default(updateProductBodyTaxPreferenceDefault),
+  "intraGstRate": zod.number().min(updateProductBodyIntraGstRateMin).max(updateProductBodyIntraGstRateMax).multipleOf(updateProductBodyIntraGstRateMultipleOf).optional(),
+  "interGstRate": zod.number().min(updateProductBodyInterGstRateMin).max(updateProductBodyInterGstRateMax).multipleOf(updateProductBodyInterGstRateMultipleOf).optional(),
+  "gstRate": zod.number().min(updateProductBodyGstRateMin).max(updateProductBodyGstRateMax).multipleOf(updateProductBodyGstRateMultipleOf)
+})
+
+export const updateProductResponseOneNameMax = 180;
+
+export const updateProductResponseOneHsnMax = 8;
+
+
+export const updateProductResponseOneHsnRegExp = new RegExp('^(\\d{4}|\\d{6}|\\d{8})?$');
+export const updateProductResponseOneUnitMax = 16;
+
+export const updateProductResponseOneRateMin = 0;
+export const updateProductResponseOneRateMax = 10000000;
+export const updateProductResponseOneRateMultipleOf = 0.01;
+
+export const updateProductResponseOneTaxPreferenceDefault = `taxable`;
+export const updateProductResponseOneIntraGstRateMin = 0;
+export const updateProductResponseOneIntraGstRateMax = 100;
+export const updateProductResponseOneIntraGstRateMultipleOf = 0.01;
+
+export const updateProductResponseOneInterGstRateMin = 0;
+export const updateProductResponseOneInterGstRateMax = 100;
+export const updateProductResponseOneInterGstRateMultipleOf = 0.01;
+
+export const updateProductResponseOneGstRateMin = 0;
+export const updateProductResponseOneGstRateMax = 100;
+export const updateProductResponseOneGstRateMultipleOf = 0.01;
+
+
+
+export const UpdateProductResponse = zod.object({
+  "name": zod.string().min(1).max(updateProductResponseOneNameMax),
+  "kind": zod.enum(['goods', 'service']),
+  "hsn": zod.string().max(updateProductResponseOneHsnMax).regex(updateProductResponseOneHsnRegExp).optional(),
+  "unit": zod.string().max(updateProductResponseOneUnitMax).optional(),
+  "rate": zod.number().min(updateProductResponseOneRateMin).max(updateProductResponseOneRateMax).multipleOf(updateProductResponseOneRateMultipleOf),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).default(updateProductResponseOneTaxPreferenceDefault),
+  "intraGstRate": zod.number().min(updateProductResponseOneIntraGstRateMin).max(updateProductResponseOneIntraGstRateMax).multipleOf(updateProductResponseOneIntraGstRateMultipleOf).optional(),
+  "interGstRate": zod.number().min(updateProductResponseOneInterGstRateMin).max(updateProductResponseOneInterGstRateMax).multipleOf(updateProductResponseOneInterGstRateMultipleOf).optional(),
+  "gstRate": zod.number().min(updateProductResponseOneGstRateMin).max(updateProductResponseOneGstRateMax).multipleOf(updateProductResponseOneGstRateMultipleOf)
+}).and(zod.object({
+  "id": zod.string(),
+  "archived": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}))
+
+
+export const SetProductArchivedParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const SetProductArchivedBody = zod.object({
+  "archived": zod.boolean()
+})
+
+export const setProductArchivedResponseOneNameMax = 180;
+
+export const setProductArchivedResponseOneHsnMax = 8;
+
+
+export const setProductArchivedResponseOneHsnRegExp = new RegExp('^(\\d{4}|\\d{6}|\\d{8})?$');
+export const setProductArchivedResponseOneUnitMax = 16;
+
+export const setProductArchivedResponseOneRateMin = 0;
+export const setProductArchivedResponseOneRateMax = 10000000;
+export const setProductArchivedResponseOneRateMultipleOf = 0.01;
+
+export const setProductArchivedResponseOneTaxPreferenceDefault = `taxable`;
+export const setProductArchivedResponseOneIntraGstRateMin = 0;
+export const setProductArchivedResponseOneIntraGstRateMax = 100;
+export const setProductArchivedResponseOneIntraGstRateMultipleOf = 0.01;
+
+export const setProductArchivedResponseOneInterGstRateMin = 0;
+export const setProductArchivedResponseOneInterGstRateMax = 100;
+export const setProductArchivedResponseOneInterGstRateMultipleOf = 0.01;
+
+export const setProductArchivedResponseOneGstRateMin = 0;
+export const setProductArchivedResponseOneGstRateMax = 100;
+export const setProductArchivedResponseOneGstRateMultipleOf = 0.01;
+
+
+
+export const SetProductArchivedResponse = zod.object({
+  "name": zod.string().min(1).max(setProductArchivedResponseOneNameMax),
+  "kind": zod.enum(['goods', 'service']),
+  "hsn": zod.string().max(setProductArchivedResponseOneHsnMax).regex(setProductArchivedResponseOneHsnRegExp).optional(),
+  "unit": zod.string().max(setProductArchivedResponseOneUnitMax).optional(),
+  "rate": zod.number().min(setProductArchivedResponseOneRateMin).max(setProductArchivedResponseOneRateMax).multipleOf(setProductArchivedResponseOneRateMultipleOf),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).default(setProductArchivedResponseOneTaxPreferenceDefault),
+  "intraGstRate": zod.number().min(setProductArchivedResponseOneIntraGstRateMin).max(setProductArchivedResponseOneIntraGstRateMax).multipleOf(setProductArchivedResponseOneIntraGstRateMultipleOf).optional(),
+  "interGstRate": zod.number().min(setProductArchivedResponseOneInterGstRateMin).max(setProductArchivedResponseOneInterGstRateMax).multipleOf(setProductArchivedResponseOneInterGstRateMultipleOf).optional(),
+  "gstRate": zod.number().min(setProductArchivedResponseOneGstRateMin).max(setProductArchivedResponseOneGstRateMax).multipleOf(setProductArchivedResponseOneGstRateMultipleOf)
+}).and(zod.object({
+  "id": zod.string(),
+  "archived": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+}))
+
+
+export const UpdateCustomerParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const updateCustomerBodyNameMin = 2;
+export const updateCustomerBodyNameMax = 120;
+
+export const updateCustomerBodyEmailMax = 150;
+
+export const updateCustomerBodyPhoneMax = 15;
+
+export const updateCustomerBodyGstinMax = 15;
+
+export const updateCustomerBodyAddressMax = 500;
+
+export const updateCustomerBodyStateCodeMax = 2;
+
+export const updateCustomerBodyShippingNameMax = 120;
+
+export const updateCustomerBodyShippingAddressMax = 500;
+
+export const updateCustomerBodyShippingStateCodeMax = 2;
+
+
+
+export const UpdateCustomerBody = zod.object({
+  "name": zod.string().min(updateCustomerBodyNameMin).max(updateCustomerBodyNameMax),
+  "email": zod.string().max(updateCustomerBodyEmailMax).optional(),
+  "phone": zod.string().max(updateCustomerBodyPhoneMax).optional(),
+  "gstTreatment": zod.enum(['registered_regular', 'registered_composition', 'unregistered', 'consumer']).optional(),
+  "gstin": zod.string().max(updateCustomerBodyGstinMax).optional(),
+  "address": zod.string().max(updateCustomerBodyAddressMax).optional(),
+  "stateCode": zod.string().max(updateCustomerBodyStateCodeMax).optional(),
+  "defaultPaymentTerms": zod.enum(['', 'due_on_receipt', 'net_7', 'net_15', 'net_30']).optional(),
+  "shippingName": zod.string().max(updateCustomerBodyShippingNameMax).optional(),
+  "shippingAddress": zod.string().max(updateCustomerBodyShippingAddressMax).optional(),
+  "shippingStateCode": zod.string().max(updateCustomerBodyShippingStateCodeMax).optional()
+})
+
+export const updateCustomerResponseOneNameMin = 2;
+export const updateCustomerResponseOneNameMax = 120;
+
+export const updateCustomerResponseOneEmailMax = 150;
+
+export const updateCustomerResponseOnePhoneMax = 15;
+
+export const updateCustomerResponseOneGstinMax = 15;
+
+export const updateCustomerResponseOneAddressMax = 500;
+
+export const updateCustomerResponseOneStateCodeMax = 2;
+
+export const updateCustomerResponseOneShippingNameMax = 120;
+
+export const updateCustomerResponseOneShippingAddressMax = 500;
+
+export const updateCustomerResponseOneShippingStateCodeMax = 2;
+
+
+
+export const UpdateCustomerResponse = zod.object({
+  "name": zod.string().min(updateCustomerResponseOneNameMin).max(updateCustomerResponseOneNameMax),
+  "email": zod.string().max(updateCustomerResponseOneEmailMax).optional(),
+  "phone": zod.string().max(updateCustomerResponseOnePhoneMax).optional(),
+  "gstTreatment": zod.enum(['registered_regular', 'registered_composition', 'unregistered', 'consumer']).optional(),
+  "gstin": zod.string().max(updateCustomerResponseOneGstinMax).optional(),
+  "address": zod.string().max(updateCustomerResponseOneAddressMax).optional(),
+  "stateCode": zod.string().max(updateCustomerResponseOneStateCodeMax).optional(),
+  "defaultPaymentTerms": zod.enum(['', 'due_on_receipt', 'net_7', 'net_15', 'net_30']).optional(),
+  "shippingName": zod.string().max(updateCustomerResponseOneShippingNameMax).optional(),
+  "shippingAddress": zod.string().max(updateCustomerResponseOneShippingAddressMax).optional(),
+  "shippingStateCode": zod.string().max(updateCustomerResponseOneShippingStateCodeMax).optional()
+}).and(zod.object({
+  "id": zod.string(),
+  "balance": zod.number(),
+  "invoiced": zod.number(),
+  "paid": zod.number(),
+  "documentCount": zod.int()
+}))
+
+
+export const DeleteCustomerParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const DeleteCustomerResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+export const GetCustomerStatementParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const getCustomerStatementResponseCustomerOneNameMin = 2;
+export const getCustomerStatementResponseCustomerOneNameMax = 120;
+
+export const getCustomerStatementResponseCustomerOneEmailMax = 150;
+
+export const getCustomerStatementResponseCustomerOnePhoneMax = 15;
+
+export const getCustomerStatementResponseCustomerOneGstinMax = 15;
+
+export const getCustomerStatementResponseCustomerOneAddressMax = 500;
+
+export const getCustomerStatementResponseCustomerOneStateCodeMax = 2;
+
+export const getCustomerStatementResponseCustomerOneShippingNameMax = 120;
+
+export const getCustomerStatementResponseCustomerOneShippingAddressMax = 500;
+
+export const getCustomerStatementResponseCustomerOneShippingStateCodeMax = 2;
+
+export const getCustomerStatementResponseDocumentsItemOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getCustomerStatementResponseDocumentsItemOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getCustomerStatementResponseDocumentsItemOneItemsItemNameMax = 180;
+
+export const getCustomerStatementResponseDocumentsItemOneItemsItemHsnMax = 8;
+
+export const getCustomerStatementResponseDocumentsItemOneItemsItemUnitMax = 16;
+
+export const getCustomerStatementResponseDocumentsItemOneItemsItemDiscountPercentMin = 0;
+export const getCustomerStatementResponseDocumentsItemOneItemsItemDiscountPercentMax = 100;
+
+export const getCustomerStatementResponseDocumentsItemOneItemsItemQuantityExclusiveMin = 0;
+export const getCustomerStatementResponseDocumentsItemOneItemsItemQuantityMax = 1000000;
+
+export const getCustomerStatementResponseDocumentsItemOneItemsItemRateMin = 0;
+export const getCustomerStatementResponseDocumentsItemOneItemsItemRateMax = 10000000;
+
+export const getCustomerStatementResponseDocumentsItemOneItemsItemGstRateMin = 0;
+export const getCustomerStatementResponseDocumentsItemOneItemsItemGstRateMax = 100;
+
+export const getCustomerStatementResponseDocumentsItemOneItemsMax = 100;
+
+export const getCustomerStatementResponseDocumentsItemOneNotesMax = 2000;
+
+export const getCustomerStatementResponseDocumentsItemOnePlaceOfSupplyMax = 2;
+
+export const getCustomerStatementResponseDocumentsItemOneDeliveryNameMax = 120;
+
+export const getCustomerStatementResponseDocumentsItemOneDeliveryAddressMax = 500;
+
+export const getCustomerStatementResponseDocumentsItemOneDeliveryStateCodeMax = 2;
+
+export const getCustomerStatementResponseDocumentsItemOnePaymentTermsMax = 1000;
+
+export const getCustomerStatementResponseDocumentsItemOneDeliveryTermsMax = 1000;
+
+export const getCustomerStatementResponseDocumentsItemOneAuthorisedSignatoryMax = 100;
+
+export const getCustomerStatementResponseDocumentsItemOneSignatoryDesignationMax = 100;
+
+export const getCustomerStatementResponseDocumentsItemOneInitialPaymentMin = 0;
+
+export const getCustomerStatementResponseDocumentsItemTwoPaymentsItemOneAmountExclusiveMin = 0;
+
+export const getCustomerStatementResponseDocumentsItemTwoPaymentsItemOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getCustomerStatementResponseDocumentsItemTwoPaymentsItemOneNoteMax = 500;
+
+
+
+export const GetCustomerStatementResponse = zod.object({
+  "showAttribution": zod.boolean().optional(),
+  "customer": zod.object({
+  "name": zod.string().min(getCustomerStatementResponseCustomerOneNameMin).max(getCustomerStatementResponseCustomerOneNameMax),
+  "email": zod.string().max(getCustomerStatementResponseCustomerOneEmailMax).optional(),
+  "phone": zod.string().max(getCustomerStatementResponseCustomerOnePhoneMax).optional(),
+  "gstTreatment": zod.enum(['registered_regular', 'registered_composition', 'unregistered', 'consumer']).optional(),
+  "gstin": zod.string().max(getCustomerStatementResponseCustomerOneGstinMax).optional(),
+  "address": zod.string().max(getCustomerStatementResponseCustomerOneAddressMax).optional(),
+  "stateCode": zod.string().max(getCustomerStatementResponseCustomerOneStateCodeMax).optional(),
+  "defaultPaymentTerms": zod.enum(['', 'due_on_receipt', 'net_7', 'net_15', 'net_30']).optional(),
+  "shippingName": zod.string().max(getCustomerStatementResponseCustomerOneShippingNameMax).optional(),
+  "shippingAddress": zod.string().max(getCustomerStatementResponseCustomerOneShippingAddressMax).optional(),
+  "shippingStateCode": zod.string().max(getCustomerStatementResponseCustomerOneShippingStateCodeMax).optional()
+}).and(zod.object({
+  "id": zod.string(),
+  "balance": zod.number(),
+  "invoiced": zod.number(),
+  "paid": zod.number(),
+  "documentCount": zod.int()
+})),
+  "documents": zod.array(zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
+  "kind": zod.enum(['invoice', 'quotation', 'credit_note']),
+  "customerId": zod.string(),
+  "date": zod.string().regex(getCustomerStatementResponseDocumentsItemOneDateRegExp),
+  "dueDate": zod.string().regex(getCustomerStatementResponseDocumentsItemOneDueDateRegExp),
+  "taxType": zod.enum(['same_state', 'interstate', 'no_gst']),
+  "inclusive": zod.boolean(),
+  "items": zod.array(zod.object({
+  "name": zod.string().min(1).max(getCustomerStatementResponseDocumentsItemOneItemsItemNameMax),
+  "hsn": zod.string().max(getCustomerStatementResponseDocumentsItemOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(getCustomerStatementResponseDocumentsItemOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
+  "discountPercent": zod.number().min(getCustomerStatementResponseDocumentsItemOneItemsItemDiscountPercentMin).max(getCustomerStatementResponseDocumentsItemOneItemsItemDiscountPercentMax).optional(),
+  "quantity": zod.number().gt(getCustomerStatementResponseDocumentsItemOneItemsItemQuantityExclusiveMin).max(getCustomerStatementResponseDocumentsItemOneItemsItemQuantityMax),
+  "rate": zod.number().min(getCustomerStatementResponseDocumentsItemOneItemsItemRateMin).max(getCustomerStatementResponseDocumentsItemOneItemsItemRateMax),
+  "gstRate": zod.number().min(getCustomerStatementResponseDocumentsItemOneItemsItemGstRateMin).max(getCustomerStatementResponseDocumentsItemOneItemsItemGstRateMax)
+})).min(1).max(getCustomerStatementResponseDocumentsItemOneItemsMax),
+  "notes": zod.string().max(getCustomerStatementResponseDocumentsItemOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(getCustomerStatementResponseDocumentsItemOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(getCustomerStatementResponseDocumentsItemOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(getCustomerStatementResponseDocumentsItemOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(getCustomerStatementResponseDocumentsItemOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(getCustomerStatementResponseDocumentsItemOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(getCustomerStatementResponseDocumentsItemOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(getCustomerStatementResponseDocumentsItemOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(getCustomerStatementResponseDocumentsItemOneSignatoryDesignationMax).optional(),
+  "initialPayment": zod.number().min(getCustomerStatementResponseDocumentsItemOneInitialPaymentMin).optional(),
+  "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
+}).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
+  "id": zod.string(),
+  "number": zod.string(),
+  "customerName": zod.string(),
+  "status": zod.enum(['unpaid', 'part_paid', 'paid', 'overdue', 'open', 'invoiced', 'cancelled', 'issued', 'credited']),
+  "subtotal": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number(),
+  "paid": zod.number(),
+  "balance": zod.number(),
+  "credited": zod.number().optional(),
+  "sourceDocumentId": zod.string().nullish(),
+  "sourceDocumentNumber": zod.string().nullish(),
+  "creditReason": zod.string().optional(),
+  "token": zod.string(),
+  "convertedId": zod.string().nullish(),
+  "sentAt": zod.string().nullish(),
+  "payments": zod.array(zod.object({
+  "amount": zod.number().gt(getCustomerStatementResponseDocumentsItemTwoPaymentsItemOneAmountExclusiveMin),
+  "mode": zod.enum(['cash', 'upi', 'bank', 'other']),
+  "date": zod.string().regex(getCustomerStatementResponseDocumentsItemTwoPaymentsItemOneDateRegExp),
+  "note": zod.string().max(getCustomerStatementResponseDocumentsItemTwoPaymentsItemOneNoteMax).optional()
+}).and(zod.object({
+  "id": zod.string()
+})))
+}))),
+  "total": zod.number(),
+  "paid": zod.number(),
+  "balance": zod.number()
+})
+
+
+export const ListDocumentsQueryParams = zod.object({
+  "kind": zod.enum(['invoice', 'quotation', 'credit_note']).optional(),
+  "status": zod.coerce.string().optional(),
+  "search": zod.coerce.string().optional()
+})
+
+export const listDocumentsResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listDocumentsResponseOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listDocumentsResponseOneItemsItemNameMax = 180;
+
+export const listDocumentsResponseOneItemsItemHsnMax = 8;
+
+export const listDocumentsResponseOneItemsItemUnitMax = 16;
+
+export const listDocumentsResponseOneItemsItemDiscountPercentMin = 0;
+export const listDocumentsResponseOneItemsItemDiscountPercentMax = 100;
+
+export const listDocumentsResponseOneItemsItemQuantityExclusiveMin = 0;
+export const listDocumentsResponseOneItemsItemQuantityMax = 1000000;
+
+export const listDocumentsResponseOneItemsItemRateMin = 0;
+export const listDocumentsResponseOneItemsItemRateMax = 10000000;
+
+export const listDocumentsResponseOneItemsItemGstRateMin = 0;
+export const listDocumentsResponseOneItemsItemGstRateMax = 100;
+
+export const listDocumentsResponseOneItemsMax = 100;
+
+export const listDocumentsResponseOneNotesMax = 2000;
+
+export const listDocumentsResponseOnePlaceOfSupplyMax = 2;
+
+export const listDocumentsResponseOneDeliveryNameMax = 120;
+
+export const listDocumentsResponseOneDeliveryAddressMax = 500;
+
+export const listDocumentsResponseOneDeliveryStateCodeMax = 2;
+
+export const listDocumentsResponseOnePaymentTermsMax = 1000;
+
+export const listDocumentsResponseOneDeliveryTermsMax = 1000;
+
+export const listDocumentsResponseOneAuthorisedSignatoryMax = 100;
+
+export const listDocumentsResponseOneSignatoryDesignationMax = 100;
+
+export const listDocumentsResponseOneInitialPaymentMin = 0;
+
+export const listDocumentsResponseTwoPaymentsItemOneAmountExclusiveMin = 0;
+
+export const listDocumentsResponseTwoPaymentsItemOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const listDocumentsResponseTwoPaymentsItemOneNoteMax = 500;
+
+
+
+export const ListDocumentsResponseItem = zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
+  "kind": zod.enum(['invoice', 'quotation', 'credit_note']),
+  "customerId": zod.string(),
+  "date": zod.string().regex(listDocumentsResponseOneDateRegExp),
+  "dueDate": zod.string().regex(listDocumentsResponseOneDueDateRegExp),
+  "taxType": zod.enum(['same_state', 'interstate', 'no_gst']),
+  "inclusive": zod.boolean(),
+  "items": zod.array(zod.object({
+  "name": zod.string().min(1).max(listDocumentsResponseOneItemsItemNameMax),
+  "hsn": zod.string().max(listDocumentsResponseOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(listDocumentsResponseOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
+  "discountPercent": zod.number().min(listDocumentsResponseOneItemsItemDiscountPercentMin).max(listDocumentsResponseOneItemsItemDiscountPercentMax).optional(),
+  "quantity": zod.number().gt(listDocumentsResponseOneItemsItemQuantityExclusiveMin).max(listDocumentsResponseOneItemsItemQuantityMax),
+  "rate": zod.number().min(listDocumentsResponseOneItemsItemRateMin).max(listDocumentsResponseOneItemsItemRateMax),
+  "gstRate": zod.number().min(listDocumentsResponseOneItemsItemGstRateMin).max(listDocumentsResponseOneItemsItemGstRateMax)
+})).min(1).max(listDocumentsResponseOneItemsMax),
+  "notes": zod.string().max(listDocumentsResponseOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(listDocumentsResponseOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(listDocumentsResponseOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(listDocumentsResponseOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(listDocumentsResponseOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(listDocumentsResponseOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(listDocumentsResponseOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(listDocumentsResponseOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(listDocumentsResponseOneSignatoryDesignationMax).optional(),
+  "initialPayment": zod.number().min(listDocumentsResponseOneInitialPaymentMin).optional(),
+  "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
+}).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
+  "id": zod.string(),
+  "number": zod.string(),
+  "customerName": zod.string(),
+  "status": zod.enum(['unpaid', 'part_paid', 'paid', 'overdue', 'open', 'invoiced', 'cancelled', 'issued', 'credited']),
+  "subtotal": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number(),
+  "paid": zod.number(),
+  "balance": zod.number(),
+  "credited": zod.number().optional(),
+  "sourceDocumentId": zod.string().nullish(),
+  "sourceDocumentNumber": zod.string().nullish(),
+  "creditReason": zod.string().optional(),
+  "token": zod.string(),
+  "convertedId": zod.string().nullish(),
+  "sentAt": zod.string().nullish(),
+  "payments": zod.array(zod.object({
+  "amount": zod.number().gt(listDocumentsResponseTwoPaymentsItemOneAmountExclusiveMin),
+  "mode": zod.enum(['cash', 'upi', 'bank', 'other']),
+  "date": zod.string().regex(listDocumentsResponseTwoPaymentsItemOneDateRegExp),
+  "note": zod.string().max(listDocumentsResponseTwoPaymentsItemOneNoteMax).optional()
+}).and(zod.object({
+  "id": zod.string()
+})))
+}))
+export const ListDocumentsResponse = zod.array(ListDocumentsResponseItem)
+
+
+export const createDocumentBodyDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createDocumentBodyDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createDocumentBodyItemsItemNameMax = 180;
+
+export const createDocumentBodyItemsItemHsnMax = 8;
+
+export const createDocumentBodyItemsItemUnitMax = 16;
+
+export const createDocumentBodyItemsItemDiscountPercentMin = 0;
+export const createDocumentBodyItemsItemDiscountPercentMax = 100;
+
+export const createDocumentBodyItemsItemQuantityExclusiveMin = 0;
+export const createDocumentBodyItemsItemQuantityMax = 1000000;
+
+export const createDocumentBodyItemsItemRateMin = 0;
+export const createDocumentBodyItemsItemRateMax = 10000000;
+
+export const createDocumentBodyItemsItemGstRateMin = 0;
+export const createDocumentBodyItemsItemGstRateMax = 100;
+
+export const createDocumentBodyItemsMax = 100;
+
+export const createDocumentBodyNotesMax = 2000;
+
+export const createDocumentBodyPlaceOfSupplyMax = 2;
+
+export const createDocumentBodyDeliveryNameMax = 120;
+
+export const createDocumentBodyDeliveryAddressMax = 500;
+
+export const createDocumentBodyDeliveryStateCodeMax = 2;
+
+export const createDocumentBodyPaymentTermsMax = 1000;
+
+export const createDocumentBodyDeliveryTermsMax = 1000;
+
+export const createDocumentBodyAuthorisedSignatoryMax = 100;
+
+export const createDocumentBodySignatoryDesignationMax = 100;
+
+export const createDocumentBodyInitialPaymentMin = 0;
+
+
+
+export const CreateDocumentBody = zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
+  "kind": zod.enum(['invoice', 'quotation', 'credit_note']),
+  "customerId": zod.string(),
+  "date": zod.string().regex(createDocumentBodyDateRegExp),
+  "dueDate": zod.string().regex(createDocumentBodyDueDateRegExp),
+  "taxType": zod.enum(['same_state', 'interstate', 'no_gst']),
+  "inclusive": zod.boolean(),
+  "items": zod.array(zod.object({
+  "name": zod.string().min(1).max(createDocumentBodyItemsItemNameMax),
+  "hsn": zod.string().max(createDocumentBodyItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(createDocumentBodyItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
+  "discountPercent": zod.number().min(createDocumentBodyItemsItemDiscountPercentMin).max(createDocumentBodyItemsItemDiscountPercentMax).optional(),
+  "quantity": zod.number().gt(createDocumentBodyItemsItemQuantityExclusiveMin).max(createDocumentBodyItemsItemQuantityMax),
+  "rate": zod.number().min(createDocumentBodyItemsItemRateMin).max(createDocumentBodyItemsItemRateMax),
+  "gstRate": zod.number().min(createDocumentBodyItemsItemGstRateMin).max(createDocumentBodyItemsItemGstRateMax)
+})).min(1).max(createDocumentBodyItemsMax),
+  "notes": zod.string().max(createDocumentBodyNotesMax).optional(),
+  "placeOfSupply": zod.string().max(createDocumentBodyPlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(createDocumentBodyDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(createDocumentBodyDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(createDocumentBodyDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(createDocumentBodyPaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(createDocumentBodyDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(createDocumentBodyAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(createDocumentBodySignatoryDesignationMax).optional(),
+  "initialPayment": zod.number().min(createDocumentBodyInitialPaymentMin).optional(),
+  "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
+})
+
+export const createDocumentResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createDocumentResponseOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createDocumentResponseOneItemsItemNameMax = 180;
+
+export const createDocumentResponseOneItemsItemHsnMax = 8;
+
+export const createDocumentResponseOneItemsItemUnitMax = 16;
+
+export const createDocumentResponseOneItemsItemDiscountPercentMin = 0;
+export const createDocumentResponseOneItemsItemDiscountPercentMax = 100;
+
+export const createDocumentResponseOneItemsItemQuantityExclusiveMin = 0;
+export const createDocumentResponseOneItemsItemQuantityMax = 1000000;
+
+export const createDocumentResponseOneItemsItemRateMin = 0;
+export const createDocumentResponseOneItemsItemRateMax = 10000000;
+
+export const createDocumentResponseOneItemsItemGstRateMin = 0;
+export const createDocumentResponseOneItemsItemGstRateMax = 100;
+
+export const createDocumentResponseOneItemsMax = 100;
+
+export const createDocumentResponseOneNotesMax = 2000;
+
+export const createDocumentResponseOnePlaceOfSupplyMax = 2;
+
+export const createDocumentResponseOneDeliveryNameMax = 120;
+
+export const createDocumentResponseOneDeliveryAddressMax = 500;
+
+export const createDocumentResponseOneDeliveryStateCodeMax = 2;
+
+export const createDocumentResponseOnePaymentTermsMax = 1000;
+
+export const createDocumentResponseOneDeliveryTermsMax = 1000;
+
+export const createDocumentResponseOneAuthorisedSignatoryMax = 100;
+
+export const createDocumentResponseOneSignatoryDesignationMax = 100;
+
+export const createDocumentResponseOneInitialPaymentMin = 0;
+
+export const createDocumentResponseTwoPaymentsItemOneAmountExclusiveMin = 0;
+
+export const createDocumentResponseTwoPaymentsItemOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createDocumentResponseTwoPaymentsItemOneNoteMax = 500;
+
+
+
+export const CreateDocumentResponse = zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
+  "kind": zod.enum(['invoice', 'quotation', 'credit_note']),
+  "customerId": zod.string(),
+  "date": zod.string().regex(createDocumentResponseOneDateRegExp),
+  "dueDate": zod.string().regex(createDocumentResponseOneDueDateRegExp),
+  "taxType": zod.enum(['same_state', 'interstate', 'no_gst']),
+  "inclusive": zod.boolean(),
+  "items": zod.array(zod.object({
+  "name": zod.string().min(1).max(createDocumentResponseOneItemsItemNameMax),
+  "hsn": zod.string().max(createDocumentResponseOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(createDocumentResponseOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
+  "discountPercent": zod.number().min(createDocumentResponseOneItemsItemDiscountPercentMin).max(createDocumentResponseOneItemsItemDiscountPercentMax).optional(),
+  "quantity": zod.number().gt(createDocumentResponseOneItemsItemQuantityExclusiveMin).max(createDocumentResponseOneItemsItemQuantityMax),
+  "rate": zod.number().min(createDocumentResponseOneItemsItemRateMin).max(createDocumentResponseOneItemsItemRateMax),
+  "gstRate": zod.number().min(createDocumentResponseOneItemsItemGstRateMin).max(createDocumentResponseOneItemsItemGstRateMax)
+})).min(1).max(createDocumentResponseOneItemsMax),
+  "notes": zod.string().max(createDocumentResponseOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(createDocumentResponseOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(createDocumentResponseOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(createDocumentResponseOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(createDocumentResponseOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(createDocumentResponseOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(createDocumentResponseOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(createDocumentResponseOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(createDocumentResponseOneSignatoryDesignationMax).optional(),
+  "initialPayment": zod.number().min(createDocumentResponseOneInitialPaymentMin).optional(),
+  "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
+}).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
+  "id": zod.string(),
+  "number": zod.string(),
+  "customerName": zod.string(),
+  "status": zod.enum(['unpaid', 'part_paid', 'paid', 'overdue', 'open', 'invoiced', 'cancelled', 'issued', 'credited']),
+  "subtotal": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number(),
+  "paid": zod.number(),
+  "balance": zod.number(),
+  "credited": zod.number().optional(),
+  "sourceDocumentId": zod.string().nullish(),
+  "sourceDocumentNumber": zod.string().nullish(),
+  "creditReason": zod.string().optional(),
+  "token": zod.string(),
+  "convertedId": zod.string().nullish(),
+  "sentAt": zod.string().nullish(),
+  "payments": zod.array(zod.object({
+  "amount": zod.number().gt(createDocumentResponseTwoPaymentsItemOneAmountExclusiveMin),
+  "mode": zod.enum(['cash', 'upi', 'bank', 'other']),
+  "date": zod.string().regex(createDocumentResponseTwoPaymentsItemOneDateRegExp),
+  "note": zod.string().max(createDocumentResponseTwoPaymentsItemOneNoteMax).optional()
+}).and(zod.object({
+  "id": zod.string()
+})))
+}))
+
+
+export const GetDocumentParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const getDocumentResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getDocumentResponseOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getDocumentResponseOneItemsItemNameMax = 180;
+
+export const getDocumentResponseOneItemsItemHsnMax = 8;
+
+export const getDocumentResponseOneItemsItemUnitMax = 16;
+
+export const getDocumentResponseOneItemsItemDiscountPercentMin = 0;
+export const getDocumentResponseOneItemsItemDiscountPercentMax = 100;
+
+export const getDocumentResponseOneItemsItemQuantityExclusiveMin = 0;
+export const getDocumentResponseOneItemsItemQuantityMax = 1000000;
+
+export const getDocumentResponseOneItemsItemRateMin = 0;
+export const getDocumentResponseOneItemsItemRateMax = 10000000;
+
+export const getDocumentResponseOneItemsItemGstRateMin = 0;
+export const getDocumentResponseOneItemsItemGstRateMax = 100;
+
+export const getDocumentResponseOneItemsMax = 100;
+
+export const getDocumentResponseOneNotesMax = 2000;
+
+export const getDocumentResponseOnePlaceOfSupplyMax = 2;
+
+export const getDocumentResponseOneDeliveryNameMax = 120;
+
+export const getDocumentResponseOneDeliveryAddressMax = 500;
+
+export const getDocumentResponseOneDeliveryStateCodeMax = 2;
+
+export const getDocumentResponseOnePaymentTermsMax = 1000;
+
+export const getDocumentResponseOneDeliveryTermsMax = 1000;
+
+export const getDocumentResponseOneAuthorisedSignatoryMax = 100;
+
+export const getDocumentResponseOneSignatoryDesignationMax = 100;
+
+export const getDocumentResponseOneInitialPaymentMin = 0;
+
+export const getDocumentResponseTwoPaymentsItemOneAmountExclusiveMin = 0;
+
+export const getDocumentResponseTwoPaymentsItemOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getDocumentResponseTwoPaymentsItemOneNoteMax = 500;
+
+
+
+export const GetDocumentResponse = zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
+  "kind": zod.enum(['invoice', 'quotation', 'credit_note']),
+  "customerId": zod.string(),
+  "date": zod.string().regex(getDocumentResponseOneDateRegExp),
+  "dueDate": zod.string().regex(getDocumentResponseOneDueDateRegExp),
+  "taxType": zod.enum(['same_state', 'interstate', 'no_gst']),
+  "inclusive": zod.boolean(),
+  "items": zod.array(zod.object({
+  "name": zod.string().min(1).max(getDocumentResponseOneItemsItemNameMax),
+  "hsn": zod.string().max(getDocumentResponseOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(getDocumentResponseOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
+  "discountPercent": zod.number().min(getDocumentResponseOneItemsItemDiscountPercentMin).max(getDocumentResponseOneItemsItemDiscountPercentMax).optional(),
+  "quantity": zod.number().gt(getDocumentResponseOneItemsItemQuantityExclusiveMin).max(getDocumentResponseOneItemsItemQuantityMax),
+  "rate": zod.number().min(getDocumentResponseOneItemsItemRateMin).max(getDocumentResponseOneItemsItemRateMax),
+  "gstRate": zod.number().min(getDocumentResponseOneItemsItemGstRateMin).max(getDocumentResponseOneItemsItemGstRateMax)
+})).min(1).max(getDocumentResponseOneItemsMax),
+  "notes": zod.string().max(getDocumentResponseOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(getDocumentResponseOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(getDocumentResponseOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(getDocumentResponseOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(getDocumentResponseOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(getDocumentResponseOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(getDocumentResponseOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(getDocumentResponseOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(getDocumentResponseOneSignatoryDesignationMax).optional(),
+  "initialPayment": zod.number().min(getDocumentResponseOneInitialPaymentMin).optional(),
+  "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
+}).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
+  "id": zod.string(),
+  "number": zod.string(),
+  "customerName": zod.string(),
+  "status": zod.enum(['unpaid', 'part_paid', 'paid', 'overdue', 'open', 'invoiced', 'cancelled', 'issued', 'credited']),
+  "subtotal": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number(),
+  "paid": zod.number(),
+  "balance": zod.number(),
+  "credited": zod.number().optional(),
+  "sourceDocumentId": zod.string().nullish(),
+  "sourceDocumentNumber": zod.string().nullish(),
+  "creditReason": zod.string().optional(),
+  "token": zod.string(),
+  "convertedId": zod.string().nullish(),
+  "sentAt": zod.string().nullish(),
+  "payments": zod.array(zod.object({
+  "amount": zod.number().gt(getDocumentResponseTwoPaymentsItemOneAmountExclusiveMin),
+  "mode": zod.enum(['cash', 'upi', 'bank', 'other']),
+  "date": zod.string().regex(getDocumentResponseTwoPaymentsItemOneDateRegExp),
+  "note": zod.string().max(getDocumentResponseTwoPaymentsItemOneNoteMax).optional()
+}).and(zod.object({
+  "id": zod.string()
+})))
+}))
+
+
+export const UpdateDocumentParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const updateDocumentBodyDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateDocumentBodyDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateDocumentBodyItemsItemNameMax = 180;
+
+export const updateDocumentBodyItemsItemHsnMax = 8;
+
+export const updateDocumentBodyItemsItemUnitMax = 16;
+
+export const updateDocumentBodyItemsItemDiscountPercentMin = 0;
+export const updateDocumentBodyItemsItemDiscountPercentMax = 100;
+
+export const updateDocumentBodyItemsItemQuantityExclusiveMin = 0;
+export const updateDocumentBodyItemsItemQuantityMax = 1000000;
+
+export const updateDocumentBodyItemsItemRateMin = 0;
+export const updateDocumentBodyItemsItemRateMax = 10000000;
+
+export const updateDocumentBodyItemsItemGstRateMin = 0;
+export const updateDocumentBodyItemsItemGstRateMax = 100;
+
+export const updateDocumentBodyItemsMax = 100;
+
+export const updateDocumentBodyNotesMax = 2000;
+
+export const updateDocumentBodyPlaceOfSupplyMax = 2;
+
+export const updateDocumentBodyDeliveryNameMax = 120;
+
+export const updateDocumentBodyDeliveryAddressMax = 500;
+
+export const updateDocumentBodyDeliveryStateCodeMax = 2;
+
+export const updateDocumentBodyPaymentTermsMax = 1000;
+
+export const updateDocumentBodyDeliveryTermsMax = 1000;
+
+export const updateDocumentBodyAuthorisedSignatoryMax = 100;
+
+export const updateDocumentBodySignatoryDesignationMax = 100;
+
+export const updateDocumentBodyInitialPaymentMin = 0;
+
+
+
+export const UpdateDocumentBody = zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
+  "kind": zod.enum(['invoice', 'quotation', 'credit_note']),
+  "customerId": zod.string(),
+  "date": zod.string().regex(updateDocumentBodyDateRegExp),
+  "dueDate": zod.string().regex(updateDocumentBodyDueDateRegExp),
+  "taxType": zod.enum(['same_state', 'interstate', 'no_gst']),
+  "inclusive": zod.boolean(),
+  "items": zod.array(zod.object({
+  "name": zod.string().min(1).max(updateDocumentBodyItemsItemNameMax),
+  "hsn": zod.string().max(updateDocumentBodyItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(updateDocumentBodyItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
+  "discountPercent": zod.number().min(updateDocumentBodyItemsItemDiscountPercentMin).max(updateDocumentBodyItemsItemDiscountPercentMax).optional(),
+  "quantity": zod.number().gt(updateDocumentBodyItemsItemQuantityExclusiveMin).max(updateDocumentBodyItemsItemQuantityMax),
+  "rate": zod.number().min(updateDocumentBodyItemsItemRateMin).max(updateDocumentBodyItemsItemRateMax),
+  "gstRate": zod.number().min(updateDocumentBodyItemsItemGstRateMin).max(updateDocumentBodyItemsItemGstRateMax)
+})).min(1).max(updateDocumentBodyItemsMax),
+  "notes": zod.string().max(updateDocumentBodyNotesMax).optional(),
+  "placeOfSupply": zod.string().max(updateDocumentBodyPlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(updateDocumentBodyDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(updateDocumentBodyDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(updateDocumentBodyDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(updateDocumentBodyPaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(updateDocumentBodyDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(updateDocumentBodyAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(updateDocumentBodySignatoryDesignationMax).optional(),
+  "initialPayment": zod.number().min(updateDocumentBodyInitialPaymentMin).optional(),
+  "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
+})
+
+export const updateDocumentResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateDocumentResponseOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateDocumentResponseOneItemsItemNameMax = 180;
+
+export const updateDocumentResponseOneItemsItemHsnMax = 8;
+
+export const updateDocumentResponseOneItemsItemUnitMax = 16;
+
+export const updateDocumentResponseOneItemsItemDiscountPercentMin = 0;
+export const updateDocumentResponseOneItemsItemDiscountPercentMax = 100;
+
+export const updateDocumentResponseOneItemsItemQuantityExclusiveMin = 0;
+export const updateDocumentResponseOneItemsItemQuantityMax = 1000000;
+
+export const updateDocumentResponseOneItemsItemRateMin = 0;
+export const updateDocumentResponseOneItemsItemRateMax = 10000000;
+
+export const updateDocumentResponseOneItemsItemGstRateMin = 0;
+export const updateDocumentResponseOneItemsItemGstRateMax = 100;
+
+export const updateDocumentResponseOneItemsMax = 100;
+
+export const updateDocumentResponseOneNotesMax = 2000;
+
+export const updateDocumentResponseOnePlaceOfSupplyMax = 2;
+
+export const updateDocumentResponseOneDeliveryNameMax = 120;
+
+export const updateDocumentResponseOneDeliveryAddressMax = 500;
+
+export const updateDocumentResponseOneDeliveryStateCodeMax = 2;
+
+export const updateDocumentResponseOnePaymentTermsMax = 1000;
+
+export const updateDocumentResponseOneDeliveryTermsMax = 1000;
+
+export const updateDocumentResponseOneAuthorisedSignatoryMax = 100;
+
+export const updateDocumentResponseOneSignatoryDesignationMax = 100;
+
+export const updateDocumentResponseOneInitialPaymentMin = 0;
+
+export const updateDocumentResponseTwoPaymentsItemOneAmountExclusiveMin = 0;
+
+export const updateDocumentResponseTwoPaymentsItemOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateDocumentResponseTwoPaymentsItemOneNoteMax = 500;
+
+
+
+export const UpdateDocumentResponse = zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
+  "kind": zod.enum(['invoice', 'quotation', 'credit_note']),
+  "customerId": zod.string(),
+  "date": zod.string().regex(updateDocumentResponseOneDateRegExp),
+  "dueDate": zod.string().regex(updateDocumentResponseOneDueDateRegExp),
+  "taxType": zod.enum(['same_state', 'interstate', 'no_gst']),
+  "inclusive": zod.boolean(),
+  "items": zod.array(zod.object({
+  "name": zod.string().min(1).max(updateDocumentResponseOneItemsItemNameMax),
+  "hsn": zod.string().max(updateDocumentResponseOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(updateDocumentResponseOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
+  "discountPercent": zod.number().min(updateDocumentResponseOneItemsItemDiscountPercentMin).max(updateDocumentResponseOneItemsItemDiscountPercentMax).optional(),
+  "quantity": zod.number().gt(updateDocumentResponseOneItemsItemQuantityExclusiveMin).max(updateDocumentResponseOneItemsItemQuantityMax),
+  "rate": zod.number().min(updateDocumentResponseOneItemsItemRateMin).max(updateDocumentResponseOneItemsItemRateMax),
+  "gstRate": zod.number().min(updateDocumentResponseOneItemsItemGstRateMin).max(updateDocumentResponseOneItemsItemGstRateMax)
+})).min(1).max(updateDocumentResponseOneItemsMax),
+  "notes": zod.string().max(updateDocumentResponseOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(updateDocumentResponseOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(updateDocumentResponseOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(updateDocumentResponseOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(updateDocumentResponseOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(updateDocumentResponseOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(updateDocumentResponseOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(updateDocumentResponseOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(updateDocumentResponseOneSignatoryDesignationMax).optional(),
+  "initialPayment": zod.number().min(updateDocumentResponseOneInitialPaymentMin).optional(),
+  "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
+}).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
+  "id": zod.string(),
+  "number": zod.string(),
+  "customerName": zod.string(),
+  "status": zod.enum(['unpaid', 'part_paid', 'paid', 'overdue', 'open', 'invoiced', 'cancelled', 'issued', 'credited']),
+  "subtotal": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number(),
+  "paid": zod.number(),
+  "balance": zod.number(),
+  "credited": zod.number().optional(),
+  "sourceDocumentId": zod.string().nullish(),
+  "sourceDocumentNumber": zod.string().nullish(),
+  "creditReason": zod.string().optional(),
+  "token": zod.string(),
+  "convertedId": zod.string().nullish(),
+  "sentAt": zod.string().nullish(),
+  "payments": zod.array(zod.object({
+  "amount": zod.number().gt(updateDocumentResponseTwoPaymentsItemOneAmountExclusiveMin),
+  "mode": zod.enum(['cash', 'upi', 'bank', 'other']),
+  "date": zod.string().regex(updateDocumentResponseTwoPaymentsItemOneDateRegExp),
+  "note": zod.string().max(updateDocumentResponseTwoPaymentsItemOneNoteMax).optional()
+}).and(zod.object({
+  "id": zod.string()
+})))
+}))
+
+
+export const DocumentActionParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const DocumentActionBody = zod.object({
+  "action": zod.enum(['copy', 'convert', 'cancel', 'mark_sent'])
+})
+
+export const documentActionResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const documentActionResponseOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const documentActionResponseOneItemsItemNameMax = 180;
+
+export const documentActionResponseOneItemsItemHsnMax = 8;
+
+export const documentActionResponseOneItemsItemUnitMax = 16;
+
+export const documentActionResponseOneItemsItemDiscountPercentMin = 0;
+export const documentActionResponseOneItemsItemDiscountPercentMax = 100;
+
+export const documentActionResponseOneItemsItemQuantityExclusiveMin = 0;
+export const documentActionResponseOneItemsItemQuantityMax = 1000000;
+
+export const documentActionResponseOneItemsItemRateMin = 0;
+export const documentActionResponseOneItemsItemRateMax = 10000000;
+
+export const documentActionResponseOneItemsItemGstRateMin = 0;
+export const documentActionResponseOneItemsItemGstRateMax = 100;
+
+export const documentActionResponseOneItemsMax = 100;
+
+export const documentActionResponseOneNotesMax = 2000;
+
+export const documentActionResponseOnePlaceOfSupplyMax = 2;
+
+export const documentActionResponseOneDeliveryNameMax = 120;
+
+export const documentActionResponseOneDeliveryAddressMax = 500;
+
+export const documentActionResponseOneDeliveryStateCodeMax = 2;
+
+export const documentActionResponseOnePaymentTermsMax = 1000;
+
+export const documentActionResponseOneDeliveryTermsMax = 1000;
+
+export const documentActionResponseOneAuthorisedSignatoryMax = 100;
+
+export const documentActionResponseOneSignatoryDesignationMax = 100;
+
+export const documentActionResponseOneInitialPaymentMin = 0;
+
+export const documentActionResponseTwoPaymentsItemOneAmountExclusiveMin = 0;
+
+export const documentActionResponseTwoPaymentsItemOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const documentActionResponseTwoPaymentsItemOneNoteMax = 500;
+
+
+
+export const DocumentActionResponse = zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
+  "kind": zod.enum(['invoice', 'quotation', 'credit_note']),
+  "customerId": zod.string(),
+  "date": zod.string().regex(documentActionResponseOneDateRegExp),
+  "dueDate": zod.string().regex(documentActionResponseOneDueDateRegExp),
+  "taxType": zod.enum(['same_state', 'interstate', 'no_gst']),
+  "inclusive": zod.boolean(),
+  "items": zod.array(zod.object({
+  "name": zod.string().min(1).max(documentActionResponseOneItemsItemNameMax),
+  "hsn": zod.string().max(documentActionResponseOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(documentActionResponseOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
+  "discountPercent": zod.number().min(documentActionResponseOneItemsItemDiscountPercentMin).max(documentActionResponseOneItemsItemDiscountPercentMax).optional(),
+  "quantity": zod.number().gt(documentActionResponseOneItemsItemQuantityExclusiveMin).max(documentActionResponseOneItemsItemQuantityMax),
+  "rate": zod.number().min(documentActionResponseOneItemsItemRateMin).max(documentActionResponseOneItemsItemRateMax),
+  "gstRate": zod.number().min(documentActionResponseOneItemsItemGstRateMin).max(documentActionResponseOneItemsItemGstRateMax)
+})).min(1).max(documentActionResponseOneItemsMax),
+  "notes": zod.string().max(documentActionResponseOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(documentActionResponseOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(documentActionResponseOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(documentActionResponseOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(documentActionResponseOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(documentActionResponseOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(documentActionResponseOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(documentActionResponseOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(documentActionResponseOneSignatoryDesignationMax).optional(),
+  "initialPayment": zod.number().min(documentActionResponseOneInitialPaymentMin).optional(),
+  "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
+}).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
+  "id": zod.string(),
+  "number": zod.string(),
+  "customerName": zod.string(),
+  "status": zod.enum(['unpaid', 'part_paid', 'paid', 'overdue', 'open', 'invoiced', 'cancelled', 'issued', 'credited']),
+  "subtotal": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number(),
+  "paid": zod.number(),
+  "balance": zod.number(),
+  "credited": zod.number().optional(),
+  "sourceDocumentId": zod.string().nullish(),
+  "sourceDocumentNumber": zod.string().nullish(),
+  "creditReason": zod.string().optional(),
+  "token": zod.string(),
+  "convertedId": zod.string().nullish(),
+  "sentAt": zod.string().nullish(),
+  "payments": zod.array(zod.object({
+  "amount": zod.number().gt(documentActionResponseTwoPaymentsItemOneAmountExclusiveMin),
+  "mode": zod.enum(['cash', 'upi', 'bank', 'other']),
+  "date": zod.string().regex(documentActionResponseTwoPaymentsItemOneDateRegExp),
+  "note": zod.string().max(documentActionResponseTwoPaymentsItemOneNoteMax).optional()
+}).and(zod.object({
+  "id": zod.string()
+})))
+}))
+
+
+export const RecordPaymentParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const recordPaymentBodyAmountExclusiveMin = 0;
+
+export const recordPaymentBodyDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const recordPaymentBodyNoteMax = 500;
+
+
+
+export const RecordPaymentBody = zod.object({
+  "amount": zod.number().gt(recordPaymentBodyAmountExclusiveMin),
+  "mode": zod.enum(['cash', 'upi', 'bank', 'other']),
+  "date": zod.string().regex(recordPaymentBodyDateRegExp),
+  "note": zod.string().max(recordPaymentBodyNoteMax).optional()
+})
+
+export const recordPaymentResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const recordPaymentResponseOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const recordPaymentResponseOneItemsItemNameMax = 180;
+
+export const recordPaymentResponseOneItemsItemHsnMax = 8;
+
+export const recordPaymentResponseOneItemsItemUnitMax = 16;
+
+export const recordPaymentResponseOneItemsItemDiscountPercentMin = 0;
+export const recordPaymentResponseOneItemsItemDiscountPercentMax = 100;
+
+export const recordPaymentResponseOneItemsItemQuantityExclusiveMin = 0;
+export const recordPaymentResponseOneItemsItemQuantityMax = 1000000;
+
+export const recordPaymentResponseOneItemsItemRateMin = 0;
+export const recordPaymentResponseOneItemsItemRateMax = 10000000;
+
+export const recordPaymentResponseOneItemsItemGstRateMin = 0;
+export const recordPaymentResponseOneItemsItemGstRateMax = 100;
+
+export const recordPaymentResponseOneItemsMax = 100;
+
+export const recordPaymentResponseOneNotesMax = 2000;
+
+export const recordPaymentResponseOnePlaceOfSupplyMax = 2;
+
+export const recordPaymentResponseOneDeliveryNameMax = 120;
+
+export const recordPaymentResponseOneDeliveryAddressMax = 500;
+
+export const recordPaymentResponseOneDeliveryStateCodeMax = 2;
+
+export const recordPaymentResponseOnePaymentTermsMax = 1000;
+
+export const recordPaymentResponseOneDeliveryTermsMax = 1000;
+
+export const recordPaymentResponseOneAuthorisedSignatoryMax = 100;
+
+export const recordPaymentResponseOneSignatoryDesignationMax = 100;
+
+export const recordPaymentResponseOneInitialPaymentMin = 0;
+
+export const recordPaymentResponseTwoPaymentsItemOneAmountExclusiveMin = 0;
+
+export const recordPaymentResponseTwoPaymentsItemOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const recordPaymentResponseTwoPaymentsItemOneNoteMax = 500;
+
+
+
+export const RecordPaymentResponse = zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
+  "kind": zod.enum(['invoice', 'quotation', 'credit_note']),
+  "customerId": zod.string(),
+  "date": zod.string().regex(recordPaymentResponseOneDateRegExp),
+  "dueDate": zod.string().regex(recordPaymentResponseOneDueDateRegExp),
+  "taxType": zod.enum(['same_state', 'interstate', 'no_gst']),
+  "inclusive": zod.boolean(),
+  "items": zod.array(zod.object({
+  "name": zod.string().min(1).max(recordPaymentResponseOneItemsItemNameMax),
+  "hsn": zod.string().max(recordPaymentResponseOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(recordPaymentResponseOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
+  "discountPercent": zod.number().min(recordPaymentResponseOneItemsItemDiscountPercentMin).max(recordPaymentResponseOneItemsItemDiscountPercentMax).optional(),
+  "quantity": zod.number().gt(recordPaymentResponseOneItemsItemQuantityExclusiveMin).max(recordPaymentResponseOneItemsItemQuantityMax),
+  "rate": zod.number().min(recordPaymentResponseOneItemsItemRateMin).max(recordPaymentResponseOneItemsItemRateMax),
+  "gstRate": zod.number().min(recordPaymentResponseOneItemsItemGstRateMin).max(recordPaymentResponseOneItemsItemGstRateMax)
+})).min(1).max(recordPaymentResponseOneItemsMax),
+  "notes": zod.string().max(recordPaymentResponseOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(recordPaymentResponseOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(recordPaymentResponseOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(recordPaymentResponseOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(recordPaymentResponseOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(recordPaymentResponseOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(recordPaymentResponseOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(recordPaymentResponseOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(recordPaymentResponseOneSignatoryDesignationMax).optional(),
+  "initialPayment": zod.number().min(recordPaymentResponseOneInitialPaymentMin).optional(),
+  "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
+}).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
+  "id": zod.string(),
+  "number": zod.string(),
+  "customerName": zod.string(),
+  "status": zod.enum(['unpaid', 'part_paid', 'paid', 'overdue', 'open', 'invoiced', 'cancelled', 'issued', 'credited']),
+  "subtotal": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number(),
+  "paid": zod.number(),
+  "balance": zod.number(),
+  "credited": zod.number().optional(),
+  "sourceDocumentId": zod.string().nullish(),
+  "sourceDocumentNumber": zod.string().nullish(),
+  "creditReason": zod.string().optional(),
+  "token": zod.string(),
+  "convertedId": zod.string().nullish(),
+  "sentAt": zod.string().nullish(),
+  "payments": zod.array(zod.object({
+  "amount": zod.number().gt(recordPaymentResponseTwoPaymentsItemOneAmountExclusiveMin),
+  "mode": zod.enum(['cash', 'upi', 'bank', 'other']),
+  "date": zod.string().regex(recordPaymentResponseTwoPaymentsItemOneDateRegExp),
+  "note": zod.string().max(recordPaymentResponseTwoPaymentsItemOneNoteMax).optional()
+}).and(zod.object({
+  "id": zod.string()
+})))
+}))
+
+
+export const CreateCreditNoteParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const createCreditNoteBodyDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createCreditNoteBodyReasonMax = 500;
+
+export const createCreditNoteBodyNotesMax = 2000;
+
+export const createCreditNoteBodyItemsItemNameMax = 180;
+
+export const createCreditNoteBodyItemsItemHsnMax = 8;
+
+export const createCreditNoteBodyItemsItemUnitMax = 16;
+
+export const createCreditNoteBodyItemsItemDiscountPercentMin = 0;
+export const createCreditNoteBodyItemsItemDiscountPercentMax = 100;
+
+export const createCreditNoteBodyItemsItemQuantityExclusiveMin = 0;
+export const createCreditNoteBodyItemsItemQuantityMax = 1000000;
+
+export const createCreditNoteBodyItemsItemRateMin = 0;
+export const createCreditNoteBodyItemsItemRateMax = 10000000;
+
+export const createCreditNoteBodyItemsItemGstRateMin = 0;
+export const createCreditNoteBodyItemsItemGstRateMax = 100;
+
+export const createCreditNoteBodyItemsMax = 100;
+
+
+
+export const CreateCreditNoteBody = zod.object({
+  "date": zod.string().regex(createCreditNoteBodyDateRegExp),
+  "reason": zod.string().max(createCreditNoteBodyReasonMax).optional(),
+  "notes": zod.string().max(createCreditNoteBodyNotesMax).optional(),
+  "items": zod.array(zod.object({
+  "name": zod.string().min(1).max(createCreditNoteBodyItemsItemNameMax),
+  "hsn": zod.string().max(createCreditNoteBodyItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(createCreditNoteBodyItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
+  "discountPercent": zod.number().min(createCreditNoteBodyItemsItemDiscountPercentMin).max(createCreditNoteBodyItemsItemDiscountPercentMax).optional(),
+  "quantity": zod.number().gt(createCreditNoteBodyItemsItemQuantityExclusiveMin).max(createCreditNoteBodyItemsItemQuantityMax),
+  "rate": zod.number().min(createCreditNoteBodyItemsItemRateMin).max(createCreditNoteBodyItemsItemRateMax),
+  "gstRate": zod.number().min(createCreditNoteBodyItemsItemGstRateMin).max(createCreditNoteBodyItemsItemGstRateMax)
+})).min(1).max(createCreditNoteBodyItemsMax)
+})
+
+export const createCreditNoteResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createCreditNoteResponseOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createCreditNoteResponseOneItemsItemNameMax = 180;
+
+export const createCreditNoteResponseOneItemsItemHsnMax = 8;
+
+export const createCreditNoteResponseOneItemsItemUnitMax = 16;
+
+export const createCreditNoteResponseOneItemsItemDiscountPercentMin = 0;
+export const createCreditNoteResponseOneItemsItemDiscountPercentMax = 100;
+
+export const createCreditNoteResponseOneItemsItemQuantityExclusiveMin = 0;
+export const createCreditNoteResponseOneItemsItemQuantityMax = 1000000;
+
+export const createCreditNoteResponseOneItemsItemRateMin = 0;
+export const createCreditNoteResponseOneItemsItemRateMax = 10000000;
+
+export const createCreditNoteResponseOneItemsItemGstRateMin = 0;
+export const createCreditNoteResponseOneItemsItemGstRateMax = 100;
+
+export const createCreditNoteResponseOneItemsMax = 100;
+
+export const createCreditNoteResponseOneNotesMax = 2000;
+
+export const createCreditNoteResponseOnePlaceOfSupplyMax = 2;
+
+export const createCreditNoteResponseOneDeliveryNameMax = 120;
+
+export const createCreditNoteResponseOneDeliveryAddressMax = 500;
+
+export const createCreditNoteResponseOneDeliveryStateCodeMax = 2;
+
+export const createCreditNoteResponseOnePaymentTermsMax = 1000;
+
+export const createCreditNoteResponseOneDeliveryTermsMax = 1000;
+
+export const createCreditNoteResponseOneAuthorisedSignatoryMax = 100;
+
+export const createCreditNoteResponseOneSignatoryDesignationMax = 100;
+
+export const createCreditNoteResponseOneInitialPaymentMin = 0;
+
+export const createCreditNoteResponseTwoPaymentsItemOneAmountExclusiveMin = 0;
+
+export const createCreditNoteResponseTwoPaymentsItemOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const createCreditNoteResponseTwoPaymentsItemOneNoteMax = 500;
+
+
+
+export const CreateCreditNoteResponse = zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
+  "kind": zod.enum(['invoice', 'quotation', 'credit_note']),
+  "customerId": zod.string(),
+  "date": zod.string().regex(createCreditNoteResponseOneDateRegExp),
+  "dueDate": zod.string().regex(createCreditNoteResponseOneDueDateRegExp),
+  "taxType": zod.enum(['same_state', 'interstate', 'no_gst']),
+  "inclusive": zod.boolean(),
+  "items": zod.array(zod.object({
+  "name": zod.string().min(1).max(createCreditNoteResponseOneItemsItemNameMax),
+  "hsn": zod.string().max(createCreditNoteResponseOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(createCreditNoteResponseOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
+  "discountPercent": zod.number().min(createCreditNoteResponseOneItemsItemDiscountPercentMin).max(createCreditNoteResponseOneItemsItemDiscountPercentMax).optional(),
+  "quantity": zod.number().gt(createCreditNoteResponseOneItemsItemQuantityExclusiveMin).max(createCreditNoteResponseOneItemsItemQuantityMax),
+  "rate": zod.number().min(createCreditNoteResponseOneItemsItemRateMin).max(createCreditNoteResponseOneItemsItemRateMax),
+  "gstRate": zod.number().min(createCreditNoteResponseOneItemsItemGstRateMin).max(createCreditNoteResponseOneItemsItemGstRateMax)
+})).min(1).max(createCreditNoteResponseOneItemsMax),
+  "notes": zod.string().max(createCreditNoteResponseOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(createCreditNoteResponseOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(createCreditNoteResponseOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(createCreditNoteResponseOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(createCreditNoteResponseOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(createCreditNoteResponseOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(createCreditNoteResponseOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(createCreditNoteResponseOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(createCreditNoteResponseOneSignatoryDesignationMax).optional(),
+  "initialPayment": zod.number().min(createCreditNoteResponseOneInitialPaymentMin).optional(),
+  "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
+}).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
+  "id": zod.string(),
+  "number": zod.string(),
+  "customerName": zod.string(),
+  "status": zod.enum(['unpaid', 'part_paid', 'paid', 'overdue', 'open', 'invoiced', 'cancelled', 'issued', 'credited']),
+  "subtotal": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number(),
+  "paid": zod.number(),
+  "balance": zod.number(),
+  "credited": zod.number().optional(),
+  "sourceDocumentId": zod.string().nullish(),
+  "sourceDocumentNumber": zod.string().nullish(),
+  "creditReason": zod.string().optional(),
+  "token": zod.string(),
+  "convertedId": zod.string().nullish(),
+  "sentAt": zod.string().nullish(),
+  "payments": zod.array(zod.object({
+  "amount": zod.number().gt(createCreditNoteResponseTwoPaymentsItemOneAmountExclusiveMin),
+  "mode": zod.enum(['cash', 'upi', 'bank', 'other']),
+  "date": zod.string().regex(createCreditNoteResponseTwoPaymentsItemOneDateRegExp),
+  "note": zod.string().max(createCreditNoteResponseTwoPaymentsItemOneNoteMax).optional()
+}).and(zod.object({
+  "id": zod.string()
+})))
+}))
+
+
+export const getReportsQueryMonthRegExp = new RegExp('^\\d{4}-\\d{2}$');
+
+
+export const GetReportsQueryParams = zod.object({
+  "month": zod.coerce.string().regex(getReportsQueryMonthRegExp).optional()
+})
+
+export const getReportsResponseDocumentsItemOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getReportsResponseDocumentsItemOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getReportsResponseDocumentsItemOneItemsItemNameMax = 180;
+
+export const getReportsResponseDocumentsItemOneItemsItemHsnMax = 8;
+
+export const getReportsResponseDocumentsItemOneItemsItemUnitMax = 16;
+
+export const getReportsResponseDocumentsItemOneItemsItemDiscountPercentMin = 0;
+export const getReportsResponseDocumentsItemOneItemsItemDiscountPercentMax = 100;
+
+export const getReportsResponseDocumentsItemOneItemsItemQuantityExclusiveMin = 0;
+export const getReportsResponseDocumentsItemOneItemsItemQuantityMax = 1000000;
+
+export const getReportsResponseDocumentsItemOneItemsItemRateMin = 0;
+export const getReportsResponseDocumentsItemOneItemsItemRateMax = 10000000;
+
+export const getReportsResponseDocumentsItemOneItemsItemGstRateMin = 0;
+export const getReportsResponseDocumentsItemOneItemsItemGstRateMax = 100;
+
+export const getReportsResponseDocumentsItemOneItemsMax = 100;
+
+export const getReportsResponseDocumentsItemOneNotesMax = 2000;
+
+export const getReportsResponseDocumentsItemOnePlaceOfSupplyMax = 2;
+
+export const getReportsResponseDocumentsItemOneDeliveryNameMax = 120;
+
+export const getReportsResponseDocumentsItemOneDeliveryAddressMax = 500;
+
+export const getReportsResponseDocumentsItemOneDeliveryStateCodeMax = 2;
+
+export const getReportsResponseDocumentsItemOnePaymentTermsMax = 1000;
+
+export const getReportsResponseDocumentsItemOneDeliveryTermsMax = 1000;
+
+export const getReportsResponseDocumentsItemOneAuthorisedSignatoryMax = 100;
+
+export const getReportsResponseDocumentsItemOneSignatoryDesignationMax = 100;
+
+export const getReportsResponseDocumentsItemOneInitialPaymentMin = 0;
+
+export const getReportsResponseDocumentsItemTwoPaymentsItemOneAmountExclusiveMin = 0;
+
+export const getReportsResponseDocumentsItemTwoPaymentsItemOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getReportsResponseDocumentsItemTwoPaymentsItemOneNoteMax = 500;
+
+
+
+export const GetReportsResponse = zod.object({
+  "month": zod.string(),
+  "invoiced": zod.number(),
+  "collected": zod.number(),
+  "taxable": zod.number(),
+  "tax": zod.number(),
+  "outstanding": zod.number(),
+  "overdue": zod.number(),
+  "documents": zod.array(zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
+  "kind": zod.enum(['invoice', 'quotation', 'credit_note']),
+  "customerId": zod.string(),
+  "date": zod.string().regex(getReportsResponseDocumentsItemOneDateRegExp),
+  "dueDate": zod.string().regex(getReportsResponseDocumentsItemOneDueDateRegExp),
+  "taxType": zod.enum(['same_state', 'interstate', 'no_gst']),
+  "inclusive": zod.boolean(),
+  "items": zod.array(zod.object({
+  "name": zod.string().min(1).max(getReportsResponseDocumentsItemOneItemsItemNameMax),
+  "hsn": zod.string().max(getReportsResponseDocumentsItemOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(getReportsResponseDocumentsItemOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
+  "discountPercent": zod.number().min(getReportsResponseDocumentsItemOneItemsItemDiscountPercentMin).max(getReportsResponseDocumentsItemOneItemsItemDiscountPercentMax).optional(),
+  "quantity": zod.number().gt(getReportsResponseDocumentsItemOneItemsItemQuantityExclusiveMin).max(getReportsResponseDocumentsItemOneItemsItemQuantityMax),
+  "rate": zod.number().min(getReportsResponseDocumentsItemOneItemsItemRateMin).max(getReportsResponseDocumentsItemOneItemsItemRateMax),
+  "gstRate": zod.number().min(getReportsResponseDocumentsItemOneItemsItemGstRateMin).max(getReportsResponseDocumentsItemOneItemsItemGstRateMax)
+})).min(1).max(getReportsResponseDocumentsItemOneItemsMax),
+  "notes": zod.string().max(getReportsResponseDocumentsItemOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(getReportsResponseDocumentsItemOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(getReportsResponseDocumentsItemOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(getReportsResponseDocumentsItemOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(getReportsResponseDocumentsItemOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(getReportsResponseDocumentsItemOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(getReportsResponseDocumentsItemOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(getReportsResponseDocumentsItemOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(getReportsResponseDocumentsItemOneSignatoryDesignationMax).optional(),
+  "initialPayment": zod.number().min(getReportsResponseDocumentsItemOneInitialPaymentMin).optional(),
+  "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
+}).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
+  "id": zod.string(),
+  "number": zod.string(),
+  "customerName": zod.string(),
+  "status": zod.enum(['unpaid', 'part_paid', 'paid', 'overdue', 'open', 'invoiced', 'cancelled', 'issued', 'credited']),
+  "subtotal": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number(),
+  "paid": zod.number(),
+  "balance": zod.number(),
+  "credited": zod.number().optional(),
+  "sourceDocumentId": zod.string().nullish(),
+  "sourceDocumentNumber": zod.string().nullish(),
+  "creditReason": zod.string().optional(),
+  "token": zod.string(),
+  "convertedId": zod.string().nullish(),
+  "sentAt": zod.string().nullish(),
+  "payments": zod.array(zod.object({
+  "amount": zod.number().gt(getReportsResponseDocumentsItemTwoPaymentsItemOneAmountExclusiveMin),
+  "mode": zod.enum(['cash', 'upi', 'bank', 'other']),
+  "date": zod.string().regex(getReportsResponseDocumentsItemTwoPaymentsItemOneDateRegExp),
+  "note": zod.string().max(getReportsResponseDocumentsItemTwoPaymentsItemOneNoteMax).optional()
+}).and(zod.object({
+  "id": zod.string()
+})))
+}))),
+  "monthly": zod.array(zod.object({
+  "month": zod.string(),
+  "invoiced": zod.number(),
+  "collected": zod.number()
+}))
+})
+
+
+export const getGstReturnReportQueryMonthRegExp = new RegExp('^\\d{4}-(0[1-9]|1[0-2])$');
+
+
+export const GetGstReturnReportQueryParams = zod.object({
+  "month": zod.coerce.string().regex(getGstReturnReportQueryMonthRegExp)
+})
+
+export const GetGstReturnReportResponse = zod.object({
+  "month": zod.string(),
+  "registrationType": zod.enum(['regular', 'composition', 'unregistered']),
+  "applicable": zod.boolean(),
+  "scopeWarnings": zod.array(zod.string()),
+  "gstr1": zod.object({
+  "transactionSummary": zod.array(zod.object({
+  "taxable": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+}).and(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "count": zod.int()
+}))),
+  "hsnSummary": zod.array(zod.object({
+  "taxable": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+}).and(zod.object({
+  "rate": zod.number()
+})).and(zod.object({
+  "hsn": zod.string(),
+  "description": zod.string(),
+  "unit": zod.string(),
+  "quantity": zod.number(),
+  "recipientGroup": zod.enum(['b2b', 'b2c'])
+}))),
+  "nilSummary": zod.array(zod.object({
+  "taxable": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+}).and(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "count": zod.int()
+}))),
+  "b2cs": zod.array(zod.object({
+  "taxable": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+}).and(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "count": zod.int()
+}))),
+  "documentsIssued": zod.array(zod.object({
+  "taxable": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+}).and(zod.object({
+  "id": zod.string(),
+  "number": zod.string(),
+  "date": zod.string(),
+  "customerName": zod.string(),
+  "customerGstin": zod.string().optional(),
+  "customerTreatment": zod.enum(['registered_regular', 'registered_composition', 'unregistered', 'consumer']),
+  "placeOfSupply": zod.string(),
+  "taxType": zod.enum(['same_state', 'interstate', 'no_gst']),
+  "reverseCharge": zod.boolean(),
+  "classification": zod.enum(['b2b', 'b2cl', 'b2cs', 'nil_exempt_non_gst', 'out_of_scope', 'unclassified']),
+  "rates": zod.array(zod.object({
+  "taxable": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+}).and(zod.object({
+  "rate": zod.number()
+}))).optional()
+})))
+})
+})
+
+
+export const GetSubscriptionResponse = zod.object({
+  "entitlementStatus": zod.enum(['free', 'active', 'trialing', 'expired']).optional(),
+  "proExpiresAt": zod.string().nullish(),
+  "trialEndsAt": zod.string().nullish(),
+  "plan": zod.enum(['free', 'pro']),
+  "invoiceUsage": zod.int(),
+  "quotationUsage": zod.int(),
+  "limit": zod.int(),
+  "period": zod.string(),
+  "checkoutAvailable": zod.boolean()
+})
+
+
+export const getProBillingResponseResumeInputBuyerNameMin = 2;
+export const getProBillingResponseResumeInputBuyerNameMax = 191;
+
+export const getProBillingResponseResumeInputBuyerAddressMin = 5;
+export const getProBillingResponseResumeInputBuyerAddressMax = 2000;
+
+export const getProBillingResponseResumeInputBuyerStateCodeRegExp = new RegExp('^\\d{2}$');
+export const getProBillingResponseResumeInputCustomerPhoneRegExp = new RegExp('^[6-9]\\d{9}$');
+export const getProBillingResponseResumeInputPolicyVersionMax = 30;
+
+
+
+export const GetProBillingResponse = zod.object({
+  "resumeInput": zod.object({
+  "cadence": zod.enum(['monthly', 'yearly']),
+  "buyer": zod.object({
+  "name": zod.string().min(getProBillingResponseResumeInputBuyerNameMin).max(getProBillingResponseResumeInputBuyerNameMax),
+  "address": zod.string().min(getProBillingResponseResumeInputBuyerAddressMin).max(getProBillingResponseResumeInputBuyerAddressMax),
+  "stateCode": zod.string().regex(getProBillingResponseResumeInputBuyerStateCodeRegExp),
+  "gstin": zod.string().nullable()
+}),
+  "customerPhone": zod.string().regex(getProBillingResponseResumeInputCustomerPhoneRegExp),
+  "requestKey": zod.uuid(),
+  "policyVersion": zod.string().max(getProBillingResponseResumeInputPolicyVersionMax)
+}).optional(),
+  "checkoutAvailable": zod.boolean(),
+  "mode": zod.enum(['sandbox', 'production']),
+  "disabledReason": zod.string().nullable(),
+  "status": zod.enum(['free', 'trialing', 'paid', 'pending', 'failed', 'expired', 'cancelled', 'refunded']),
+  "cancelledAt": zod.string().nullable(),
+  "policyVersion": zod.string(),
+  "pricingTier": zod.enum(['founding', 'standard']),
+  "purchases": zod.array(zod.object({
+  "id": zod.string(),
+  "provider": zod.enum(['cashfree', 'razorpay']),
+  "mode": zod.enum(['sandbox', 'production']),
+  "cadence": zod.enum(['monthly', 'yearly']),
+  "status": zod.enum(['creating', 'pending', 'failed', 'paid', 'refunded', 'expired']),
+  "totalPaise": zod.int(),
+  "createdAt": zod.string(),
+  "serviceStart": zod.string().nullable(),
+  "serviceEnd": zod.string().nullable(),
+  "paymentId": zod.string().nullable(),
+  "refundedPaise": zod.int()
+}))
+})
+
+
+export const createProCheckoutBodyBuyerNameMin = 2;
+export const createProCheckoutBodyBuyerNameMax = 191;
+
+export const createProCheckoutBodyBuyerAddressMin = 5;
+export const createProCheckoutBodyBuyerAddressMax = 2000;
+
+export const createProCheckoutBodyBuyerStateCodeRegExp = new RegExp('^\\d{2}$');
+export const createProCheckoutBodyCustomerPhoneRegExp = new RegExp('^[6-9]\\d{9}$');
+export const createProCheckoutBodyPolicyVersionMax = 30;
+
+
+
+export const CreateProCheckoutBody = zod.object({
+  "cadence": zod.enum(['monthly', 'yearly']),
+  "buyer": zod.object({
+  "name": zod.string().min(createProCheckoutBodyBuyerNameMin).max(createProCheckoutBodyBuyerNameMax),
+  "address": zod.string().min(createProCheckoutBodyBuyerAddressMin).max(createProCheckoutBodyBuyerAddressMax),
+  "stateCode": zod.string().regex(createProCheckoutBodyBuyerStateCodeRegExp),
+  "gstin": zod.string().nullable()
+}),
+  "customerPhone": zod.string().regex(createProCheckoutBodyCustomerPhoneRegExp),
+  "requestKey": zod.uuid(),
+  "policyVersion": zod.string().max(createProCheckoutBodyPolicyVersionMax)
+})
+
+export const CreateProCheckoutResponse = zod.object({
+  "purchaseId": zod.string(),
+  "orderId": zod.string(),
+  "paymentSessionId": zod.string(),
+  "amountPaise": zod.int(),
+  "currency": zod.enum(['INR']),
+  "cadence": zod.enum(['monthly', 'yearly']),
+  "mode": zod.enum(['sandbox', 'production'])
+})
+
+
+export const VerifyProPaymentBody = zod.object({
+  "purchaseId": zod.uuid()
+})
+
+export const verifyProPaymentResponseResumeInputBuyerNameMin = 2;
+export const verifyProPaymentResponseResumeInputBuyerNameMax = 191;
+
+export const verifyProPaymentResponseResumeInputBuyerAddressMin = 5;
+export const verifyProPaymentResponseResumeInputBuyerAddressMax = 2000;
+
+export const verifyProPaymentResponseResumeInputBuyerStateCodeRegExp = new RegExp('^\\d{2}$');
+export const verifyProPaymentResponseResumeInputCustomerPhoneRegExp = new RegExp('^[6-9]\\d{9}$');
+export const verifyProPaymentResponseResumeInputPolicyVersionMax = 30;
+
+
+
+export const VerifyProPaymentResponse = zod.object({
+  "resumeInput": zod.object({
+  "cadence": zod.enum(['monthly', 'yearly']),
+  "buyer": zod.object({
+  "name": zod.string().min(verifyProPaymentResponseResumeInputBuyerNameMin).max(verifyProPaymentResponseResumeInputBuyerNameMax),
+  "address": zod.string().min(verifyProPaymentResponseResumeInputBuyerAddressMin).max(verifyProPaymentResponseResumeInputBuyerAddressMax),
+  "stateCode": zod.string().regex(verifyProPaymentResponseResumeInputBuyerStateCodeRegExp),
+  "gstin": zod.string().nullable()
+}),
+  "customerPhone": zod.string().regex(verifyProPaymentResponseResumeInputCustomerPhoneRegExp),
+  "requestKey": zod.uuid(),
+  "policyVersion": zod.string().max(verifyProPaymentResponseResumeInputPolicyVersionMax)
+}).optional(),
+  "checkoutAvailable": zod.boolean(),
+  "mode": zod.enum(['sandbox', 'production']),
+  "disabledReason": zod.string().nullable(),
+  "status": zod.enum(['free', 'trialing', 'paid', 'pending', 'failed', 'expired', 'cancelled', 'refunded']),
+  "cancelledAt": zod.string().nullable(),
+  "policyVersion": zod.string(),
+  "pricingTier": zod.enum(['founding', 'standard']),
+  "purchases": zod.array(zod.object({
+  "id": zod.string(),
+  "provider": zod.enum(['cashfree', 'razorpay']),
+  "mode": zod.enum(['sandbox', 'production']),
+  "cadence": zod.enum(['monthly', 'yearly']),
+  "status": zod.enum(['creating', 'pending', 'failed', 'paid', 'refunded', 'expired']),
+  "totalPaise": zod.int(),
+  "createdAt": zod.string(),
+  "serviceStart": zod.string().nullable(),
+  "serviceEnd": zod.string().nullable(),
+  "paymentId": zod.string().nullable(),
+  "refundedPaise": zod.int()
+}))
+})
+
+
+export const reconcileProBillingResponseResumeInputBuyerNameMin = 2;
+export const reconcileProBillingResponseResumeInputBuyerNameMax = 191;
+
+export const reconcileProBillingResponseResumeInputBuyerAddressMin = 5;
+export const reconcileProBillingResponseResumeInputBuyerAddressMax = 2000;
+
+export const reconcileProBillingResponseResumeInputBuyerStateCodeRegExp = new RegExp('^\\d{2}$');
+export const reconcileProBillingResponseResumeInputCustomerPhoneRegExp = new RegExp('^[6-9]\\d{9}$');
+export const reconcileProBillingResponseResumeInputPolicyVersionMax = 30;
+
+
+
+export const ReconcileProBillingResponse = zod.object({
+  "resumeInput": zod.object({
+  "cadence": zod.enum(['monthly', 'yearly']),
+  "buyer": zod.object({
+  "name": zod.string().min(reconcileProBillingResponseResumeInputBuyerNameMin).max(reconcileProBillingResponseResumeInputBuyerNameMax),
+  "address": zod.string().min(reconcileProBillingResponseResumeInputBuyerAddressMin).max(reconcileProBillingResponseResumeInputBuyerAddressMax),
+  "stateCode": zod.string().regex(reconcileProBillingResponseResumeInputBuyerStateCodeRegExp),
+  "gstin": zod.string().nullable()
+}),
+  "customerPhone": zod.string().regex(reconcileProBillingResponseResumeInputCustomerPhoneRegExp),
+  "requestKey": zod.uuid(),
+  "policyVersion": zod.string().max(reconcileProBillingResponseResumeInputPolicyVersionMax)
+}).optional(),
+  "checkoutAvailable": zod.boolean(),
+  "mode": zod.enum(['sandbox', 'production']),
+  "disabledReason": zod.string().nullable(),
+  "status": zod.enum(['free', 'trialing', 'paid', 'pending', 'failed', 'expired', 'cancelled', 'refunded']),
+  "cancelledAt": zod.string().nullable(),
+  "policyVersion": zod.string(),
+  "pricingTier": zod.enum(['founding', 'standard']),
+  "purchases": zod.array(zod.object({
+  "id": zod.string(),
+  "provider": zod.enum(['cashfree', 'razorpay']),
+  "mode": zod.enum(['sandbox', 'production']),
+  "cadence": zod.enum(['monthly', 'yearly']),
+  "status": zod.enum(['creating', 'pending', 'failed', 'paid', 'refunded', 'expired']),
+  "totalPaise": zod.int(),
+  "createdAt": zod.string(),
+  "serviceStart": zod.string().nullable(),
+  "serviceEnd": zod.string().nullable(),
+  "paymentId": zod.string().nullable(),
+  "refundedPaise": zod.int()
+}))
+})
+
+
+export const cancelProRenewalResponseResumeInputBuyerNameMin = 2;
+export const cancelProRenewalResponseResumeInputBuyerNameMax = 191;
+
+export const cancelProRenewalResponseResumeInputBuyerAddressMin = 5;
+export const cancelProRenewalResponseResumeInputBuyerAddressMax = 2000;
+
+export const cancelProRenewalResponseResumeInputBuyerStateCodeRegExp = new RegExp('^\\d{2}$');
+export const cancelProRenewalResponseResumeInputCustomerPhoneRegExp = new RegExp('^[6-9]\\d{9}$');
+export const cancelProRenewalResponseResumeInputPolicyVersionMax = 30;
+
+
+
+export const CancelProRenewalResponse = zod.object({
+  "resumeInput": zod.object({
+  "cadence": zod.enum(['monthly', 'yearly']),
+  "buyer": zod.object({
+  "name": zod.string().min(cancelProRenewalResponseResumeInputBuyerNameMin).max(cancelProRenewalResponseResumeInputBuyerNameMax),
+  "address": zod.string().min(cancelProRenewalResponseResumeInputBuyerAddressMin).max(cancelProRenewalResponseResumeInputBuyerAddressMax),
+  "stateCode": zod.string().regex(cancelProRenewalResponseResumeInputBuyerStateCodeRegExp),
+  "gstin": zod.string().nullable()
+}),
+  "customerPhone": zod.string().regex(cancelProRenewalResponseResumeInputCustomerPhoneRegExp),
+  "requestKey": zod.uuid(),
+  "policyVersion": zod.string().max(cancelProRenewalResponseResumeInputPolicyVersionMax)
+}).optional(),
+  "checkoutAvailable": zod.boolean(),
+  "mode": zod.enum(['sandbox', 'production']),
+  "disabledReason": zod.string().nullable(),
+  "status": zod.enum(['free', 'trialing', 'paid', 'pending', 'failed', 'expired', 'cancelled', 'refunded']),
+  "cancelledAt": zod.string().nullable(),
+  "policyVersion": zod.string(),
+  "pricingTier": zod.enum(['founding', 'standard']),
+  "purchases": zod.array(zod.object({
+  "id": zod.string(),
+  "provider": zod.enum(['cashfree', 'razorpay']),
+  "mode": zod.enum(['sandbox', 'production']),
+  "cadence": zod.enum(['monthly', 'yearly']),
+  "status": zod.enum(['creating', 'pending', 'failed', 'paid', 'refunded', 'expired']),
+  "totalPaise": zod.int(),
+  "createdAt": zod.string(),
+  "serviceStart": zod.string().nullable(),
+  "serviceEnd": zod.string().nullable(),
+  "paymentId": zod.string().nullable(),
+  "refundedPaise": zod.int()
+}))
+})
+
+
+/**
+ * Raw body HMAC authenticated. Never uses browser or Clerk identity.
+ */
+export const ReceiveCashfreeEventResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+export const listSubscriptionInvoicesResponseNumberMax = 16;
+
+export const listSubscriptionInvoicesResponseSellerNameMin = 2;
+export const listSubscriptionInvoicesResponseSellerNameMax = 191;
+
+export const listSubscriptionInvoicesResponseSellerAddressMin = 5;
+export const listSubscriptionInvoicesResponseSellerAddressMax = 2000;
+
+export const listSubscriptionInvoicesResponseSellerStateCodeRegExp = new RegExp('^\\d{2}$');
+export const listSubscriptionInvoicesResponseBuyerNameMin = 2;
+export const listSubscriptionInvoicesResponseBuyerNameMax = 191;
+
+export const listSubscriptionInvoicesResponseBuyerAddressMin = 5;
+export const listSubscriptionInvoicesResponseBuyerAddressMax = 2000;
+
+export const listSubscriptionInvoicesResponseBuyerStateCodeRegExp = new RegExp('^\\d{2}$');
+
+export const listSubscriptionInvoicesResponseCgstPaiseMin = 0;
+
+export const listSubscriptionInvoicesResponseSgstPaiseMin = 0;
+
+export const listSubscriptionInvoicesResponseIgstPaiseMin = 0;
+
+export const listSubscriptionInvoicesResponseTaxPaiseMin = 0;
+
+
+
+
+export const ListSubscriptionInvoicesResponseItem = zod.object({
+  "id": zod.string(),
+  "number": zod.string().max(listSubscriptionInvoicesResponseNumberMax),
+  "issuedOn": zod.string(),
+  "issuedAt": zod.string(),
+  "serviceStart": zod.string(),
+  "serviceEnd": zod.string(),
+  "kind": zod.enum(['tax_invoice']),
+  "status": zod.enum(['paid']),
+  "currency": zod.enum(['INR']),
+  "policyVersion": zod.string(),
+  "seller": zod.object({
+  "name": zod.string().min(listSubscriptionInvoicesResponseSellerNameMin).max(listSubscriptionInvoicesResponseSellerNameMax),
+  "address": zod.string().min(listSubscriptionInvoicesResponseSellerAddressMin).max(listSubscriptionInvoicesResponseSellerAddressMax),
+  "stateCode": zod.string().regex(listSubscriptionInvoicesResponseSellerStateCodeRegExp),
+  "gstin": zod.string().nullable()
+}),
+  "buyer": zod.object({
+  "name": zod.string().min(listSubscriptionInvoicesResponseBuyerNameMin).max(listSubscriptionInvoicesResponseBuyerNameMax),
+  "address": zod.string().min(listSubscriptionInvoicesResponseBuyerAddressMin).max(listSubscriptionInvoicesResponseBuyerAddressMax),
+  "stateCode": zod.string().regex(listSubscriptionInvoicesResponseBuyerStateCodeRegExp),
+  "gstin": zod.string().nullable()
+}),
+  "cadence": zod.enum(['monthly', 'yearly']),
+  "basePaise": zod.int().min(1),
+  "cgstPaise": zod.int().min(listSubscriptionInvoicesResponseCgstPaiseMin),
+  "sgstPaise": zod.int().min(listSubscriptionInvoicesResponseSgstPaiseMin),
+  "igstPaise": zod.int().min(listSubscriptionInvoicesResponseIgstPaiseMin),
+  "taxPaise": zod.int().min(listSubscriptionInvoicesResponseTaxPaiseMin),
+  "totalPaise": zod.int().min(1),
+  "rateBasisPoints": zod.int(),
+  "sac": zod.string(),
+  "placeOfSupplyStateCode": zod.string(),
+  "paymentId": zod.string(),
+  "paymentCapturedAt": zod.string(),
+  "paymentProvider": zod.enum(['razorpay', 'cashfree']),
+  "reverseCharge": zod.boolean(),
+  "calculationVersion": zod.int()
+})
+export const ListSubscriptionInvoicesResponse = zod.array(ListSubscriptionInvoicesResponseItem)
+
+
+export const GetSubscriptionInvoiceParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const getSubscriptionInvoiceResponseNumberMax = 16;
+
+export const getSubscriptionInvoiceResponseSellerNameMin = 2;
+export const getSubscriptionInvoiceResponseSellerNameMax = 191;
+
+export const getSubscriptionInvoiceResponseSellerAddressMin = 5;
+export const getSubscriptionInvoiceResponseSellerAddressMax = 2000;
+
+export const getSubscriptionInvoiceResponseSellerStateCodeRegExp = new RegExp('^\\d{2}$');
+export const getSubscriptionInvoiceResponseBuyerNameMin = 2;
+export const getSubscriptionInvoiceResponseBuyerNameMax = 191;
+
+export const getSubscriptionInvoiceResponseBuyerAddressMin = 5;
+export const getSubscriptionInvoiceResponseBuyerAddressMax = 2000;
+
+export const getSubscriptionInvoiceResponseBuyerStateCodeRegExp = new RegExp('^\\d{2}$');
+
+export const getSubscriptionInvoiceResponseCgstPaiseMin = 0;
+
+export const getSubscriptionInvoiceResponseSgstPaiseMin = 0;
+
+export const getSubscriptionInvoiceResponseIgstPaiseMin = 0;
+
+export const getSubscriptionInvoiceResponseTaxPaiseMin = 0;
+
+
+
+
+export const GetSubscriptionInvoiceResponse = zod.object({
+  "id": zod.string(),
+  "number": zod.string().max(getSubscriptionInvoiceResponseNumberMax),
+  "issuedOn": zod.string(),
+  "issuedAt": zod.string(),
+  "serviceStart": zod.string(),
+  "serviceEnd": zod.string(),
+  "kind": zod.enum(['tax_invoice']),
+  "status": zod.enum(['paid']),
+  "currency": zod.enum(['INR']),
+  "policyVersion": zod.string(),
+  "seller": zod.object({
+  "name": zod.string().min(getSubscriptionInvoiceResponseSellerNameMin).max(getSubscriptionInvoiceResponseSellerNameMax),
+  "address": zod.string().min(getSubscriptionInvoiceResponseSellerAddressMin).max(getSubscriptionInvoiceResponseSellerAddressMax),
+  "stateCode": zod.string().regex(getSubscriptionInvoiceResponseSellerStateCodeRegExp),
+  "gstin": zod.string().nullable()
+}),
+  "buyer": zod.object({
+  "name": zod.string().min(getSubscriptionInvoiceResponseBuyerNameMin).max(getSubscriptionInvoiceResponseBuyerNameMax),
+  "address": zod.string().min(getSubscriptionInvoiceResponseBuyerAddressMin).max(getSubscriptionInvoiceResponseBuyerAddressMax),
+  "stateCode": zod.string().regex(getSubscriptionInvoiceResponseBuyerStateCodeRegExp),
+  "gstin": zod.string().nullable()
+}),
+  "cadence": zod.enum(['monthly', 'yearly']),
+  "basePaise": zod.int().min(1),
+  "cgstPaise": zod.int().min(getSubscriptionInvoiceResponseCgstPaiseMin),
+  "sgstPaise": zod.int().min(getSubscriptionInvoiceResponseSgstPaiseMin),
+  "igstPaise": zod.int().min(getSubscriptionInvoiceResponseIgstPaiseMin),
+  "taxPaise": zod.int().min(getSubscriptionInvoiceResponseTaxPaiseMin),
+  "totalPaise": zod.int().min(1),
+  "rateBasisPoints": zod.int(),
+  "sac": zod.string(),
+  "placeOfSupplyStateCode": zod.string(),
+  "paymentId": zod.string(),
+  "paymentCapturedAt": zod.string(),
+  "paymentProvider": zod.enum(['razorpay', 'cashfree']),
+  "reverseCharge": zod.boolean(),
+  "calculationVersion": zod.int()
+})
+
+
+export const GetPublicDocumentParams = zod.object({
+  "token": zod.coerce.string()
+})
+
+export const getPublicDocumentResponseDocumentOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getPublicDocumentResponseDocumentOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getPublicDocumentResponseDocumentOneItemsItemNameMax = 180;
+
+export const getPublicDocumentResponseDocumentOneItemsItemHsnMax = 8;
+
+export const getPublicDocumentResponseDocumentOneItemsItemUnitMax = 16;
+
+export const getPublicDocumentResponseDocumentOneItemsItemDiscountPercentMin = 0;
+export const getPublicDocumentResponseDocumentOneItemsItemDiscountPercentMax = 100;
+
+export const getPublicDocumentResponseDocumentOneItemsItemQuantityExclusiveMin = 0;
+export const getPublicDocumentResponseDocumentOneItemsItemQuantityMax = 1000000;
+
+export const getPublicDocumentResponseDocumentOneItemsItemRateMin = 0;
+export const getPublicDocumentResponseDocumentOneItemsItemRateMax = 10000000;
+
+export const getPublicDocumentResponseDocumentOneItemsItemGstRateMin = 0;
+export const getPublicDocumentResponseDocumentOneItemsItemGstRateMax = 100;
+
+export const getPublicDocumentResponseDocumentOneItemsMax = 100;
+
+export const getPublicDocumentResponseDocumentOneNotesMax = 2000;
+
+export const getPublicDocumentResponseDocumentOnePlaceOfSupplyMax = 2;
+
+export const getPublicDocumentResponseDocumentOneDeliveryNameMax = 120;
+
+export const getPublicDocumentResponseDocumentOneDeliveryAddressMax = 500;
+
+export const getPublicDocumentResponseDocumentOneDeliveryStateCodeMax = 2;
+
+export const getPublicDocumentResponseDocumentOnePaymentTermsMax = 1000;
+
+export const getPublicDocumentResponseDocumentOneDeliveryTermsMax = 1000;
+
+export const getPublicDocumentResponseDocumentOneAuthorisedSignatoryMax = 100;
+
+export const getPublicDocumentResponseDocumentOneSignatoryDesignationMax = 100;
+
+export const getPublicDocumentResponseDocumentOneInitialPaymentMin = 0;
+
+export const getPublicDocumentResponseDocumentTwoPaymentsItemOneAmountExclusiveMin = 0;
+
+export const getPublicDocumentResponseDocumentTwoPaymentsItemOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getPublicDocumentResponseDocumentTwoPaymentsItemOneNoteMax = 500;
+
+export const getPublicDocumentResponseBusinessOneNameMin = 2;
+export const getPublicDocumentResponseBusinessOneNameMax = 120;
+
+export const getPublicDocumentResponseBusinessOneStateCodeRegExp = new RegExp('^\\d{2}$');
+export const getPublicDocumentResponseBusinessOneEmailMax = 150;
+
+export const getPublicDocumentResponseBusinessOnePhoneMax = 15;
+
+export const getPublicDocumentResponseBusinessOneGstinMax = 15;
+
+export const getPublicDocumentResponseBusinessOneAddressMax = 500;
+
+export const getPublicDocumentResponseBusinessOneUpiIdMax = 100;
+
+export const getPublicDocumentResponseBusinessOneBankAccountHolderMax = 120;
+
+export const getPublicDocumentResponseBusinessOneBankNameMax = 120;
+
+export const getPublicDocumentResponseBusinessOneBankAccountNumberMax = 40;
+
+
+export const getPublicDocumentResponseBusinessOneBankAccountNumberRegExp = new RegExp('^[A-Za-z0-9 -]*$');
+export const getPublicDocumentResponseBusinessOneBankIfscMax = 11;
+
+
+export const getPublicDocumentResponseBusinessOneBankIfscRegExp = new RegExp('^([A-Za-z]{4}0[A-Za-z0-9]{6})?$');
+export const getPublicDocumentResponseBusinessOneBankBranchMax = 120;
+
+export const getPublicDocumentResponseCustomerNameMin = 2;
+export const getPublicDocumentResponseCustomerNameMax = 120;
+
+export const getPublicDocumentResponseCustomerEmailMax = 150;
+
+export const getPublicDocumentResponseCustomerPhoneMax = 15;
+
+export const getPublicDocumentResponseCustomerGstinMax = 15;
+
+export const getPublicDocumentResponseCustomerAddressMax = 500;
+
+export const getPublicDocumentResponseCustomerStateCodeMax = 2;
+
+export const getPublicDocumentResponseCustomerShippingNameMax = 120;
+
+export const getPublicDocumentResponseCustomerShippingAddressMax = 500;
+
+export const getPublicDocumentResponseCustomerShippingStateCodeMax = 2;
+
+
+
+export const GetPublicDocumentResponse = zod.object({
+  "document": zod.object({
+  "template": zod.enum(['standard', 'classic', 'compact']).optional(),
+  "kind": zod.enum(['invoice', 'quotation', 'credit_note']),
+  "customerId": zod.string(),
+  "date": zod.string().regex(getPublicDocumentResponseDocumentOneDateRegExp),
+  "dueDate": zod.string().regex(getPublicDocumentResponseDocumentOneDueDateRegExp),
+  "taxType": zod.enum(['same_state', 'interstate', 'no_gst']),
+  "inclusive": zod.boolean(),
+  "items": zod.array(zod.object({
+  "name": zod.string().min(1).max(getPublicDocumentResponseDocumentOneItemsItemNameMax),
+  "hsn": zod.string().max(getPublicDocumentResponseDocumentOneItemsItemHsnMax).optional(),
+  "kind": zod.enum(['goods', 'service', 'charge']).optional(),
+  "unit": zod.string().max(getPublicDocumentResponseDocumentOneItemsItemUnitMax).optional(),
+  "taxPreference": zod.enum(['taxable', 'non_taxable', 'out_of_scope', 'non_gst_supply']).optional(),
+  "discountPercent": zod.number().min(getPublicDocumentResponseDocumentOneItemsItemDiscountPercentMin).max(getPublicDocumentResponseDocumentOneItemsItemDiscountPercentMax).optional(),
+  "quantity": zod.number().gt(getPublicDocumentResponseDocumentOneItemsItemQuantityExclusiveMin).max(getPublicDocumentResponseDocumentOneItemsItemQuantityMax),
+  "rate": zod.number().min(getPublicDocumentResponseDocumentOneItemsItemRateMin).max(getPublicDocumentResponseDocumentOneItemsItemRateMax),
+  "gstRate": zod.number().min(getPublicDocumentResponseDocumentOneItemsItemGstRateMin).max(getPublicDocumentResponseDocumentOneItemsItemGstRateMax)
+})).min(1).max(getPublicDocumentResponseDocumentOneItemsMax),
+  "notes": zod.string().max(getPublicDocumentResponseDocumentOneNotesMax).optional(),
+  "placeOfSupply": zod.string().max(getPublicDocumentResponseDocumentOnePlaceOfSupplyMax).optional(),
+  "deliveryDifferent": zod.boolean().optional(),
+  "deliveryName": zod.string().max(getPublicDocumentResponseDocumentOneDeliveryNameMax).optional(),
+  "deliveryAddress": zod.string().max(getPublicDocumentResponseDocumentOneDeliveryAddressMax).optional(),
+  "deliveryStateCode": zod.string().max(getPublicDocumentResponseDocumentOneDeliveryStateCodeMax).optional(),
+  "reverseCharge": zod.boolean().optional(),
+  "hsnRequirement": zod.enum(['four_digit', 'six_digit', 'b2c_exempt']).optional(),
+  "paymentTerms": zod.string().max(getPublicDocumentResponseDocumentOnePaymentTermsMax).optional(),
+  "deliveryTerms": zod.string().max(getPublicDocumentResponseDocumentOneDeliveryTermsMax).optional(),
+  "authorisedSignatory": zod.string().max(getPublicDocumentResponseDocumentOneAuthorisedSignatoryMax).optional(),
+  "signatoryDesignation": zod.string().max(getPublicDocumentResponseDocumentOneSignatoryDesignationMax).optional(),
+  "initialPayment": zod.number().min(getPublicDocumentResponseDocumentOneInitialPaymentMin).optional(),
+  "paymentMode": zod.enum(['cash', 'upi', 'bank', 'other']).optional()
+}).and(zod.object({
+  "presentation": zod.object({
+  "version": zod.literal(1),
+  "template": zod.enum(['standard', 'classic', 'compact']),
+  "showAttribution": zod.boolean()
+}).optional(),
+  "calculationVersion": zod.int().optional(),
+  "lineTotals": zod.array(zod.object({
+  "grossAmount": zod.number(),
+  "discountAmount": zod.number(),
+  "taxableAmount": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number()
+})).optional(),
+  "discountTotal": zod.number().optional(),
+  "stateTaxLabel": zod.enum(['SGST', 'UTGST']).optional(),
+  "documentClass": zod.enum(['tax_invoice', 'bill_of_supply', 'invoice_cum_bill_of_supply', 'commercial_invoice', 'quotation', 'credit_note']).optional(),
+  "id": zod.string(),
+  "number": zod.string(),
+  "customerName": zod.string(),
+  "status": zod.enum(['unpaid', 'part_paid', 'paid', 'overdue', 'open', 'invoiced', 'cancelled', 'issued', 'credited']),
+  "subtotal": zod.number(),
+  "cgst": zod.number(),
+  "sgst": zod.number(),
+  "igst": zod.number(),
+  "total": zod.number(),
+  "paid": zod.number(),
+  "balance": zod.number(),
+  "credited": zod.number().optional(),
+  "sourceDocumentId": zod.string().nullish(),
+  "sourceDocumentNumber": zod.string().nullish(),
+  "creditReason": zod.string().optional(),
+  "token": zod.string(),
+  "convertedId": zod.string().nullish(),
+  "sentAt": zod.string().nullish(),
+  "payments": zod.array(zod.object({
+  "amount": zod.number().gt(getPublicDocumentResponseDocumentTwoPaymentsItemOneAmountExclusiveMin),
+  "mode": zod.enum(['cash', 'upi', 'bank', 'other']),
+  "date": zod.string().regex(getPublicDocumentResponseDocumentTwoPaymentsItemOneDateRegExp),
+  "note": zod.string().max(getPublicDocumentResponseDocumentTwoPaymentsItemOneNoteMax).optional()
+}).and(zod.object({
+  "id": zod.string()
+})))
+})),
+  "business": zod.object({
+  "name": zod.string().min(getPublicDocumentResponseBusinessOneNameMin).max(getPublicDocumentResponseBusinessOneNameMax),
+  "stateCode": zod.string().regex(getPublicDocumentResponseBusinessOneStateCodeRegExp),
+  "email": zod.string().max(getPublicDocumentResponseBusinessOneEmailMax).optional(),
+  "phone": zod.string().max(getPublicDocumentResponseBusinessOnePhoneMax).optional(),
+  "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
+  "gstin": zod.string().max(getPublicDocumentResponseBusinessOneGstinMax).optional(),
+  "address": zod.string().max(getPublicDocumentResponseBusinessOneAddressMax).optional(),
+  "upiId": zod.string().max(getPublicDocumentResponseBusinessOneUpiIdMax).optional(),
+  "bankAccountHolder": zod.string().max(getPublicDocumentResponseBusinessOneBankAccountHolderMax).optional(),
+  "bankName": zod.string().max(getPublicDocumentResponseBusinessOneBankNameMax).optional(),
+  "bankAccountNumber": zod.string().max(getPublicDocumentResponseBusinessOneBankAccountNumberMax).regex(getPublicDocumentResponseBusinessOneBankAccountNumberRegExp).optional(),
+  "bankIfsc": zod.string().max(getPublicDocumentResponseBusinessOneBankIfscMax).regex(getPublicDocumentResponseBusinessOneBankIfscRegExp).optional(),
+  "bankBranch": zod.string().max(getPublicDocumentResponseBusinessOneBankBranchMax).optional()
+}).and(zod.object({
+  "id": zod.string(),
+  "logoUrl": zod.string().nullish(),
+  "plan": zod.enum(['free', 'pro']),
+  "createdAt": zod.string()
+})),
+  "customer": zod.object({
+  "name": zod.string().min(getPublicDocumentResponseCustomerNameMin).max(getPublicDocumentResponseCustomerNameMax),
+  "email": zod.string().max(getPublicDocumentResponseCustomerEmailMax).optional(),
+  "phone": zod.string().max(getPublicDocumentResponseCustomerPhoneMax).optional(),
+  "gstTreatment": zod.enum(['registered_regular', 'registered_composition', 'unregistered', 'consumer']).optional(),
+  "gstin": zod.string().max(getPublicDocumentResponseCustomerGstinMax).optional(),
+  "address": zod.string().max(getPublicDocumentResponseCustomerAddressMax).optional(),
+  "stateCode": zod.string().max(getPublicDocumentResponseCustomerStateCodeMax).optional(),
+  "defaultPaymentTerms": zod.enum(['', 'due_on_receipt', 'net_7', 'net_15', 'net_30']).optional(),
+  "shippingName": zod.string().max(getPublicDocumentResponseCustomerShippingNameMax).optional(),
+  "shippingAddress": zod.string().max(getPublicDocumentResponseCustomerShippingAddressMax).optional(),
+  "shippingStateCode": zod.string().max(getPublicDocumentResponseCustomerShippingStateCodeMax).optional()
+})
+})
+
+
