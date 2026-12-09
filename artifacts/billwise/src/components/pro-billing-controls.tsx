@@ -17,6 +17,7 @@ import { SUBSCRIPTION_TAX } from "@workspace/api-zod/subscription-billing";
 import { AlertTriangle, ArrowUpRight, Check, Clock3, CreditCard, RefreshCw, ShieldCheck } from "lucide-react";
 import { STATES, fmtDate, inr, stateName } from "@/lib/format";
 import { runCashfreeCheckout, type CashfreeCheckout } from "@/lib/cashfree-checkout";
+import { cashfreeCheckoutStatusCopy } from "@/lib/cashfree-status-copy";
 
 type Cadence = "monthly" | "yearly";
 type Buyer = { name: string; address: string; stateCode: string; gstin: string };
@@ -152,6 +153,17 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
   const [reconciling, setReconciling] = useState(false);
   const [cancelledBusy, setCancelledBusy] = useState(false);
   const data = billing.data;
+  const checkoutNotice = data
+    ? cashfreeCheckoutStatusCopy(data.mode, data.checkoutAvailable)
+    : billing.isError
+      ? {
+          title: "CHECKOUT STATUS UNAVAILABLE",
+          message: "Billing status could not be loaded. Refresh before trying to pay.",
+        }
+      : {
+          title: "CHECKING CHECKOUT STATUS",
+          message: "Checking Cashfree mode and checkout readiness.",
+        };
   const purchases = data?.purchases ?? [];
   const pricingTier = data?.pricingTier ?? "founding";
   const monthlyInr = pricingTier === "standard" ? PRO_PRICING.standardMonthly : PRO_PRICING.monthly;
@@ -307,7 +319,7 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
 
       <div className="mb-4 flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-950 sm:flex-row sm:items-center" role="status" data-testid="notice-test-mode">
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-amber-200/70"><AlertTriangle className="h-5 w-5" aria-hidden="true" /></span>
-        <div><p className="text-sm font-bold tracking-wide">{data?.mode === "production" ? "LIVE CHECKOUT LOCKED" : "SANDBOX · NO REAL CHARGES"}</p><p className="text-xs leading-relaxed">Cashfree checkout is being prepared. Live charges remain disabled. Renewal is manual; there is no automatic debit.</p></div>
+        <div><p className="text-sm font-bold tracking-wide">{checkoutNotice.title}</p><p className="text-xs leading-relaxed">{checkoutNotice.message}</p></div>
       </div>
 
       {billing.isLoading ? (
@@ -406,7 +418,7 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
               <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
                 <button type="button" onClick={runCheckout} disabled={!data.checkoutAvailable || !accepted || !buyer.name.trim() || !buyer.address.trim() || !buyer.stateCode || checkoutBusy || createCheckout.isPending || (!canStart && !canRetry)} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45" data-testid="button-buy-pro">
                   <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                  {checkoutBusy || createCheckout.isPending ? "Preparing secure checkout…" : canRetry ? "Retry / reopen this order" : "Continue to Cashfree sandbox"}
+                  {checkoutBusy || createCheckout.isPending ? "Preparing secure checkout…" : canRetry ? "Retry / reopen this order" : data.mode === "production" ? "Continue to Cashfree Production" : "Continue to Cashfree Sandbox"}
                 </button>
                 <span className="text-center text-[11px] text-muted-foreground sm:max-w-44 sm:text-left">
                   {hasPaidAccess ? "Switch at next paid period; no prorating." : "Existing business records remain safe."}
