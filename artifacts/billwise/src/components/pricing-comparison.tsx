@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { BILLING_PLANS, DOCUMENT_TEMPLATES, PRO_TRIAL_DAYS } from "@workspace/api-zod/plans";
 import { SUBSCRIPTION_TAX } from "@workspace/api-zod/subscription-billing";
-import { Check, Clock3, FileText, LockKeyhole, Sparkles } from "lucide-react";
+import { Check, Clock3, FileText, Sparkles } from "lucide-react";
 import "./pricing-comparison.css";
 
 type PricingComparisonProps = {
@@ -144,9 +144,9 @@ export default function PricingComparison({ currentPlan, entitlementStatus }: Pr
             <li><Check aria-hidden="true" />No VianEasy branding on new documents</li>
             <li><Check aria-hidden="true" />Priority email help</li>
           </ul>
-          <div className="coming-soon-note" role="status" data-testid="status-pro-coming-soon">
-            <LockKeyhole aria-hidden="true" />
-            <span><strong>Paid checkout is not available yet.</strong> Test checkout availability is shown in Pro billing on the Plans page. One {PRO_TRIAL_DAYS}-day trial for new businesses only. Existing businesses do not receive a new trial. No automatic charges; unpaid accounts return to Free.</span>
+          <div className="pricing-checkout-note" role="status" data-testid="status-pro-trial-and-checkout">
+            <Check aria-hidden="true" />
+            <span><strong>New businesses get one {PRO_TRIAL_DAYS}-day Pro trial.</strong> Paid Pro is available from Pro billing on the Plans page. Purchases are manual; there is no automatic renewal. If you do not pay, access returns to Free when the trial ends.</span>
           </div>
           <p className="pricing-price-note" data-testid="text-subscription-total">
             Founding base ₹{money(foundingPrice * 100)} + GST 18% ₹{money(foundingTaxPaise)} = <strong>Total ₹{money(foundingPrice * 100 + foundingTaxPaise)}</strong>.
