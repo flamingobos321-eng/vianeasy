@@ -24,7 +24,12 @@ const rawRefund = z.object({
   refund_amount: amount, refund_currency: z.literal("INR"),
   refund_status: z.enum(["SUCCESS", "PENDING", "PENDING_APPROVAL", "CANCELLED", "ONHOLD", "REJECTED"]),
 });
-export type CashfreeConfig = { clientId: string; clientSecret: string; environment: GatewayEnvironment };
+export type CashfreeConfig = {
+  clientId: string;
+  clientSecret: string;
+  environment: GatewayEnvironment;
+  liveOrderCreationEnabled?: boolean;
+};
 
 /** Reject fractional paise rather than rounding a gateway discrepancy away. */
 export function cashfreePaise(value: number) {
@@ -50,7 +55,12 @@ function credentials(): CashfreeConfig {
   if (!clientId || !clientSecret || clientId !== clientId.trim() || clientSecret !== clientSecret.trim()) {
     throw new BillingError(`Cashfree ${environment} App ID and Secret Key are missing or contain surrounding whitespace.`, 503);
   }
-  return { clientId, clientSecret, environment };
+  return {
+    clientId,
+    clientSecret,
+    environment,
+    liveOrderCreationEnabled: process.env.CASHFREE_LIVE_CHECKOUT_ENABLED === "true",
+  };
 }
 
 /** Cashfree PG signs timestamp + exact raw bytes with its API client secret. */
@@ -69,11 +79,14 @@ export function checkoutReadiness() {
       !SUBSCRIPTION_LAUNCH.subscriptionDocumentsReady || process.env.SUBSCRIPTION_SELLER_READY !== "true") {
     disabledReason = "Seller tax, subscription invoices and paid policies must be confirmed before checkout.";
   }
-  if (process.env.CASHFREE_SANDBOX_CHECKOUT_ENABLED !== "true") {
-    disabledReason = "Cashfree checkout is disabled. No payment will be collected.";
+  const checkoutOptIn = mode === "production"
+    ? process.env.CASHFREE_LIVE_CHECKOUT_ENABLED === "true"
+    : process.env.CASHFREE_SANDBOX_CHECKOUT_ENABLED === "true";
+  if (!checkoutOptIn) {
+    disabledReason = mode === "production"
+      ? "Cashfree live checkout is disabled. No live payment will be collected."
+      : "Cashfree sandbox checkout is disabled. No test payment will be collected.";
   }
-  // Production keys may be checked read-only. They do not authorise live sales.
-  if (mode === "production") disabledReason = "Cashfree live checkout is locked pending a separately approved launch.";
   return { checkoutAvailable: disabledReason === null, mode, disabledReason };
 }
 
@@ -136,7 +149,9 @@ export function cashfreeProvider(config: CashfreeConfig = credentials(), http: t
       catch (error) { if (error instanceof MissingCashfreeOrder) return; throw error; }
     },
     createOrder: async (receipt, totalPaise, customer) => {
-      if (config.environment !== "sandbox") throw new BillingError("Cashfree live order creation is locked.", 503);
+      if (config.environment === "production" && config.liveOrderCreationEnabled !== true) {
+        throw new BillingError("Cashfree live order creation is disabled. Explicit live checkout approval is required.", 503);
+      }
       return normalizeOrder(await request("/orders", {
         order_id: receipt, order_amount: new Decimal(totalPaise).div(100).toNumber(), order_currency: "INR",
         customer_details: {

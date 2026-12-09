@@ -4,12 +4,17 @@
 
 The owner selected Cashfree and reports an approved gateway. This replaces the
 earlier Razorpay attempt, not historical receipt data. On 9 December 2026 the
-saved sandbox credentials passed the read-only API authentication check; no
-order or payment was created. The running app also rejected an unsigned
-webhook with the Cashfree signature error, rather than a browser sign-in error.
-Domain whitelisting, an actual Cashfree webhook delivery and rendered checkout
-still require verification. Production credentials were not requested or
-verified. No production changes or real charges were made.
+workspace's saved sandbox credentials passed a read-only API authentication
+check; that check created no order or payment. The running app also rejected an
+unsigned webhook with the Cashfree signature error, rather than a browser
+sign-in error.
+On 9 December 2026 the owner reported a successful sandbox card checkout and Pro
+activation. Cashfree Test logs supplied by the owner show HTTP 200 for two
+`PAYMENT_SUCCESS_WEBHOOK` deliveries and one `PAYMENT_USER_DROPPED_WEBHOOK`.
+The owner also reports Cashfree support confirmed pending payment attempts can
+remain open until the configured order expiry. Failure/retry, duplicate delivery,
+monthly/yearly transitions and production credentials remain unverified. No
+production changes or real charges were made.
 
 The app supports **manual renewals**, not recurring mandates or automatic debit.
 Each purchase covers one business/owner, with identical monthly/yearly features.
@@ -19,10 +24,10 @@ after the first subscription year are ₹199 + ₹35.82 GST = **₹234.82 monthl
 ₹1,999 + ₹359.82 GST = **₹2,358.82 yearly upfront**. Server-side tax rules
 determine CGST/SGST or IGST and tier eligibility.
 
-Live order creation is explicitly locked in the provider adapter as well as
-checkout readiness. Adding production credentials permits read-only checks and
-reconciliation; it does not permit new charges. A separately approved launch
-must address every blocker below before that lock is changed.
+Live order creation requires the explicit `CASHFREE_LIVE_CHECKOUT_ENABLED=true`
+flag in both checkout readiness and the provider adapter. It defaults off.
+Adding production credentials alone does not permit new charges. Keep the flag
+unset until the separately approved launch addresses every blocker below.
 
 ## Credentials and environment
 
@@ -32,7 +37,7 @@ frontend variables, URLs, logs or chat:
 | Environment | Non-secret selection | Secret names |
 | --- | --- | --- |
 | Sandbox | `CASHFREE_ENVIRONMENT=sandbox` (default) | `CASHFREE_TEST_APP_ID`, `CASHFREE_TEST_SECRET_KEY` |
-| Production, read-only | `CASHFREE_ENVIRONMENT=production` | `CASHFREE_LIVE_APP_ID`, `CASHFREE_LIVE_SECRET_KEY` |
+| Production, gated | `CASHFREE_ENVIRONMENT=production`; `CASHFREE_LIVE_CHECKOUT_ENABLED=true` only after launch approval | `CASHFREE_LIVE_APP_ID`, `CASHFREE_LIVE_SECRET_KEY` |
 
 Cashfree calls its credentials **App ID / Client ID** and **Secret Key / Client
 Secret**. Use a matching pair from the Payment Gateway dashboard in the chosen
@@ -118,8 +123,11 @@ All remain disabled until an operator explicitly confirms readiness:
 - Explicit test opt-in: `CASHFREE_SANDBOX_CHECKOUT_ENABLED=true`.
 - The checked-in seller tax/policy/invoice readiness gates.
 
-Do not set these flags on the live customer instance. Credentials alone do not
-open checkout. Production mode remains locked regardless of those flags.
+Do not set sandbox checkout flags on the live customer instance. Production
+checkout requires matching live credentials, `SUBSCRIPTION_SELLER_READY=true`,
+the checked-in seller/tax/policy/document gates, and the separate
+`CASHFREE_LIVE_CHECKOUT_ENABLED=true` opt-in. That live flag remains unset in
+this task; no live checkout was deployed or enabled.
 
 ## Verification and operational behaviour
 
@@ -150,14 +158,17 @@ open checkout. Production mode remains locked regardless of those flags.
   Failed/pending orders otherwise reopen the same purchase to avoid double pay.
 
 Automated checks: `test:pro`, `test:plans`, `test:subscription-billing`, the
-general API tests, frontend unit tests and workspace typecheck all pass after
+general API tests, frontend unit tests and workspace typecheck passed after
 aligning to the Founding Member (₹149/₹1,499) and Standard renewal (₹199/₹1,999)
-pricing tiers. Sandbox API authentication passed separately without creating an
-order. Actual webhook delivery and signed-in checkout still need confirmation.
+pricing tiers. Owner-supplied Cashfree Test screenshots confirm checkout
+activation and HTTP 200 for two success webhooks and one user-dropped webhook.
+The agent could not independently inspect the signed-in UI. Failure/retry,
+duplicate delivery and monthly/yearly transitions remain unverified.
 
 ## Live-launch blockers
 
-Keep live charges locked until separately approved:
+Keep live charges locked until separately approved and each blocker is addressed.
+The code flag is default-off and does not replace this launch review:
 
 - Verified production credentials, domain and actual webhook deliveries.
 - One real sandbox end-to-end journey through the signed-in account, including

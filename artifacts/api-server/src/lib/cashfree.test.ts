@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { randomUUID } from "node:crypto";
-import { cashfreePaise, cashfreeProvider, CASHFREE_API_VERSION } from "./cashfree";
+import { cashfreePaise, cashfreeProvider, CASHFREE_API_VERSION, checkoutReadiness } from "./cashfree";
 import type { CashfreeConfig } from "./cashfree";
 
 const config: CashfreeConfig = { clientId: "fixture-app-id", clientSecret: "fixture-only-not-a-real-key", environment: "sandbox" };
@@ -45,11 +45,58 @@ test("Cashfree creates the exact GST-inclusive amount with stable UUID idempoten
   assert.equal(cashfreePaise(1768.82), 176882);
 });
 
-test("production credentials are read-only: no live order can be created", async () => {
+test("production order creation stays blocked unless the explicit live flag is enabled", async () => {
   let requests = 0;
   const provider = cashfreeProvider({ ...config, environment: "production" }, mock(() => { requests++; return json(order); }));
-  await assert.rejects(provider.createOrder(receipt, 17582, { businessId: "fixture", name: "Fixture", phone: "9999999999" }), /live order creation is locked/);
+  await assert.rejects(provider.createOrder(receipt, 17582, { businessId: "fixture", name: "Fixture", phone: "9999999999" }), /live order creation is disabled/);
   assert.equal(requests, 0);
+});
+
+test("explicitly enabled production orders use only the production Cashfree host", async () => {
+  let requests = 0;
+  const provider = cashfreeProvider({
+    ...config, environment: "production", liveOrderCreationEnabled: true,
+  }, mock((url, init) => {
+    requests++;
+    assert.equal(url, "https://api.cashfree.com/pg/orders");
+    assert.equal(init.method, "POST");
+    return json({ ...order, order_currency: "INR" });
+  }));
+  const result = await provider.createOrder(receipt, 17582, { businessId: "fixture", name: "Fixture", phone: "9999999999" });
+  assert.equal(result.environment, "production");
+  assert.equal(requests, 1);
+});
+
+test("production checkout readiness requires live credentials, seller readiness and the explicit flag", () => {
+  const names = [
+    "CASHFREE_ENVIRONMENT",
+    "CASHFREE_LIVE_APP_ID",
+    "CASHFREE_LIVE_SECRET_KEY",
+    "CASHFREE_LIVE_CHECKOUT_ENABLED",
+    "CASHFREE_SANDBOX_CHECKOUT_ENABLED",
+    "SUBSCRIPTION_SELLER_READY",
+  ];
+  const previous = new Map(names.map((name) => [name, process.env[name]]));
+  try {
+    for (const name of names) delete process.env[name];
+    process.env.CASHFREE_ENVIRONMENT = "production";
+    process.env.CASHFREE_LIVE_APP_ID = "fixture-live-app-id";
+    process.env.CASHFREE_LIVE_SECRET_KEY = "fixture-live-secret";
+    process.env.SUBSCRIPTION_SELLER_READY = "true";
+
+    assert.equal(checkoutReadiness().checkoutAvailable, false);
+
+    process.env.CASHFREE_LIVE_CHECKOUT_ENABLED = "true";
+    assert.equal(checkoutReadiness().checkoutAvailable, true);
+
+    process.env.SUBSCRIPTION_SELLER_READY = "false";
+    assert.equal(checkoutReadiness().checkoutAvailable, false);
+  } finally {
+    for (const [name, value] of previous) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  }
 });
 
 test("read-only connection checks require authenticated order_not_found, never generic errors", async () => {
