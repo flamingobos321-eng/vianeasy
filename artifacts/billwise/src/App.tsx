@@ -43,6 +43,11 @@ const queryClient = new QueryClient({
   },
 });
 
+const SITE_ORIGIN = "https://vianeasy.com";
+const HOME_TITLE = "GST Billing Software for Small Businesses | VianEasy";
+const HOME_DESCRIPTION =
+  "Create GST invoices, quotations and credit notes, track payments, and review GST reports with VianEasy. Start free with 10 invoices and 10 quotations a month.";
+
 function PageMetadata() {
   const [location] = useLocation();
   useEffect(() => {
@@ -55,14 +60,30 @@ function PageMetadata() {
     };
     const section = location.split("/")[1] ?? "";
     const legal = legalPages.find((page) => page.path === location.replace(/\/$/, ""));
-    document.title = legal ? `${legal.title} — VianEasy` : labels[section] ? `${labels[section]} — VianEasy` : "VianEasy — GST Billing Made Simple.";
-    const description = legal?.description ?? "VianEasy — GST Billing Made Simple. Create GST invoices and quotations, record payments and track outstanding balances for your business.";
+    document.title = legal ? `${legal.title} — VianEasy` : labels[section] ? `${labels[section]} — VianEasy` : HOME_TITLE;
+    const description = legal?.description ?? HOME_DESCRIPTION;
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
     document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
     document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", description);
     document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", document.title);
-    document.querySelector('meta[name="robots"]')?.setAttribute("content", section && !legal ? "noindex, nofollow" : "index, follow");
+    const isIndexable = !section || !!legal;
+    document.querySelector('meta[name="robots"]')?.setAttribute("content", isIndexable ? "index, follow" : "noindex, nofollow");
     document.querySelector('meta[property="og:title"]')?.setAttribute("content", document.title);
+    const canonicalUrl = isIndexable
+      ? new URL(location === "/" ? "/" : location.replace(/\/+$/, ""), SITE_ORIGIN).href
+      : null;
+    document.querySelector('link[rel="canonical"]')?.remove();
+    document.querySelector('meta[property="og:url"]')?.remove();
+    if (canonicalUrl) {
+      const canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      canonical.href = canonicalUrl;
+      document.head.append(canonical);
+      const ogUrl = document.createElement("meta");
+      ogUrl.setAttribute("property", "og:url");
+      ogUrl.content = canonicalUrl;
+      document.head.append(ogUrl);
+    }
   }, [location]);
   return null;
 }

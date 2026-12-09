@@ -82,9 +82,16 @@ app.use("/api", (_req, res) => { res.status(404).json({ error: "Endpoint not fou
 // In the development preview, Vite owns the web app instead.
 const webRoot = path.resolve(process.env.STATIC_DIR || "../billwise/dist/public");
 if (process.env.NODE_ENV === "production" && existsSync(path.join(webRoot, "index.html"))) {
+  const appShell = path.join(webRoot, "app.html");
+  if (!existsSync(appShell)) {
+    throw new Error("The built app shell is missing; rebuild the web artifact before starting production.");
+  }
   app.use(express.static(webRoot, { index: false }));
-  app.get("/{*splat}", (_req, res) => {
+  app.get("/", (_req, res) => {
     res.sendFile(path.join(webRoot, "index.html"));
+  });
+  app.get("/{*splat}", (_req, res) => {
+    res.sendFile(appShell);
   });
 }
 const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {

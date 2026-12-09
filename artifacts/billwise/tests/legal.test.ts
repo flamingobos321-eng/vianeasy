@@ -13,6 +13,23 @@ const app = read("src/App.tsx");
 const content = legalPages.map((page) => `${page.introduction} ${page.sections.map((s) => `${s.heading} ${s.paragraphs.join(" ")}`).join(" ")}`).join(" ");
 
 describe("public legal information", () => {
+  it("publishes a pre-rendered homepage with matching robots and sitemap files", () => {
+    const html = read("index.html");
+    const robots = read("public/robots.txt");
+    const sitemap = read("public/sitemap.xml");
+    assert.match(html, /<title>GST Billing Software for Small Businesses \| VianEasy<\/title>/);
+    assert.match(html, /<meta name="description" content="[^"]{150,160}" \/>/);
+    assert.match(html, /<link rel="canonical" href="https:\/\/vianeasy\.com\/" \/>/);
+    assert.match(html, /<script type="application\/ld\+json">[\s\S]*?"@type": "WebApplication"/);
+    assert.match(robots, /^User-agent: \*\nAllow: \/\nSitemap: https:\/\/vianeasy\.com\/sitemap\.xml/m);
+    assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>[\s\S]*?<loc>https:\/\/vianeasy\.com\/<\/loc>/);
+    assert.doesNotMatch(sitemap, /\/dashboard|\/invoices|\/customers/);
+    const prerender = read("scripts/prerender-landing.mjs");
+    assert.match(prerender, /data-prerendered="landing"/);
+    assert.match(prerender, /<h1/);
+    assert.match(prerender, /noindex, nofollow/);
+  });
+
   it("publishes four complete pages at stable routes, including trailing-slash refresh URLs", () => {
     assert.deepEqual(legalPages.map((page) => page.path), [
       "/privacy-policy", "/terms-of-service", "/cancellation-refund-policy", "/contact",
@@ -42,7 +59,8 @@ describe("public legal information", () => {
     assert.doesNotMatch(publicPage, /useGetWorkspace|useUser|useAuth|<Show|<Redirect|fetch\(/);
     assert.match(app, /<WouterRouter base=\{basePath\}>/);
     const server = readFileSync(new URL("../../api-server/src/app.ts", import.meta.url), "utf8");
-    assert.match(server, /app\.get\("\/\{\*splat\}"[\s\S]*?res\.sendFile\(path\.join\(webRoot, "index\.html"\)\)/);
+    assert.match(server, /app\.get\("\/"[\s\S]*?res\.sendFile\(path\.join\(webRoot, "index\.html"\)\)/);
+    assert.match(server, /app\.get\("\/\{\*splat\}"[\s\S]*?res\.sendFile\(appShell\)/);
   });
 
   it("uses the exact supplied operator, email and contact address without a contact form", () => {
@@ -139,6 +157,6 @@ describe("public legal information", () => {
     assert.match(app, /termsPageUrl: `\$\{basePath\}\/terms-of-service`/);
     assert.match(app, /document\.title = legal \? `\$\{legal\.title\} — VianEasy`/);
     assert.match(app, /legal\?\.description/);
-    assert.match(app, /section && !legal \? "noindex, nofollow" : "index, follow"/);
+    assert.match(app, /const isIndexable = !section \|\| !!legal/);
   });
 });
