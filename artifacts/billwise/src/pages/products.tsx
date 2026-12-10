@@ -70,14 +70,14 @@ export default function ProductsPage() {
               </EmptyState>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[900px] text-sm">
-                  <thead><tr className="border-b text-left text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-                    <th className="px-5 py-2.5">Name</th><th className="py-2.5">Type</th><th className="py-2.5">HSN / SAC</th><th className="py-2.5">Unit</th><th className="py-2.5 text-right">Default rate</th><th className="py-2.5">Tax preference</th><th className="py-2.5 text-right">Intra / Inter GST</th><th className="px-5 py-2.5" />
+                <table className="w-full min-w-[820px] text-sm [&_th]:px-3 [&_td]:px-3">
+                  <thead><tr className="border-b text-left text-[11px] uppercase tracking-[0.12em] text-muted-foreground [&_th]:whitespace-nowrap">
+                    <th className="py-2.5 pl-5">Name</th><th className="py-2.5">Type</th><th className="py-2.5">HSN / SAC</th><th className="py-2.5">Unit</th><th className="py-2.5 text-right">Default rate</th><th className="py-2.5">Tax preference</th><th className="py-2.5 text-right">Intra / Inter GST</th><th className="py-2.5 pr-5" />
                   </tr></thead>
                   <tbody>
                     {list.data!.map((product) => (
                       <tr key={product.id} className="border-b border-dashed last:border-0 hover:bg-secondary/50" data-testid={`row-product-${product.id}`}>
-                        <td className="px-5 py-3">
+                        <td className="py-3 pl-5">
                           <div className="font-medium">{product.name}</div>
                           {product.archived && <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground"><Archive className="h-3 w-3" />Archived</span>}
                         </td>
@@ -87,7 +87,7 @@ export default function ProductsPage() {
                         <td className="num py-3 text-right">{inr(product.rate)}</td>
                         <td className="py-3 text-muted-foreground">{productTaxPreferenceLabel(product.taxPreference)}</td>
                         <td className="num py-3 text-right">{product.intraGstRate ?? product.gstRate}% / {product.interGstRate ?? product.gstRate}%</td>
-                        <td className="px-5 py-3 text-right">
+                        <td className="py-3 pr-5 text-right">
                           <div className="flex justify-end gap-1">
                             <Button size="sm" variant="ghost" onClick={() => { setEditing(product); setOpen(true); }} data-testid={`button-edit-product-${product.id}`}>Edit</Button>
                             <Button
