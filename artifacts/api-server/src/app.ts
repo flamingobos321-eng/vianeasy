@@ -1,6 +1,6 @@
 import express, { type Express, type ErrorRequestHandler } from "express";
 import path from "node:path";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { clerkMiddleware, getAuth } from "@clerk/express";
 import { rateLimit, ipKeyGenerator } from "express-rate-limit";
 import { publishableKeyFromHost } from "@clerk/shared/keys";
@@ -114,6 +114,28 @@ if (process.env.NODE_ENV === "production" && existsSync(path.join(webRoot, "inde
       },
     }),
   );
+  const prerenderedRoutesPath = path.join(webRoot, "prerendered-routes.json");
+  if (existsSync(prerenderedRoutesPath)) {
+    const routes = JSON.parse(readFileSync(prerenderedRoutesPath, "utf8")) as unknown;
+    if (!Array.isArray(routes)) {
+      throw new Error("The prerendered public route manifest must be an array.");
+    }
+    for (const route of routes) {
+      if (
+        !route ||
+        typeof route.path !== "string" ||
+        !/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(route.path) ||
+        typeof route.file !== "string" ||
+        path.basename(route.file) !== route.file ||
+        !route.file.endsWith(".html")
+      ) {
+        throw new Error("The prerendered public route manifest contains an invalid entry.");
+      }
+      app.get(route.path, (_req, res) => {
+        res.sendFile(path.join(webRoot, route.file));
+      });
+    }
+  }
   app.get("/", (_req, res) => {
     res.sendFile(path.join(webRoot, "index.html"));
   });

@@ -34,6 +34,7 @@ const LegalPage = lazy(() => import("@/pages/legal"));
 import { LegalLinks } from "@/components/legal-layout";
 import { legalPages, OPERATOR } from "@/lib/legal-content";
 import { captureReferralCodeFromUrl } from "@/lib/referral-storage";
+import { PublicSeoPage, publicSeoPages } from "@/seo/public-pages";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -62,14 +63,22 @@ function PageMetadata() {
       "sign-in": "Sign in", "sign-up": "Create an account", view: "Shared document",
     };
     const section = location.split("/")[1] ?? "";
-    const legal = legalPages.find((page) => page.path === location.replace(/\/$/, ""));
-    document.title = legal ? `${legal.title} — VianEasy` : labels[section] ? `${labels[section]} — VianEasy` : HOME_TITLE;
-    const description = legal?.description ?? HOME_DESCRIPTION;
+    const normalizedPath = location === "/" ? "/" : location.replace(/\/+$/, "");
+    const legal = legalPages.find((page) => page.path === normalizedPath);
+    const seoPage = publicSeoPages.find((page) => page.path === normalizedPath);
+    document.title = legal
+      ? `${legal.title} — VianEasy`
+      : seoPage
+        ? seoPage.title
+        : labels[section]
+          ? `${labels[section]} — VianEasy`
+          : HOME_TITLE;
+    const description = legal?.description ?? seoPage?.description ?? HOME_DESCRIPTION;
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
     document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
     document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", description);
     document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", document.title);
-    const isIndexable = !section || !!legal;
+    const isIndexable = !section || !!legal || !!seoPage;
     document.querySelector('meta[name="robots"]')?.setAttribute("content", isIndexable ? "index, follow" : "noindex, nofollow");
     document.querySelector('meta[property="og:title"]')?.setAttribute("content", document.title);
     const canonicalUrl = isIndexable
@@ -302,6 +311,11 @@ function ClerkProviderWithRoutes() {
                 <Route path="/terms">{() => <Redirect to="/terms-of-service" />}</Route>
                 <Route path="/privacy">{() => <Redirect to="/privacy-policy" />}</Route>
                 <Route path="/refund">{() => <Redirect to="/refund-policy" />}</Route>
+                {publicSeoPages.map((page) => (
+                  <Route key={page.path} path={page.path}>
+                    {() => <PublicSeoPage page={page} />}
+                  </Route>
+                ))}
                 {legalPages.map((page) => <Route key={page.path} path={page.path} component={LegalPage} />)}
                 <Route path="/view/:token" component={PublicView} />
                 <Route path="/onboarding" component={P.onboarding} />

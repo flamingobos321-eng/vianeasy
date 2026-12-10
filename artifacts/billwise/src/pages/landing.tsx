@@ -150,6 +150,32 @@ export default function Landing() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-5 py-14 sm:py-16" aria-labelledby="learn-billing-heading">
+        <div className="max-w-2xl">
+          <p className="eyebrow mb-2 text-primary">Helpful starting points</p>
+          <h2 id="learn-billing-heading" className="font-display text-2xl font-semibold sm:text-3xl">
+            Find the billing workflow that fits your next step
+          </h2>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">
+            See what the monthly Free plan includes, or learn how VianEasy prepares GST invoices and tracks payments.
+          </p>
+        </div>
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <Link href="/free-gst-billing-software" className="group rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/35 hover:bg-[hsl(203_70%_98%)]">
+            <span className="text-xs font-bold uppercase tracking-[0.12em] text-primary">Free plan</span>
+            <span className="mt-2 block font-display text-xl font-semibold">Free GST billing for small businesses</span>
+            <span className="mt-2 block text-sm leading-6 text-muted-foreground">Understand the 10-invoice and 10-quotation monthly allowance, what stays available, and how to get started.</span>
+            <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">View Free plan details <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
+          </Link>
+          <Link href="/gst-invoice-software" className="group rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/35 hover:bg-[hsl(203_70%_98%)]">
+            <span className="text-xs font-bold uppercase tracking-[0.12em] text-primary">Invoice workflow</span>
+            <span className="mt-2 block font-display text-xl font-semibold">GST invoice software for small businesses</span>
+            <span className="mt-2 block text-sm leading-6 text-muted-foreground">Learn how customer details, HSN/SAC items, supported GST calculations, receipts and balances fit together.</span>
+            <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">Explore GST invoicing <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
+          </Link>
+        </div>
+      </section>
+
       <CustomerTestimonials />
 
       <PricingComparison />

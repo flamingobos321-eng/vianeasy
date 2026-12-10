@@ -21,7 +21,8 @@ describe("public legal information", () => {
     assert.match(html, /<meta name="description" content="[^"]{150,160}" \/>/);
     assert.match(html, /<link rel="canonical" href="https:\/\/vianeasy\.com\/" \/>/);
     assert.match(html, /<script type="application\/ld\+json">[\s\S]*?"@type": "WebApplication"/);
-    assert.match(robots, /^User-agent: \*\nAllow: \/\nSitemap: https:\/\/vianeasy\.com\/sitemap\.xml/m);
+    assert.match(robots, /^User-agent: \*\nAllow: \//m);
+    assert.match(robots, /^Sitemap: https:\/\/vianeasy\.com\/sitemap\.xml$/m);
     assert.match(sitemap, /^<\?xml version="1\.0" encoding="UTF-8"\?>[\s\S]*?<loc>https:\/\/vianeasy\.com\/<\/loc>/);
     assert.doesNotMatch(sitemap, /\/dashboard|\/invoices|\/customers/);
     const prerender = read("scripts/prerender-landing.mjs");
@@ -164,8 +165,8 @@ describe("public legal information", () => {
     assert.match(layout, /focus-visible:ring/);
     assert.match(app, /privacyPageUrl: `\$\{basePath\}\/privacy-policy`/);
     assert.match(app, /termsPageUrl: `\$\{basePath\}\/terms-of-service`/);
-    assert.match(app, /document\.title = legal \? `\$\{legal\.title\} — VianEasy`/);
+    assert.match(app, /document\.title = legal[\s\S]*?\$\{legal\.title\} — VianEasy/);
     assert.match(app, /legal\?\.description/);
-    assert.match(app, /const isIndexable = !section \|\| !!legal/);
+    assert.match(app, /const isIndexable = !section \|\| !!legal \|\| !!seoPage/);
   });
 });
