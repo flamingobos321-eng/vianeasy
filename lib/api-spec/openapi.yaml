@@ -438,6 +438,22 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Subscription" }
+  /subscription/founding-member:
+    patch:
+      operationId: updateFoundingMemberPreferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FoundingMemberPreferencesInput" }
+      responses:
+        "200":
+          description: Updated Founding Member supporter recognition preferences
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FoundingMemberStatus" }
+        "403":
+          description: Only Founding Members can update supporter recognition preferences
   /subscription/billing:
     get:
       operationId: getProBilling
@@ -530,8 +546,71 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SubscriptionInvoice" }
+  /admin/access:
+    get:
+      operationId: getAdminAccess
+      responses:
+        "200":
+          description: Whether the signed-in user is an authorized platform administrator
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAccess" }
+  /admin/subscriptions/overview:
+    get:
+      operationId: getAdminSubscriptionOverview
+      responses:
+        "200":
+          description: Real database subscription metrics, platform plan configuration, and audit history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSubscriptionOverview" }
+        "403":
+          description: Administrator access is required
+  /admin/subscriptions/config:
+    put:
+      operationId: updateAdminSubscriptionConfig
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PlatformPlanConfig" }
+      responses:
+        "200":
+          description: Updated platform plan and growth configuration
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminConfigRecord" }
+        "403":
+          description: Administrator access is required
+  /referrals:
+    get:
+      operationId: getReferrals
+      responses:
+        "200":
+          description: Current business referral code, share path, configured rules, and attribution status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReferralSummary" }
+  /referrals/claim:
+    post:
+      operationId: claimReferralCode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReferralClaimInput" }
+      responses:
+        "200":
+          description: Referral code attributed to the current business
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReferralSummary" }
+        "400":
+          description: Invalid referral code or self-referral blocked
         "404":
-          description: Invoice not found in this business
+          description: Referral code not found
+        "409":
+          description: Referral already claimed for this business or account
   /public/documents/{token}:
     get:
       operationId: getPublicDocument
@@ -586,6 +665,7 @@ components:
         name: { type: string, minLength: 2, maxLength: 120 }
         stateCode: { type: string, pattern: '^\d{2}$' }
         email: { type: string, maxLength: 150 }
+        referralCode: { type: string, maxLength: 24 }
         phone: { type: string, maxLength: 15 }
         gstRegistrationType:
           type: string
@@ -1049,6 +1129,30 @@ components:
         paymentProvider: { type: string, enum: [razorpay, cashfree] }
         reverseCharge: { type: boolean }
         calculationVersion: { type: integer }
+    FoundingOfferAvailability:
+      type: object
+      required: [enabled, maxSlots, usedSlots, availableSlots, slotsOpen]
+      properties:
+        enabled: { type: boolean }
+        maxSlots: { type: integer }
+        usedSlots: { type: integer }
+        availableSlots: { type: integer }
+        slotsOpen: { type: boolean }
+    FoundingMemberStatus:
+      type: object
+      required: [isFoundingMember, earlyAccessEnabled, publicRecognitionOptIn, grantedAt, priorityFeedbackEmail, availability]
+      properties:
+        isFoundingMember: { type: boolean }
+        earlyAccessEnabled: { type: boolean }
+        publicRecognitionOptIn: { type: boolean }
+        grantedAt: { type: ["string", "null"] }
+        priorityFeedbackEmail: { type: string }
+        availability: { $ref: "#/components/schemas/FoundingOfferAvailability" }
+    FoundingMemberPreferencesInput:
+      type: object
+      required: [publicRecognitionOptIn]
+      properties:
+        publicRecognitionOptIn: { type: boolean }
     Subscription:
       type: object
       required: [plan, invoiceUsage, quotationUsage, limit, period, checkoutAvailable]
@@ -1062,6 +1166,7 @@ components:
         limit: { type: integer }
         period: { type: string }
         checkoutAvailable: { type: boolean }
+        foundingMember: { $ref: "#/components/schemas/FoundingMemberStatus" }
     PublicDocument:
       type: object
       required: [document, business, customer]
@@ -1069,3 +1174,212 @@ components:
         document: { $ref: "#/components/schemas/Document" }
         business: { $ref: "#/components/schemas/Business" }
         customer: { $ref: "#/components/schemas/CustomerInput" }
+    AdminAccess:
+      type: object
+      required: [isAdmin]
+      properties:
+        isAdmin: { type: boolean }
+    FuturePlanDefinition:
+      type: object
+      required: [id, name, active, publiclyVisible, monthlyPriceInr, yearlyPriceInr, monthlyInvoices, monthlyQuotations, features]
+      properties:
+        id: { type: string, enum: [business, business_plus, enterprise] }
+        name: { type: string, minLength: 1, maxLength: 60 }
+        active: { type: boolean }
+        publiclyVisible: { type: boolean }
+        monthlyPriceInr: { type: integer, minimum: 0, maximum: 1000000 }
+        yearlyPriceInr: { type: integer, minimum: 0, maximum: 10000000 }
+        monthlyInvoices: { type: integer, minimum: 1, maximum: 1000000 }
+        monthlyQuotations: { type: integer, minimum: 1, maximum: 1000000 }
+        features:
+          type: array
+          items: { type: string, minLength: 1, maxLength: 80 }
+    PlatformPlanConfig:
+      type: object
+      required: [pricing, foundingOffer, trial, limits, referral, futurePlans]
+      properties:
+        pricing:
+          type: object
+          required: [standardMonthlyInr, standardYearlyInr, foundingMonthlyInr, foundingYearlyInr, gstRatePercent]
+          properties:
+            standardMonthlyInr: { type: integer, minimum: 0, maximum: 1000000 }
+            standardYearlyInr: { type: integer, minimum: 0, maximum: 10000000 }
+            foundingMonthlyInr: { type: integer, minimum: 0, maximum: 1000000 }
+            foundingYearlyInr: { type: integer, minimum: 0, maximum: 10000000 }
+            gstRatePercent: { type: number, minimum: 0, maximum: 100 }
+        foundingOffer:
+          type: object
+          required: [enabled, maxSlots, launchYearOnly, firstSubscriptionYearOnly]
+          properties:
+            enabled: { type: boolean }
+            maxSlots: { type: integer, minimum: 0, maximum: 100000 }
+            launchYearOnly: { type: boolean }
+            firstSubscriptionYearOnly: { type: boolean }
+        trial:
+          type: object
+          required: [durationDays]
+          properties:
+            durationDays: { type: integer, minimum: 1, maximum: 90 }
+        limits:
+          type: object
+          required: [freeMonthlyInvoices, freeMonthlyQuotations, proMonthlyInvoices, proMonthlyQuotations]
+          properties:
+            freeMonthlyInvoices: { type: integer, minimum: 1, maximum: 10000 }
+            freeMonthlyQuotations: { type: integer, minimum: 1, maximum: 10000 }
+            proMonthlyInvoices: { type: integer, minimum: 1, maximum: 100000 }
+            proMonthlyQuotations: { type: integer, minimum: 1, maximum: 100000 }
+        referral:
+          type: object
+          required: [enabled, refereeAnnualDiscountInr, referrerRenewalCreditInr, creditExpiryDays, maxCreditsPerBusiness]
+          properties:
+            enabled: { type: boolean }
+            refereeAnnualDiscountInr: { type: integer, minimum: 0, maximum: 100000 }
+            referrerRenewalCreditInr: { type: integer, minimum: 0, maximum: 100000 }
+            creditExpiryDays: { type: integer, minimum: 1, maximum: 3650 }
+            maxCreditsPerBusiness: { type: integer, minimum: 0, maximum: 1000 }
+        futurePlans:
+          type: array
+          items: { $ref: "#/components/schemas/FuturePlanDefinition" }
+    AdminConfigRecord:
+      type: object
+      required: [config, updatedAt, updatedBy]
+      properties:
+        config: { $ref: "#/components/schemas/PlatformPlanConfig" }
+        updatedAt: { type: ["string", "null"] }
+        updatedBy: { type: ["string", "null"] }
+    AdminAuditEntry:
+      type: object
+      required: [id, actorId, action, summary, createdAt]
+      properties:
+        id: { type: string }
+        actorId: { type: string }
+        action: { type: string }
+        summary: { type: string }
+        createdAt: { type: string }
+    ExpiringSubscriptionItem:
+      type: object
+      required: [businessId, businessName, status, cadence, expiresAt]
+      properties:
+        businessId: { type: string }
+        businessName: { type: string }
+        status: { type: string, enum: [trialing, active] }
+        cadence: { type: string, enum: [trial, monthly, yearly] }
+        expiresAt: { type: string }
+    AdminSubscriptionMetrics:
+      type: object
+      required:
+        - environment
+        - totalRegisteredBusinesses
+        - freeUsers
+        - trialUsers
+        - proSubscribers
+        - foundingMembers
+        - trialConversionRate
+        - freeToPaidConversionRate
+        - monthlyRecurringRevenueInr
+        - annualSubscriptionRevenueInr
+        - planDistribution
+        - referralStats
+        - foundingOfferSlots
+        - expiringSubscriptions
+      properties:
+        environment: { type: string, enum: [sandbox, production] }
+        totalRegisteredBusinesses: { type: integer }
+        freeUsers: { type: integer }
+        trialUsers: { type: integer }
+        proSubscribers: { type: integer }
+        foundingMembers: { type: integer }
+        trialConversionRate: { type: number }
+        freeToPaidConversionRate: { type: number }
+        monthlyRecurringRevenueInr: { type: number }
+        annualSubscriptionRevenueInr: { type: number }
+        planDistribution:
+          type: object
+          required: [monthlyCount, yearlyCount]
+          properties:
+            monthlyCount: { type: integer }
+            yearlyCount: { type: integer }
+        referralStats:
+          type: object
+          required: [totalReferrals, qualifiedReferrals, pendingReferrals]
+          properties:
+            totalReferrals: { type: integer }
+            qualifiedReferrals: { type: integer }
+            pendingReferrals: { type: integer }
+        foundingOfferSlots:
+          type: object
+          required: [maxSlots, usedSlots, availableSlots]
+          properties:
+            maxSlots: { type: integer }
+            usedSlots: { type: integer }
+            availableSlots: { type: integer }
+        expiringSubscriptions:
+          type: array
+          items: { $ref: "#/components/schemas/ExpiringSubscriptionItem" }
+    AdminSubscriptionOverview:
+      type: object
+      required: [metrics, configRecord, auditLogs]
+      properties:
+        metrics: { $ref: "#/components/schemas/AdminSubscriptionMetrics" }
+        configRecord: { $ref: "#/components/schemas/AdminConfigRecord" }
+        auditLogs:
+          type: array
+          items: { $ref: "#/components/schemas/AdminAuditEntry" }
+    ReferralClaimInput:
+      type: object
+      required: [code]
+      properties:
+        code: { type: string, minLength: 4, maxLength: 24 }
+    ReferralRecordItem:
+      type: object
+      required: [id, referredBusinessName, status, plannedCreditInr, rewardExpiresAt, creditIssued, createdAt]
+      properties:
+        id: { type: string }
+        referredBusinessName: { type: string }
+        status: { type: string, enum: [pending, qualified, rewarded, rejected] }
+        plannedCreditInr: { type: integer }
+        rewardExpiresAt: { type: ["string", "null"] }
+        creditIssued: { type: boolean }
+        createdAt: { type: string }
+    ReferralSummary:
+      type: object
+      required: [code, sharePath, rules, stats, referredBy, referrals]
+      properties:
+        code: { type: string }
+        sharePath: { type: string }
+        rules:
+          type: object
+          required:
+            - enabled
+            - refereeAnnualDiscountInr
+            - referrerRenewalCreditInr
+            - creditExpiryDays
+            - maxCreditsPerBusiness
+            - monetaryCreditsLive
+          properties:
+            enabled: { type: boolean }
+            refereeAnnualDiscountInr: { type: integer }
+            referrerRenewalCreditInr: { type: integer }
+            creditExpiryDays: { type: integer }
+            maxCreditsPerBusiness: { type: integer }
+            monetaryCreditsLive: { type: boolean }
+        stats:
+          type: object
+          required: [totalReferred, pendingCount, qualifiedCount, rewardedCount]
+          properties:
+            totalReferred: { type: integer }
+            pendingCount: { type: integer }
+            qualifiedCount: { type: integer }
+            rewardedCount: { type: integer }
+        referredBy:
+          anyOf:
+            - type: object
+              required: [code, status, createdAt]
+              properties:
+                code: { type: string }
+                status: { type: string, enum: [pending, qualified, rewarded, rejected] }
+                createdAt: { type: string }
+            - { type: "null" }
+        referrals:
+          type: array
+          items: { $ref: "#/components/schemas/ReferralRecordItem" }

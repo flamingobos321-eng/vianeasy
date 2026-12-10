@@ -6,6 +6,7 @@ import { errMsg, fmtMonth } from "@/lib/format";
 import PricingComparison from "@/components/pricing-comparison";
 import SubscriptionBillingHistory from "@/components/subscription-billing-history";
 import ProBillingControls from "@/components/pro-billing-controls";
+import ReferralSection from "@/components/referral-section";
 import { AlertTriangle, CalendarClock, FileCheck2, ReceiptText } from "lucide-react";
 
 function usagePercent(used: number, limit: number) {
@@ -107,7 +108,12 @@ export default function PlansPage() {
 
           <ProBillingControls />
           <SubscriptionBillingHistory />
-          <PricingComparison currentPlan={subscription.plan} entitlementStatus={entitlementStatus} />
+          <ReferralSection />
+          <PricingComparison
+            currentPlan={subscription.plan}
+            entitlementStatus={entitlementStatus}
+            foundingAvailability={subscription.foundingMember?.availability}
+          />
         </>
       )}
     </main>

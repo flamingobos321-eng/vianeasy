@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { useClerk, useUser } from "@clerk/react";
-import { LayoutGrid, FileText, FileSignature, Users, HandCoins, BarChart3, Settings, Gem, LogOut, Plus, Eye, PackageSearch } from "lucide-react";
+import { useGetAdminAccess } from "@workspace/api-client-react";
+import { LayoutGrid, FileText, FileSignature, Users, HandCoins, BarChart3, Settings, Gem, LogOut, Plus, Eye, PackageSearch, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { basePath } from "@/lib/format";
 import { Logo } from "@/components/bits";
@@ -21,6 +22,7 @@ export const NAV2 = [
   { href: "/settings", label: "Business", icon: Settings },
   { href: "/plans", label: "Plan & usage", icon: Gem },
 ];
+const ADMIN_NAV = { href: "/admin/subscriptions", label: "Admin", icon: ShieldCheck };
 type NavItem = (typeof NAV)[number];
 
 export type DemoShellConfig = {
@@ -31,8 +33,8 @@ export type DemoShellConfig = {
 };
 
 /** Pure presentational shell. Real app passes router state; demo passes `demo` config (no routing, no auth). */
-export function ShellFrame({ businessName, children, isActive, email, initials, onSignOut, demo }: {
-  businessName: string; children: ReactNode; isActive?: (h: string) => boolean; email?: string; initials?: string; onSignOut?: () => void; demo?: DemoShellConfig;
+export function ShellFrame({ businessName, children, isActive, email, initials, onSignOut, demo, isAdmin }: {
+  businessName: string; children: ReactNode; isActive?: (h: string) => boolean; email?: string; initials?: string; onSignOut?: () => void; demo?: DemoShellConfig; isAdmin?: boolean;
 }) {
   const active = (h: string) => (demo ? demo.active === h : !!isActive?.(h));
   const cls = (on: boolean) => cn("group relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors",
@@ -51,7 +53,8 @@ export function ShellFrame({ businessName, children, isActive, email, initials, 
       : <Link key={n.href} href={n.href} data-testid={tid} className={cls(active(n.href))}>{inner(n, active(n.href))}</Link>;
   };
   const primaryNav = demo ? demo.items : NAV;
-  const mobileNav = demo ? demo.items : [...NAV, ...NAV2];
+  const accountNav = isAdmin ? [...NAV2, ADMIN_NAV] : NAV2;
+  const mobileNav = demo ? demo.items : [...NAV, ...accountNav];
   const newBtn = "flex items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-[0_1px_2px_hsl(206_88%_19%/.25)] transition-all hover:brightness-110 active:scale-[.98]";
 
   return (
@@ -75,7 +78,7 @@ export function ShellFrame({ businessName, children, isActive, email, initials, 
           {primaryNav.map(item)}
           {!demo && <>
             <div className="px-3 pb-1.5 pt-5 text-[11px] font-medium text-muted-foreground">Account</div>
-            {NAV2.map(item)}
+            {accountNav.map(item)}
           </>}
         </nav>
         <div className="m-3 flex items-center gap-3 rounded-xl border px-3 py-2.5">
@@ -129,10 +132,12 @@ export function AppShell({ businessName, children }: { businessName: string; chi
   const [loc] = useLocation();
   const { signOut } = useClerk();
   const { user } = useUser();
+  const adminAccess = useGetAdminAccess({ query: { staleTime: 60_000, retry: false } });
   const initials = (user?.firstName?.[0] ?? user?.primaryEmailAddress?.emailAddress?.[0] ?? "B").toUpperCase();
   return (
     <ShellFrame businessName={businessName} isActive={(h) => loc === h || loc.startsWith(h + "/")}
       email={user?.primaryEmailAddress?.emailAddress} initials={initials}
+      isAdmin={!!adminAccess.data?.isAdmin}
       onSignOut={() => signOut({ redirectUrl: basePath || "/" })}>
       {children}
     </ShellFrame>

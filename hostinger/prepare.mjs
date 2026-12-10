@@ -23,6 +23,8 @@ await cp(path.join(root, "hostinger/product-catalog.sql"), path.join(out, "produ
 await cp(path.join(root, "hostinger/pro-billing.sql"), path.join(out, "pro-billing.sql"));
 await cp(path.join(root, "hostinger/cashfree-upgrade.sql"), path.join(out, "cashfree-upgrade.sql"));
 await cp(path.join(root, "hostinger/subscription-billing.sql"), path.join(out, "subscription-billing.sql"));
+await cp(path.join(root, "hostinger/admin-config.sql"), path.join(out, "admin-config.sql"));
+await cp(path.join(root, "hostinger/referrals.sql"), path.join(out, "referrals.sql"));
 await cp(path.join(root, "hostinger/README.md"), path.join(out, "README.md"));
 const source = JSON.parse(await readFile(path.join(root, "artifacts/api-server/package.json"), "utf8"));
 const workspace = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));

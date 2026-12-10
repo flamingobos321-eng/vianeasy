@@ -17,6 +17,8 @@ export interface BusinessInput {
   stateCode: string;
   /** @maxLength 150 */
   email?: string;
+  /** @maxLength 24 */
+  referralCode?: string;
   /** @maxLength 15 */
   phone?: string;
   gstRegistrationType?: BusinessInputGstRegistrationType;

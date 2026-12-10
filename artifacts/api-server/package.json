@@ -15,7 +15,7 @@
     "pro:check": "tsx src/check-cashfree.ts",
     "test:subscription-billing": "tsx --test src/lib/subscription-tax.test.ts src/lib/subscription-invoices.test.ts",
     "db:setup": "tsx src/db/migrate.ts",
-    "test": "tsx --test src/lib/billing.test.ts src/lib/plan-entitlements.test.ts src/lib/credit-notes.test.ts src/lib/business-logos.test.ts src/lib/logo-cleanup.test.ts src/lib/gst-documents.test.ts src/lib/gst-return-report.test.ts src/lib/gst-preview.test.ts src/lib/server-port.test.ts src/lib/company-bank-details.test.ts src/lib/demo-data.test.ts src/lib/product-catalog.test.ts ../../scripts/clerk-host.test.mjs"
+    "test": "tsx --test src/lib/billing.test.ts src/lib/plan-entitlements.test.ts src/lib/credit-notes.test.ts src/lib/business-logos.test.ts src/lib/logo-cleanup.test.ts src/lib/gst-documents.test.ts src/lib/gst-return-report.test.ts src/lib/gst-preview.test.ts src/lib/server-port.test.ts src/lib/company-bank-details.test.ts src/lib/demo-data.test.ts src/lib/product-catalog.test.ts src/lib/admin-subscriptions.test.ts src/lib/founding-member.test.ts src/lib/referrals.test.ts ../../scripts/clerk-host.test.mjs"
   },
   "dependencies": {
     "@clerk/express": "^2.1.103",

@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils";
 import { LineRow, UqcDatalist, newLine, nextKey, type Line, type LineKind } from "@/components/editor/line-items";
 import { SupplyPanel, TermsPanel, type Supply, type Terms } from "@/components/editor/supply-panel";
 import { DocumentTemplatePicker } from "@/components/document-template-picker";
+import { UsageAlertBanner } from "@/components/usage-notifications";
 import type { DocumentTemplate } from "@workspace/api-zod/plans";
 import { productLineDefaults } from "@/lib/product-line";
 
@@ -307,6 +308,8 @@ export default function DocumentEditor() {
           </div>
         )}
       </PageHeader>
+
+      {!isEdit && <UsageAlertBanner kind={kind} businessId={biz?.id} className="mb-4" />}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">

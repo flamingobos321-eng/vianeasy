@@ -4,7 +4,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCreateWorkspace, useGetWorkspace } from "@workspace/api-client-react";
 import { BusinessForm } from "@/components/business-form";
 import { Logo, LoadingRows } from "@/components/bits";
+import { Input } from "@/components/ui/input";
 import { errMsg } from "@/lib/format";
+import { clearStoredReferralCode, getStoredReferralCode } from "@/lib/referral-storage";
 import { PRO_TRIAL_DAYS } from "@workspace/api-zod/plans";
 
 export default function Onboarding() {
@@ -13,6 +15,7 @@ export default function Onboarding() {
   const ws = useGetWorkspace();
   const create = useCreateWorkspace();
   const [err, setErr] = useState("");
+  const [referralCode, setReferralCode] = useState(() => getStoredReferralCode());
 
   if (ws.isLoading) return <div className="mx-auto max-w-xl p-10"><div className="mb-6"><Logo /></div><LoadingRows /></div>;
   if (ws.data?.business) return <Redirect to="/dashboard" />;
@@ -35,11 +38,32 @@ export default function Onboarding() {
           <p className="mb-6 text-sm text-muted-foreground" data-testid="text-new-business-trial">
             Creating your workspace starts your one-time {PRO_TRIAL_DAYS}-day Pro trial. No card or automatic charge. Afterwards, your business returns to Free unless paid Pro is active. Your existing documents stay accessible.
           </p>
+          <div className="mb-5 rounded-lg border bg-muted/40 p-3.5">
+            <label htmlFor="onboarding-referral-code" className="block text-xs font-medium text-foreground">
+              Referral code <span className="font-normal text-muted-foreground">(optional)</span>
+            </label>
+            <Input
+              id="onboarding-referral-code"
+              value={referralCode}
+              onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+              placeholder="e.g. VIAN-ABCD1234"
+              maxLength={24}
+              className="mt-1.5 h-9 font-mono text-xs"
+              data-testid="input-onboarding-referral-code"
+            />
+          </div>
           <BusinessForm submitLabel="Create my books" pending={create.isPending} serverError={err}
-            onSubmit={(data) => create.mutate({ data }, {
-              onSuccess: () => { qc.invalidateQueries(); nav("/dashboard"); },
-              onError: (e) => setErr(errMsg(e)),
-            })} />
+            onSubmit={(data) => create.mutate(
+              { data: { ...data, ...(referralCode.trim() ? { referralCode: referralCode.trim() } : {}) } },
+              {
+                onSuccess: () => {
+                  clearStoredReferralCode();
+                  qc.invalidateQueries();
+                  nav("/dashboard");
+                },
+                onError: (e) => setErr(errMsg(e)),
+              },
+            )} />
         </div>
       </main>
     </div>

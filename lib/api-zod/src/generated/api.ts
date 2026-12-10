@@ -375,6 +375,8 @@ export const getWorkspaceResponseBusinessOneOneNameMax = 120;
 export const getWorkspaceResponseBusinessOneOneStateCodeRegExp = new RegExp('^\\d{2}$');
 export const getWorkspaceResponseBusinessOneOneEmailMax = 150;
 
+export const getWorkspaceResponseBusinessOneOneReferralCodeMax = 24;
+
 export const getWorkspaceResponseBusinessOneOnePhoneMax = 15;
 
 export const getWorkspaceResponseBusinessOneOneGstinMax = 15;
@@ -404,6 +406,7 @@ export const GetWorkspaceResponse = zod.object({
   "name": zod.string().min(getWorkspaceResponseBusinessOneOneNameMin).max(getWorkspaceResponseBusinessOneOneNameMax),
   "stateCode": zod.string().regex(getWorkspaceResponseBusinessOneOneStateCodeRegExp),
   "email": zod.string().max(getWorkspaceResponseBusinessOneOneEmailMax).optional(),
+  "referralCode": zod.string().max(getWorkspaceResponseBusinessOneOneReferralCodeMax).optional(),
   "phone": zod.string().max(getWorkspaceResponseBusinessOneOnePhoneMax).optional(),
   "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
   "gstin": zod.string().max(getWorkspaceResponseBusinessOneOneGstinMax).optional(),
@@ -428,6 +431,8 @@ export const createWorkspaceBodyNameMax = 120;
 
 export const createWorkspaceBodyStateCodeRegExp = new RegExp('^\\d{2}$');
 export const createWorkspaceBodyEmailMax = 150;
+
+export const createWorkspaceBodyReferralCodeMax = 24;
 
 export const createWorkspaceBodyPhoneMax = 15;
 
@@ -457,6 +462,7 @@ export const CreateWorkspaceBody = zod.object({
   "name": zod.string().min(createWorkspaceBodyNameMin).max(createWorkspaceBodyNameMax),
   "stateCode": zod.string().regex(createWorkspaceBodyStateCodeRegExp),
   "email": zod.string().max(createWorkspaceBodyEmailMax).optional(),
+  "referralCode": zod.string().max(createWorkspaceBodyReferralCodeMax).optional(),
   "phone": zod.string().max(createWorkspaceBodyPhoneMax).optional(),
   "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
   "gstin": zod.string().max(createWorkspaceBodyGstinMax).optional(),
@@ -474,6 +480,8 @@ export const createWorkspaceResponseOneNameMax = 120;
 
 export const createWorkspaceResponseOneStateCodeRegExp = new RegExp('^\\d{2}$');
 export const createWorkspaceResponseOneEmailMax = 150;
+
+export const createWorkspaceResponseOneReferralCodeMax = 24;
 
 export const createWorkspaceResponseOnePhoneMax = 15;
 
@@ -503,6 +511,7 @@ export const CreateWorkspaceResponse = zod.object({
   "name": zod.string().min(createWorkspaceResponseOneNameMin).max(createWorkspaceResponseOneNameMax),
   "stateCode": zod.string().regex(createWorkspaceResponseOneStateCodeRegExp),
   "email": zod.string().max(createWorkspaceResponseOneEmailMax).optional(),
+  "referralCode": zod.string().max(createWorkspaceResponseOneReferralCodeMax).optional(),
   "phone": zod.string().max(createWorkspaceResponseOnePhoneMax).optional(),
   "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
   "gstin": zod.string().max(createWorkspaceResponseOneGstinMax).optional(),
@@ -526,6 +535,8 @@ export const updateWorkspaceBodyNameMax = 120;
 
 export const updateWorkspaceBodyStateCodeRegExp = new RegExp('^\\d{2}$');
 export const updateWorkspaceBodyEmailMax = 150;
+
+export const updateWorkspaceBodyReferralCodeMax = 24;
 
 export const updateWorkspaceBodyPhoneMax = 15;
 
@@ -555,6 +566,7 @@ export const UpdateWorkspaceBody = zod.object({
   "name": zod.string().min(updateWorkspaceBodyNameMin).max(updateWorkspaceBodyNameMax),
   "stateCode": zod.string().regex(updateWorkspaceBodyStateCodeRegExp),
   "email": zod.string().max(updateWorkspaceBodyEmailMax).optional(),
+  "referralCode": zod.string().max(updateWorkspaceBodyReferralCodeMax).optional(),
   "phone": zod.string().max(updateWorkspaceBodyPhoneMax).optional(),
   "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
   "gstin": zod.string().max(updateWorkspaceBodyGstinMax).optional(),
@@ -572,6 +584,8 @@ export const updateWorkspaceResponseOneNameMax = 120;
 
 export const updateWorkspaceResponseOneStateCodeRegExp = new RegExp('^\\d{2}$');
 export const updateWorkspaceResponseOneEmailMax = 150;
+
+export const updateWorkspaceResponseOneReferralCodeMax = 24;
 
 export const updateWorkspaceResponseOnePhoneMax = 15;
 
@@ -601,6 +615,7 @@ export const UpdateWorkspaceResponse = zod.object({
   "name": zod.string().min(updateWorkspaceResponseOneNameMin).max(updateWorkspaceResponseOneNameMax),
   "stateCode": zod.string().regex(updateWorkspaceResponseOneStateCodeRegExp),
   "email": zod.string().max(updateWorkspaceResponseOneEmailMax).optional(),
+  "referralCode": zod.string().max(updateWorkspaceResponseOneReferralCodeMax).optional(),
   "phone": zod.string().max(updateWorkspaceResponseOnePhoneMax).optional(),
   "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
   "gstin": zod.string().max(updateWorkspaceResponseOneGstinMax).optional(),
@@ -650,6 +665,8 @@ export const saveBusinessLogoResponseOneNameMax = 120;
 export const saveBusinessLogoResponseOneStateCodeRegExp = new RegExp('^\\d{2}$');
 export const saveBusinessLogoResponseOneEmailMax = 150;
 
+export const saveBusinessLogoResponseOneReferralCodeMax = 24;
+
 export const saveBusinessLogoResponseOnePhoneMax = 15;
 
 export const saveBusinessLogoResponseOneGstinMax = 15;
@@ -678,6 +695,7 @@ export const SaveBusinessLogoResponse = zod.object({
   "name": zod.string().min(saveBusinessLogoResponseOneNameMin).max(saveBusinessLogoResponseOneNameMax),
   "stateCode": zod.string().regex(saveBusinessLogoResponseOneStateCodeRegExp),
   "email": zod.string().max(saveBusinessLogoResponseOneEmailMax).optional(),
+  "referralCode": zod.string().max(saveBusinessLogoResponseOneReferralCodeMax).optional(),
   "phone": zod.string().max(saveBusinessLogoResponseOnePhoneMax).optional(),
   "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
   "gstin": zod.string().max(saveBusinessLogoResponseOneGstinMax).optional(),
@@ -701,6 +719,8 @@ export const removeBusinessLogoResponseOneNameMax = 120;
 
 export const removeBusinessLogoResponseOneStateCodeRegExp = new RegExp('^\\d{2}$');
 export const removeBusinessLogoResponseOneEmailMax = 150;
+
+export const removeBusinessLogoResponseOneReferralCodeMax = 24;
 
 export const removeBusinessLogoResponseOnePhoneMax = 15;
 
@@ -730,6 +750,7 @@ export const RemoveBusinessLogoResponse = zod.object({
   "name": zod.string().min(removeBusinessLogoResponseOneNameMin).max(removeBusinessLogoResponseOneNameMax),
   "stateCode": zod.string().regex(removeBusinessLogoResponseOneStateCodeRegExp),
   "email": zod.string().max(removeBusinessLogoResponseOneEmailMax).optional(),
+  "referralCode": zod.string().max(removeBusinessLogoResponseOneReferralCodeMax).optional(),
   "phone": zod.string().max(removeBusinessLogoResponseOnePhoneMax).optional(),
   "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
   "gstin": zod.string().max(removeBusinessLogoResponseOneGstinMax).optional(),
@@ -3049,7 +3070,41 @@ export const GetSubscriptionResponse = zod.object({
   "quotationUsage": zod.int(),
   "limit": zod.int(),
   "period": zod.string(),
-  "checkoutAvailable": zod.boolean()
+  "checkoutAvailable": zod.boolean(),
+  "foundingMember": zod.object({
+  "isFoundingMember": zod.boolean(),
+  "earlyAccessEnabled": zod.boolean(),
+  "publicRecognitionOptIn": zod.boolean(),
+  "grantedAt": zod.string().nullable(),
+  "priorityFeedbackEmail": zod.string(),
+  "availability": zod.object({
+  "enabled": zod.boolean(),
+  "maxSlots": zod.int(),
+  "usedSlots": zod.int(),
+  "availableSlots": zod.int(),
+  "slotsOpen": zod.boolean()
+})
+}).optional()
+})
+
+
+export const UpdateFoundingMemberPreferencesBody = zod.object({
+  "publicRecognitionOptIn": zod.boolean()
+})
+
+export const UpdateFoundingMemberPreferencesResponse = zod.object({
+  "isFoundingMember": zod.boolean(),
+  "earlyAccessEnabled": zod.boolean(),
+  "publicRecognitionOptIn": zod.boolean(),
+  "grantedAt": zod.string().nullable(),
+  "priorityFeedbackEmail": zod.string(),
+  "availability": zod.object({
+  "enabled": zod.boolean(),
+  "maxSlots": zod.int(),
+  "usedSlots": zod.int(),
+  "availableSlots": zod.int(),
+  "slotsOpen": zod.boolean()
+})
 })
 
 
@@ -3436,6 +3491,434 @@ export const GetSubscriptionInvoiceResponse = zod.object({
 })
 
 
+export const GetAdminAccessResponse = zod.object({
+  "isAdmin": zod.boolean()
+})
+
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigPricingStandardMonthlyInrMin = 0;
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigPricingStandardMonthlyInrMax = 1000000;
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigPricingStandardYearlyInrMin = 0;
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigPricingStandardYearlyInrMax = 10000000;
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigPricingFoundingMonthlyInrMin = 0;
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigPricingFoundingMonthlyInrMax = 1000000;
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigPricingFoundingYearlyInrMin = 0;
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigPricingFoundingYearlyInrMax = 10000000;
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigPricingGstRatePercentMin = 0;
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigPricingGstRatePercentMax = 100;
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigFoundingOfferMaxSlotsMin = 0;
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigFoundingOfferMaxSlotsMax = 100000;
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigTrialDurationDaysMax = 90;
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigLimitsFreeMonthlyInvoicesMax = 10000;
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigLimitsFreeMonthlyQuotationsMax = 10000;
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigLimitsProMonthlyInvoicesMax = 100000;
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigLimitsProMonthlyQuotationsMax = 100000;
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigReferralRefereeAnnualDiscountInrMin = 0;
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigReferralRefereeAnnualDiscountInrMax = 100000;
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigReferralReferrerRenewalCreditInrMin = 0;
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigReferralReferrerRenewalCreditInrMax = 100000;
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigReferralCreditExpiryDaysMax = 3650;
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigReferralMaxCreditsPerBusinessMin = 0;
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigReferralMaxCreditsPerBusinessMax = 1000;
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigFuturePlansItemNameMax = 60;
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigFuturePlansItemMonthlyPriceInrMin = 0;
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigFuturePlansItemMonthlyPriceInrMax = 1000000;
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigFuturePlansItemYearlyPriceInrMin = 0;
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigFuturePlansItemYearlyPriceInrMax = 10000000;
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigFuturePlansItemMonthlyInvoicesMax = 1000000;
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigFuturePlansItemMonthlyQuotationsMax = 1000000;
+
+export const getAdminSubscriptionOverviewResponseConfigRecordConfigFuturePlansItemFeaturesItemMax = 80;
+
+
+
+export const GetAdminSubscriptionOverviewResponse = zod.object({
+  "metrics": zod.object({
+  "environment": zod.enum(['sandbox', 'production']),
+  "totalRegisteredBusinesses": zod.int(),
+  "freeUsers": zod.int(),
+  "trialUsers": zod.int(),
+  "proSubscribers": zod.int(),
+  "foundingMembers": zod.int(),
+  "trialConversionRate": zod.number(),
+  "freeToPaidConversionRate": zod.number(),
+  "monthlyRecurringRevenueInr": zod.number(),
+  "annualSubscriptionRevenueInr": zod.number(),
+  "planDistribution": zod.object({
+  "monthlyCount": zod.int(),
+  "yearlyCount": zod.int()
+}),
+  "referralStats": zod.object({
+  "totalReferrals": zod.int(),
+  "qualifiedReferrals": zod.int(),
+  "pendingReferrals": zod.int()
+}),
+  "foundingOfferSlots": zod.object({
+  "maxSlots": zod.int(),
+  "usedSlots": zod.int(),
+  "availableSlots": zod.int()
+}),
+  "expiringSubscriptions": zod.array(zod.object({
+  "businessId": zod.string(),
+  "businessName": zod.string(),
+  "status": zod.enum(['trialing', 'active']),
+  "cadence": zod.enum(['trial', 'monthly', 'yearly']),
+  "expiresAt": zod.string()
+}))
+}),
+  "configRecord": zod.object({
+  "config": zod.object({
+  "pricing": zod.object({
+  "standardMonthlyInr": zod.int().min(getAdminSubscriptionOverviewResponseConfigRecordConfigPricingStandardMonthlyInrMin).max(getAdminSubscriptionOverviewResponseConfigRecordConfigPricingStandardMonthlyInrMax),
+  "standardYearlyInr": zod.int().min(getAdminSubscriptionOverviewResponseConfigRecordConfigPricingStandardYearlyInrMin).max(getAdminSubscriptionOverviewResponseConfigRecordConfigPricingStandardYearlyInrMax),
+  "foundingMonthlyInr": zod.int().min(getAdminSubscriptionOverviewResponseConfigRecordConfigPricingFoundingMonthlyInrMin).max(getAdminSubscriptionOverviewResponseConfigRecordConfigPricingFoundingMonthlyInrMax),
+  "foundingYearlyInr": zod.int().min(getAdminSubscriptionOverviewResponseConfigRecordConfigPricingFoundingYearlyInrMin).max(getAdminSubscriptionOverviewResponseConfigRecordConfigPricingFoundingYearlyInrMax),
+  "gstRatePercent": zod.number().min(getAdminSubscriptionOverviewResponseConfigRecordConfigPricingGstRatePercentMin).max(getAdminSubscriptionOverviewResponseConfigRecordConfigPricingGstRatePercentMax)
+}),
+  "foundingOffer": zod.object({
+  "enabled": zod.boolean(),
+  "maxSlots": zod.int().min(getAdminSubscriptionOverviewResponseConfigRecordConfigFoundingOfferMaxSlotsMin).max(getAdminSubscriptionOverviewResponseConfigRecordConfigFoundingOfferMaxSlotsMax),
+  "launchYearOnly": zod.boolean(),
+  "firstSubscriptionYearOnly": zod.boolean()
+}),
+  "trial": zod.object({
+  "durationDays": zod.int().min(1).max(getAdminSubscriptionOverviewResponseConfigRecordConfigTrialDurationDaysMax)
+}),
+  "limits": zod.object({
+  "freeMonthlyInvoices": zod.int().min(1).max(getAdminSubscriptionOverviewResponseConfigRecordConfigLimitsFreeMonthlyInvoicesMax),
+  "freeMonthlyQuotations": zod.int().min(1).max(getAdminSubscriptionOverviewResponseConfigRecordConfigLimitsFreeMonthlyQuotationsMax),
+  "proMonthlyInvoices": zod.int().min(1).max(getAdminSubscriptionOverviewResponseConfigRecordConfigLimitsProMonthlyInvoicesMax),
+  "proMonthlyQuotations": zod.int().min(1).max(getAdminSubscriptionOverviewResponseConfigRecordConfigLimitsProMonthlyQuotationsMax)
+}),
+  "referral": zod.object({
+  "enabled": zod.boolean(),
+  "refereeAnnualDiscountInr": zod.int().min(getAdminSubscriptionOverviewResponseConfigRecordConfigReferralRefereeAnnualDiscountInrMin).max(getAdminSubscriptionOverviewResponseConfigRecordConfigReferralRefereeAnnualDiscountInrMax),
+  "referrerRenewalCreditInr": zod.int().min(getAdminSubscriptionOverviewResponseConfigRecordConfigReferralReferrerRenewalCreditInrMin).max(getAdminSubscriptionOverviewResponseConfigRecordConfigReferralReferrerRenewalCreditInrMax),
+  "creditExpiryDays": zod.int().min(1).max(getAdminSubscriptionOverviewResponseConfigRecordConfigReferralCreditExpiryDaysMax),
+  "maxCreditsPerBusiness": zod.int().min(getAdminSubscriptionOverviewResponseConfigRecordConfigReferralMaxCreditsPerBusinessMin).max(getAdminSubscriptionOverviewResponseConfigRecordConfigReferralMaxCreditsPerBusinessMax)
+}),
+  "futurePlans": zod.array(zod.object({
+  "id": zod.enum(['business', 'business_plus', 'enterprise']),
+  "name": zod.string().min(1).max(getAdminSubscriptionOverviewResponseConfigRecordConfigFuturePlansItemNameMax),
+  "active": zod.boolean(),
+  "publiclyVisible": zod.boolean(),
+  "monthlyPriceInr": zod.int().min(getAdminSubscriptionOverviewResponseConfigRecordConfigFuturePlansItemMonthlyPriceInrMin).max(getAdminSubscriptionOverviewResponseConfigRecordConfigFuturePlansItemMonthlyPriceInrMax),
+  "yearlyPriceInr": zod.int().min(getAdminSubscriptionOverviewResponseConfigRecordConfigFuturePlansItemYearlyPriceInrMin).max(getAdminSubscriptionOverviewResponseConfigRecordConfigFuturePlansItemYearlyPriceInrMax),
+  "monthlyInvoices": zod.int().min(1).max(getAdminSubscriptionOverviewResponseConfigRecordConfigFuturePlansItemMonthlyInvoicesMax),
+  "monthlyQuotations": zod.int().min(1).max(getAdminSubscriptionOverviewResponseConfigRecordConfigFuturePlansItemMonthlyQuotationsMax),
+  "features": zod.array(zod.string().min(1).max(getAdminSubscriptionOverviewResponseConfigRecordConfigFuturePlansItemFeaturesItemMax))
+}))
+}),
+  "updatedAt": zod.string().nullable(),
+  "updatedBy": zod.string().nullable()
+}),
+  "auditLogs": zod.array(zod.object({
+  "id": zod.string(),
+  "actorId": zod.string(),
+  "action": zod.string(),
+  "summary": zod.string(),
+  "createdAt": zod.string()
+}))
+})
+
+
+export const updateAdminSubscriptionConfigBodyPricingStandardMonthlyInrMin = 0;
+export const updateAdminSubscriptionConfigBodyPricingStandardMonthlyInrMax = 1000000;
+
+export const updateAdminSubscriptionConfigBodyPricingStandardYearlyInrMin = 0;
+export const updateAdminSubscriptionConfigBodyPricingStandardYearlyInrMax = 10000000;
+
+export const updateAdminSubscriptionConfigBodyPricingFoundingMonthlyInrMin = 0;
+export const updateAdminSubscriptionConfigBodyPricingFoundingMonthlyInrMax = 1000000;
+
+export const updateAdminSubscriptionConfigBodyPricingFoundingYearlyInrMin = 0;
+export const updateAdminSubscriptionConfigBodyPricingFoundingYearlyInrMax = 10000000;
+
+export const updateAdminSubscriptionConfigBodyPricingGstRatePercentMin = 0;
+export const updateAdminSubscriptionConfigBodyPricingGstRatePercentMax = 100;
+
+export const updateAdminSubscriptionConfigBodyFoundingOfferMaxSlotsMin = 0;
+export const updateAdminSubscriptionConfigBodyFoundingOfferMaxSlotsMax = 100000;
+
+export const updateAdminSubscriptionConfigBodyTrialDurationDaysMax = 90;
+
+export const updateAdminSubscriptionConfigBodyLimitsFreeMonthlyInvoicesMax = 10000;
+
+export const updateAdminSubscriptionConfigBodyLimitsFreeMonthlyQuotationsMax = 10000;
+
+export const updateAdminSubscriptionConfigBodyLimitsProMonthlyInvoicesMax = 100000;
+
+export const updateAdminSubscriptionConfigBodyLimitsProMonthlyQuotationsMax = 100000;
+
+export const updateAdminSubscriptionConfigBodyReferralRefereeAnnualDiscountInrMin = 0;
+export const updateAdminSubscriptionConfigBodyReferralRefereeAnnualDiscountInrMax = 100000;
+
+export const updateAdminSubscriptionConfigBodyReferralReferrerRenewalCreditInrMin = 0;
+export const updateAdminSubscriptionConfigBodyReferralReferrerRenewalCreditInrMax = 100000;
+
+export const updateAdminSubscriptionConfigBodyReferralCreditExpiryDaysMax = 3650;
+
+export const updateAdminSubscriptionConfigBodyReferralMaxCreditsPerBusinessMin = 0;
+export const updateAdminSubscriptionConfigBodyReferralMaxCreditsPerBusinessMax = 1000;
+
+export const updateAdminSubscriptionConfigBodyFuturePlansItemNameMax = 60;
+
+export const updateAdminSubscriptionConfigBodyFuturePlansItemMonthlyPriceInrMin = 0;
+export const updateAdminSubscriptionConfigBodyFuturePlansItemMonthlyPriceInrMax = 1000000;
+
+export const updateAdminSubscriptionConfigBodyFuturePlansItemYearlyPriceInrMin = 0;
+export const updateAdminSubscriptionConfigBodyFuturePlansItemYearlyPriceInrMax = 10000000;
+
+export const updateAdminSubscriptionConfigBodyFuturePlansItemMonthlyInvoicesMax = 1000000;
+
+export const updateAdminSubscriptionConfigBodyFuturePlansItemMonthlyQuotationsMax = 1000000;
+
+export const updateAdminSubscriptionConfigBodyFuturePlansItemFeaturesItemMax = 80;
+
+
+
+export const UpdateAdminSubscriptionConfigBody = zod.object({
+  "pricing": zod.object({
+  "standardMonthlyInr": zod.int().min(updateAdminSubscriptionConfigBodyPricingStandardMonthlyInrMin).max(updateAdminSubscriptionConfigBodyPricingStandardMonthlyInrMax),
+  "standardYearlyInr": zod.int().min(updateAdminSubscriptionConfigBodyPricingStandardYearlyInrMin).max(updateAdminSubscriptionConfigBodyPricingStandardYearlyInrMax),
+  "foundingMonthlyInr": zod.int().min(updateAdminSubscriptionConfigBodyPricingFoundingMonthlyInrMin).max(updateAdminSubscriptionConfigBodyPricingFoundingMonthlyInrMax),
+  "foundingYearlyInr": zod.int().min(updateAdminSubscriptionConfigBodyPricingFoundingYearlyInrMin).max(updateAdminSubscriptionConfigBodyPricingFoundingYearlyInrMax),
+  "gstRatePercent": zod.number().min(updateAdminSubscriptionConfigBodyPricingGstRatePercentMin).max(updateAdminSubscriptionConfigBodyPricingGstRatePercentMax)
+}),
+  "foundingOffer": zod.object({
+  "enabled": zod.boolean(),
+  "maxSlots": zod.int().min(updateAdminSubscriptionConfigBodyFoundingOfferMaxSlotsMin).max(updateAdminSubscriptionConfigBodyFoundingOfferMaxSlotsMax),
+  "launchYearOnly": zod.boolean(),
+  "firstSubscriptionYearOnly": zod.boolean()
+}),
+  "trial": zod.object({
+  "durationDays": zod.int().min(1).max(updateAdminSubscriptionConfigBodyTrialDurationDaysMax)
+}),
+  "limits": zod.object({
+  "freeMonthlyInvoices": zod.int().min(1).max(updateAdminSubscriptionConfigBodyLimitsFreeMonthlyInvoicesMax),
+  "freeMonthlyQuotations": zod.int().min(1).max(updateAdminSubscriptionConfigBodyLimitsFreeMonthlyQuotationsMax),
+  "proMonthlyInvoices": zod.int().min(1).max(updateAdminSubscriptionConfigBodyLimitsProMonthlyInvoicesMax),
+  "proMonthlyQuotations": zod.int().min(1).max(updateAdminSubscriptionConfigBodyLimitsProMonthlyQuotationsMax)
+}),
+  "referral": zod.object({
+  "enabled": zod.boolean(),
+  "refereeAnnualDiscountInr": zod.int().min(updateAdminSubscriptionConfigBodyReferralRefereeAnnualDiscountInrMin).max(updateAdminSubscriptionConfigBodyReferralRefereeAnnualDiscountInrMax),
+  "referrerRenewalCreditInr": zod.int().min(updateAdminSubscriptionConfigBodyReferralReferrerRenewalCreditInrMin).max(updateAdminSubscriptionConfigBodyReferralReferrerRenewalCreditInrMax),
+  "creditExpiryDays": zod.int().min(1).max(updateAdminSubscriptionConfigBodyReferralCreditExpiryDaysMax),
+  "maxCreditsPerBusiness": zod.int().min(updateAdminSubscriptionConfigBodyReferralMaxCreditsPerBusinessMin).max(updateAdminSubscriptionConfigBodyReferralMaxCreditsPerBusinessMax)
+}),
+  "futurePlans": zod.array(zod.object({
+  "id": zod.enum(['business', 'business_plus', 'enterprise']),
+  "name": zod.string().min(1).max(updateAdminSubscriptionConfigBodyFuturePlansItemNameMax),
+  "active": zod.boolean(),
+  "publiclyVisible": zod.boolean(),
+  "monthlyPriceInr": zod.int().min(updateAdminSubscriptionConfigBodyFuturePlansItemMonthlyPriceInrMin).max(updateAdminSubscriptionConfigBodyFuturePlansItemMonthlyPriceInrMax),
+  "yearlyPriceInr": zod.int().min(updateAdminSubscriptionConfigBodyFuturePlansItemYearlyPriceInrMin).max(updateAdminSubscriptionConfigBodyFuturePlansItemYearlyPriceInrMax),
+  "monthlyInvoices": zod.int().min(1).max(updateAdminSubscriptionConfigBodyFuturePlansItemMonthlyInvoicesMax),
+  "monthlyQuotations": zod.int().min(1).max(updateAdminSubscriptionConfigBodyFuturePlansItemMonthlyQuotationsMax),
+  "features": zod.array(zod.string().min(1).max(updateAdminSubscriptionConfigBodyFuturePlansItemFeaturesItemMax))
+}))
+})
+
+export const updateAdminSubscriptionConfigResponseConfigPricingStandardMonthlyInrMin = 0;
+export const updateAdminSubscriptionConfigResponseConfigPricingStandardMonthlyInrMax = 1000000;
+
+export const updateAdminSubscriptionConfigResponseConfigPricingStandardYearlyInrMin = 0;
+export const updateAdminSubscriptionConfigResponseConfigPricingStandardYearlyInrMax = 10000000;
+
+export const updateAdminSubscriptionConfigResponseConfigPricingFoundingMonthlyInrMin = 0;
+export const updateAdminSubscriptionConfigResponseConfigPricingFoundingMonthlyInrMax = 1000000;
+
+export const updateAdminSubscriptionConfigResponseConfigPricingFoundingYearlyInrMin = 0;
+export const updateAdminSubscriptionConfigResponseConfigPricingFoundingYearlyInrMax = 10000000;
+
+export const updateAdminSubscriptionConfigResponseConfigPricingGstRatePercentMin = 0;
+export const updateAdminSubscriptionConfigResponseConfigPricingGstRatePercentMax = 100;
+
+export const updateAdminSubscriptionConfigResponseConfigFoundingOfferMaxSlotsMin = 0;
+export const updateAdminSubscriptionConfigResponseConfigFoundingOfferMaxSlotsMax = 100000;
+
+export const updateAdminSubscriptionConfigResponseConfigTrialDurationDaysMax = 90;
+
+export const updateAdminSubscriptionConfigResponseConfigLimitsFreeMonthlyInvoicesMax = 10000;
+
+export const updateAdminSubscriptionConfigResponseConfigLimitsFreeMonthlyQuotationsMax = 10000;
+
+export const updateAdminSubscriptionConfigResponseConfigLimitsProMonthlyInvoicesMax = 100000;
+
+export const updateAdminSubscriptionConfigResponseConfigLimitsProMonthlyQuotationsMax = 100000;
+
+export const updateAdminSubscriptionConfigResponseConfigReferralRefereeAnnualDiscountInrMin = 0;
+export const updateAdminSubscriptionConfigResponseConfigReferralRefereeAnnualDiscountInrMax = 100000;
+
+export const updateAdminSubscriptionConfigResponseConfigReferralReferrerRenewalCreditInrMin = 0;
+export const updateAdminSubscriptionConfigResponseConfigReferralReferrerRenewalCreditInrMax = 100000;
+
+export const updateAdminSubscriptionConfigResponseConfigReferralCreditExpiryDaysMax = 3650;
+
+export const updateAdminSubscriptionConfigResponseConfigReferralMaxCreditsPerBusinessMin = 0;
+export const updateAdminSubscriptionConfigResponseConfigReferralMaxCreditsPerBusinessMax = 1000;
+
+export const updateAdminSubscriptionConfigResponseConfigFuturePlansItemNameMax = 60;
+
+export const updateAdminSubscriptionConfigResponseConfigFuturePlansItemMonthlyPriceInrMin = 0;
+export const updateAdminSubscriptionConfigResponseConfigFuturePlansItemMonthlyPriceInrMax = 1000000;
+
+export const updateAdminSubscriptionConfigResponseConfigFuturePlansItemYearlyPriceInrMin = 0;
+export const updateAdminSubscriptionConfigResponseConfigFuturePlansItemYearlyPriceInrMax = 10000000;
+
+export const updateAdminSubscriptionConfigResponseConfigFuturePlansItemMonthlyInvoicesMax = 1000000;
+
+export const updateAdminSubscriptionConfigResponseConfigFuturePlansItemMonthlyQuotationsMax = 1000000;
+
+export const updateAdminSubscriptionConfigResponseConfigFuturePlansItemFeaturesItemMax = 80;
+
+
+
+export const UpdateAdminSubscriptionConfigResponse = zod.object({
+  "config": zod.object({
+  "pricing": zod.object({
+  "standardMonthlyInr": zod.int().min(updateAdminSubscriptionConfigResponseConfigPricingStandardMonthlyInrMin).max(updateAdminSubscriptionConfigResponseConfigPricingStandardMonthlyInrMax),
+  "standardYearlyInr": zod.int().min(updateAdminSubscriptionConfigResponseConfigPricingStandardYearlyInrMin).max(updateAdminSubscriptionConfigResponseConfigPricingStandardYearlyInrMax),
+  "foundingMonthlyInr": zod.int().min(updateAdminSubscriptionConfigResponseConfigPricingFoundingMonthlyInrMin).max(updateAdminSubscriptionConfigResponseConfigPricingFoundingMonthlyInrMax),
+  "foundingYearlyInr": zod.int().min(updateAdminSubscriptionConfigResponseConfigPricingFoundingYearlyInrMin).max(updateAdminSubscriptionConfigResponseConfigPricingFoundingYearlyInrMax),
+  "gstRatePercent": zod.number().min(updateAdminSubscriptionConfigResponseConfigPricingGstRatePercentMin).max(updateAdminSubscriptionConfigResponseConfigPricingGstRatePercentMax)
+}),
+  "foundingOffer": zod.object({
+  "enabled": zod.boolean(),
+  "maxSlots": zod.int().min(updateAdminSubscriptionConfigResponseConfigFoundingOfferMaxSlotsMin).max(updateAdminSubscriptionConfigResponseConfigFoundingOfferMaxSlotsMax),
+  "launchYearOnly": zod.boolean(),
+  "firstSubscriptionYearOnly": zod.boolean()
+}),
+  "trial": zod.object({
+  "durationDays": zod.int().min(1).max(updateAdminSubscriptionConfigResponseConfigTrialDurationDaysMax)
+}),
+  "limits": zod.object({
+  "freeMonthlyInvoices": zod.int().min(1).max(updateAdminSubscriptionConfigResponseConfigLimitsFreeMonthlyInvoicesMax),
+  "freeMonthlyQuotations": zod.int().min(1).max(updateAdminSubscriptionConfigResponseConfigLimitsFreeMonthlyQuotationsMax),
+  "proMonthlyInvoices": zod.int().min(1).max(updateAdminSubscriptionConfigResponseConfigLimitsProMonthlyInvoicesMax),
+  "proMonthlyQuotations": zod.int().min(1).max(updateAdminSubscriptionConfigResponseConfigLimitsProMonthlyQuotationsMax)
+}),
+  "referral": zod.object({
+  "enabled": zod.boolean(),
+  "refereeAnnualDiscountInr": zod.int().min(updateAdminSubscriptionConfigResponseConfigReferralRefereeAnnualDiscountInrMin).max(updateAdminSubscriptionConfigResponseConfigReferralRefereeAnnualDiscountInrMax),
+  "referrerRenewalCreditInr": zod.int().min(updateAdminSubscriptionConfigResponseConfigReferralReferrerRenewalCreditInrMin).max(updateAdminSubscriptionConfigResponseConfigReferralReferrerRenewalCreditInrMax),
+  "creditExpiryDays": zod.int().min(1).max(updateAdminSubscriptionConfigResponseConfigReferralCreditExpiryDaysMax),
+  "maxCreditsPerBusiness": zod.int().min(updateAdminSubscriptionConfigResponseConfigReferralMaxCreditsPerBusinessMin).max(updateAdminSubscriptionConfigResponseConfigReferralMaxCreditsPerBusinessMax)
+}),
+  "futurePlans": zod.array(zod.object({
+  "id": zod.enum(['business', 'business_plus', 'enterprise']),
+  "name": zod.string().min(1).max(updateAdminSubscriptionConfigResponseConfigFuturePlansItemNameMax),
+  "active": zod.boolean(),
+  "publiclyVisible": zod.boolean(),
+  "monthlyPriceInr": zod.int().min(updateAdminSubscriptionConfigResponseConfigFuturePlansItemMonthlyPriceInrMin).max(updateAdminSubscriptionConfigResponseConfigFuturePlansItemMonthlyPriceInrMax),
+  "yearlyPriceInr": zod.int().min(updateAdminSubscriptionConfigResponseConfigFuturePlansItemYearlyPriceInrMin).max(updateAdminSubscriptionConfigResponseConfigFuturePlansItemYearlyPriceInrMax),
+  "monthlyInvoices": zod.int().min(1).max(updateAdminSubscriptionConfigResponseConfigFuturePlansItemMonthlyInvoicesMax),
+  "monthlyQuotations": zod.int().min(1).max(updateAdminSubscriptionConfigResponseConfigFuturePlansItemMonthlyQuotationsMax),
+  "features": zod.array(zod.string().min(1).max(updateAdminSubscriptionConfigResponseConfigFuturePlansItemFeaturesItemMax))
+}))
+}),
+  "updatedAt": zod.string().nullable(),
+  "updatedBy": zod.string().nullable()
+})
+
+
+export const GetReferralsResponse = zod.object({
+  "code": zod.string(),
+  "sharePath": zod.string(),
+  "rules": zod.object({
+  "enabled": zod.boolean(),
+  "refereeAnnualDiscountInr": zod.int(),
+  "referrerRenewalCreditInr": zod.int(),
+  "creditExpiryDays": zod.int(),
+  "maxCreditsPerBusiness": zod.int(),
+  "monetaryCreditsLive": zod.boolean()
+}),
+  "stats": zod.object({
+  "totalReferred": zod.int(),
+  "pendingCount": zod.int(),
+  "qualifiedCount": zod.int(),
+  "rewardedCount": zod.int()
+}),
+  "referredBy": zod.union([zod.object({
+  "code": zod.string(),
+  "status": zod.enum(['pending', 'qualified', 'rewarded', 'rejected']),
+  "createdAt": zod.string()
+}),zod.null()]),
+  "referrals": zod.array(zod.object({
+  "id": zod.string(),
+  "referredBusinessName": zod.string(),
+  "status": zod.enum(['pending', 'qualified', 'rewarded', 'rejected']),
+  "plannedCreditInr": zod.int(),
+  "rewardExpiresAt": zod.string().nullable(),
+  "creditIssued": zod.boolean(),
+  "createdAt": zod.string()
+}))
+})
+
+
+export const claimReferralCodeBodyCodeMin = 4;
+export const claimReferralCodeBodyCodeMax = 24;
+
+
+
+export const ClaimReferralCodeBody = zod.object({
+  "code": zod.string().min(claimReferralCodeBodyCodeMin).max(claimReferralCodeBodyCodeMax)
+})
+
+export const ClaimReferralCodeResponse = zod.object({
+  "code": zod.string(),
+  "sharePath": zod.string(),
+  "rules": zod.object({
+  "enabled": zod.boolean(),
+  "refereeAnnualDiscountInr": zod.int(),
+  "referrerRenewalCreditInr": zod.int(),
+  "creditExpiryDays": zod.int(),
+  "maxCreditsPerBusiness": zod.int(),
+  "monetaryCreditsLive": zod.boolean()
+}),
+  "stats": zod.object({
+  "totalReferred": zod.int(),
+  "pendingCount": zod.int(),
+  "qualifiedCount": zod.int(),
+  "rewardedCount": zod.int()
+}),
+  "referredBy": zod.union([zod.object({
+  "code": zod.string(),
+  "status": zod.enum(['pending', 'qualified', 'rewarded', 'rejected']),
+  "createdAt": zod.string()
+}),zod.null()]),
+  "referrals": zod.array(zod.object({
+  "id": zod.string(),
+  "referredBusinessName": zod.string(),
+  "status": zod.enum(['pending', 'qualified', 'rewarded', 'rejected']),
+  "plannedCreditInr": zod.int(),
+  "rewardExpiresAt": zod.string().nullable(),
+  "creditIssued": zod.boolean(),
+  "createdAt": zod.string()
+}))
+})
+
+
 export const GetPublicDocumentParams = zod.object({
   "token": zod.coerce.string()
 })
@@ -3492,6 +3975,8 @@ export const getPublicDocumentResponseBusinessOneNameMax = 120;
 
 export const getPublicDocumentResponseBusinessOneStateCodeRegExp = new RegExp('^\\d{2}$');
 export const getPublicDocumentResponseBusinessOneEmailMax = 150;
+
+export const getPublicDocumentResponseBusinessOneReferralCodeMax = 24;
 
 export const getPublicDocumentResponseBusinessOnePhoneMax = 15;
 
@@ -3620,6 +4105,7 @@ export const GetPublicDocumentResponse = zod.object({
   "name": zod.string().min(getPublicDocumentResponseBusinessOneNameMin).max(getPublicDocumentResponseBusinessOneNameMax),
   "stateCode": zod.string().regex(getPublicDocumentResponseBusinessOneStateCodeRegExp),
   "email": zod.string().max(getPublicDocumentResponseBusinessOneEmailMax).optional(),
+  "referralCode": zod.string().max(getPublicDocumentResponseBusinessOneReferralCodeMax).optional(),
   "phone": zod.string().max(getPublicDocumentResponseBusinessOnePhoneMax).optional(),
   "gstRegistrationType": zod.enum(['regular', 'composition', 'unregistered']).optional(),
   "gstin": zod.string().max(getPublicDocumentResponseBusinessOneGstinMax).optional(),

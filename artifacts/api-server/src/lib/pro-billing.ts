@@ -9,6 +9,7 @@ import { calculateSubscriptionQuote } from "./subscription-tax";
 import { issueCapturedSubscriptionInvoice } from "./subscription-invoices";
 import { resolveEntitlement } from "./plan-entitlements";
 import { checkoutReadiness } from "./cashfree";
+import { getFoundingOfferAvailability } from "./founding-member";
 import type { GatewayEnvironment, GatewayName, PaymentProvider, ProviderOrder, ProviderPayment } from "./payment-provider";
 
 export type ProOrder = {
@@ -32,12 +33,29 @@ export function periodEnd(start: Date, cadence: "monthly" | "yearly") {
   return end;
 }
 
-async function resolvePricingTier(db: Knex | Knex.Transaction, businessId: string, environment: GatewayEnvironment): Promise<ProPricingTier> {
+export async function resolvePricingTier(
+  db: Knex | Knex.Transaction,
+  businessId: string,
+  environment: GatewayEnvironment,
+): Promise<ProPricingTier> {
   const paid = await db<ProOrder>("bw_pro_orders")
     .where({ business_id: businessId, status: "paid", gateway_environment: environment })
-    .select("cadence");
+    .select("cadence", "snapshot");
   const paidMonths = paid.reduce((sum, row) => sum + (row.cadence === "yearly" ? 12 : 1), 0);
-  return paidMonths < 12 ? "founding" : "standard";
+  // First subscription year only — no lifetime discount.
+  if (paidMonths >= 12) return "standard";
+  if (paidMonths > 0) {
+    const alreadyFounding = paid.some((row) => {
+      try {
+        return (JSON.parse(row.snapshot) as { pricingTier?: unknown }).pricingTier !== "standard";
+      } catch {
+        return true;
+      }
+    });
+    return alreadyFounding ? "founding" : "standard";
+  }
+  const availability = await getFoundingOfferAvailability(db, environment);
+  return availability.slotsOpen ? "founding" : "standard";
 }
 
 function normalizedInput(raw: ProCheckoutInput, provider: PaymentProvider, pricingTier: ProPricingTier) {
@@ -213,6 +231,16 @@ export async function applyProviderPayment(businessId: string, purchaseId: strin
       }, trx, now);
       const data = JSON.parse(business.data);
       data._billing = { ...data._billing, cancelledAt: null };
+      if ((snapshot.pricingTier ?? "founding") === "founding") {
+        const existingFounding = data._foundingMember ?? {};
+        data._foundingMember = {
+          ...existingFounding,
+          active: true,
+          earlyAccessEnabled: existingFounding.earlyAccessEnabled ?? true,
+          publicRecognitionOptIn: existingFounding.publicRecognitionOptIn ?? false,
+          grantedAt: existingFounding.grantedAt ?? row.captured_at,
+        };
+      }
       business.data = JSON.stringify(data);
     }
     // Never regress an observed refund on a stale/out-of-order provider response.

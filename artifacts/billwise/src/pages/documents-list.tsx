@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
-import { useListDocuments, type ListDocumentsKind } from "@workspace/api-client-react";
+import { useGetWorkspace, useListDocuments, type ListDocumentsKind } from "@workspace/api-client-react";
 import { PageHeader, Panel, LoadingRows, ErrorState, EmptyState } from "@/components/bits";
 import { DocTable } from "@/components/doc-table";
+import { UsageAlertBanner } from "@/components/usage-notifications";
 import { Input } from "@/components/ui/input";
 import { errMsg, inr, STATUS_LABEL } from "@/lib/format";
 import { FileText, Plus, Search } from "lucide-react";
@@ -22,6 +23,7 @@ export default function DocumentsList({ kind }: { kind: ListDocumentsKind }) {
   useEffect(() => { setStatus("all"); setQ(""); }, [kind]);
   const params = useMemo(() => ({ kind, ...(status !== "all" ? { status } : {}), ...(search ? { search } : {}) }), [kind, status, search]);
   const list = useListDocuments(params);
+  const ws = useGetWorkspace();
   const docs = list.data ?? [];
   const sum = docs.reduce((a, d) => a + (d.status === "cancelled" ? 0 : d.total), 0);
   const bal = docs.reduce((a, d) => a + (d.status === "cancelled" ? 0 : d.balance), 0);
@@ -32,6 +34,9 @@ export default function DocumentsList({ kind }: { kind: ListDocumentsKind }) {
       <PageHeader eyebrow={isInv ? "Sales register" : "Proposals"} title={isInv ? "Invoices" : "Quotations"}>
         <Link href={`/documents/new?kind=${kind}`} className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-px" data-testid={`link-new-${kind}`}><Plus className="h-4 w-4" />New {isInv ? "invoice" : "quotation"}</Link>
       </PageHeader>
+      {(kind === "invoice" || kind === "quotation") && (
+        <UsageAlertBanner kind={kind} businessId={ws.data?.business?.id} className="mb-4" />
+      )}
       <Panel>
         <div className="flex flex-col gap-3 border-b px-4 py-3 md:flex-row md:items-center">
           <div className="flex flex-1 items-center gap-2">

@@ -26,6 +26,9 @@ import type {
 
 import type {
   Activity,
+  AdminAccess,
+  AdminConfigRecord,
+  AdminSubscriptionOverview,
   Business,
   BusinessInput,
   BusinessLogoSaveInput,
@@ -38,6 +41,8 @@ import type {
   Document,
   DocumentActionInput,
   DocumentInput,
+  FoundingMemberPreferencesInput,
+  FoundingMemberStatus,
   GetGstReturnReportParams,
   GetReportsParams,
   GetWorkspace200,
@@ -47,6 +52,7 @@ import type {
   ListDocumentsParams,
   ListProductsParams,
   PaymentInput,
+  PlatformPlanConfig,
   ProBilling,
   ProCheckout,
   ProCheckoutInput,
@@ -55,6 +61,8 @@ import type {
   ProductArchiveInput,
   ProductInput,
   PublicDocument,
+  ReferralClaimInput,
+  ReferralSummary,
   Report,
   Statement,
   Subscription,
@@ -3032,6 +3040,88 @@ export function useGetSubscription<TData = Awaited<ReturnType<typeof getSubscrip
 
 
 
+export const getUpdateFoundingMemberPreferencesUrl = () => {
+
+
+
+
+  return `/api/subscription/founding-member`
+}
+
+export const updateFoundingMemberPreferences = async (foundingMemberPreferencesInput: FoundingMemberPreferencesInput, options?: Parameters<typeof customFetch>[1]): Promise<FoundingMemberStatus> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<FoundingMemberStatus>(getUpdateFoundingMemberPreferencesUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(foundingMemberPreferencesInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateFoundingMemberPreferencesMutationKey = () => ['updateFoundingMemberPreferences'] as const;
+
+export const getUpdateFoundingMemberPreferencesMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFoundingMemberPreferences>>, TError,UpdateFoundingMemberPreferencesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateFoundingMemberPreferences>>, TError,UpdateFoundingMemberPreferencesMutationVariables, TContext> => {
+
+const mutationKey = getUpdateFoundingMemberPreferencesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateFoundingMemberPreferences>>, UpdateFoundingMemberPreferencesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateFoundingMemberPreferences(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateFoundingMemberPreferencesMutationResult = NonNullable<Awaited<ReturnType<typeof updateFoundingMemberPreferences>>>
+    export type UpdateFoundingMemberPreferencesMutationBody = BodyType<FoundingMemberPreferencesInput>
+    export type UpdateFoundingMemberPreferencesMutationError = ErrorType<void>
+    export type UpdateFoundingMemberPreferencesMutationVariables = {data: BodyType<FoundingMemberPreferencesInput>}
+
+    export const useUpdateFoundingMemberPreferences = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFoundingMemberPreferences>>, TError,UpdateFoundingMemberPreferencesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateFoundingMemberPreferences>>,
+        TError,
+        UpdateFoundingMemberPreferencesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateFoundingMemberPreferencesMutationOptions(options), queryClient);
+    }
+
 export const getGetProBillingUrl = () => {
 
 
@@ -3623,7 +3713,7 @@ export const getGetSubscriptionInvoiceQueryKey = (id: string,) => {
     }
 
 
-export const getGetSubscriptionInvoiceQueryOptions = <TData = Awaited<ReturnType<typeof getSubscriptionInvoice>>, TError = ErrorType<void>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionInvoice>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getGetSubscriptionInvoiceQueryOptions = <TData = Awaited<ReturnType<typeof getSubscriptionInvoice>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionInvoice>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -3642,10 +3732,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetSubscriptionInvoiceQueryResult = NonNullable<Awaited<ReturnType<typeof getSubscriptionInvoice>>>
-export type GetSubscriptionInvoiceQueryError = ErrorType<void>
+export type GetSubscriptionInvoiceQueryError = ErrorType<unknown>
 
 
-export function useGetSubscriptionInvoice<TData = Awaited<ReturnType<typeof getSubscriptionInvoice>>, TError = ErrorType<void>>(
+export function useGetSubscriptionInvoice<TData = Awaited<ReturnType<typeof getSubscriptionInvoice>>, TError = ErrorType<unknown>>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionInvoice>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getSubscriptionInvoice>>,
@@ -3655,7 +3745,7 @@ export function useGetSubscriptionInvoice<TData = Awaited<ReturnType<typeof getS
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetSubscriptionInvoice<TData = Awaited<ReturnType<typeof getSubscriptionInvoice>>, TError = ErrorType<void>>(
+export function useGetSubscriptionInvoice<TData = Awaited<ReturnType<typeof getSubscriptionInvoice>>, TError = ErrorType<unknown>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionInvoice>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getSubscriptionInvoice>>,
@@ -3665,12 +3755,12 @@ export function useGetSubscriptionInvoice<TData = Awaited<ReturnType<typeof getS
       >, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetSubscriptionInvoice<TData = Awaited<ReturnType<typeof getSubscriptionInvoice>>, TError = ErrorType<void>>(
+export function useGetSubscriptionInvoice<TData = Awaited<ReturnType<typeof getSubscriptionInvoice>>, TError = ErrorType<unknown>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionInvoice>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useGetSubscriptionInvoice<TData = Awaited<ReturnType<typeof getSubscriptionInvoice>>, TError = ErrorType<void>>(
+export function useGetSubscriptionInvoice<TData = Awaited<ReturnType<typeof getSubscriptionInvoice>>, TError = ErrorType<unknown>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionInvoice>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -3687,6 +3777,455 @@ export function useGetSubscriptionInvoice<TData = Awaited<ReturnType<typeof getS
 
 
 
+
+export const getGetAdminAccessUrl = () => {
+
+
+
+
+  return `/api/admin/access`
+}
+
+export const getAdminAccess = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminAccess> => {
+
+  return customFetch<AdminAccess>(getGetAdminAccessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminAccessQueryKey = () => {
+    return [
+    `/api/admin/access`
+    ] as const;
+    }
+
+
+export const getGetAdminAccessQueryOptions = <TData = Awaited<ReturnType<typeof getAdminAccess>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminAccess>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminAccessQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminAccess>>> = ({ signal }) => getAdminAccess({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminAccess>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminAccessQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminAccess>>>
+export type GetAdminAccessQueryError = ErrorType<unknown>
+
+
+export function useGetAdminAccess<TData = Awaited<ReturnType<typeof getAdminAccess>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminAccess>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminAccess>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminAccess>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminAccess<TData = Awaited<ReturnType<typeof getAdminAccess>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminAccess>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminAccess>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminAccess>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminAccess<TData = Awaited<ReturnType<typeof getAdminAccess>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminAccess>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetAdminAccess<TData = Awaited<ReturnType<typeof getAdminAccess>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminAccess>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminAccessQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminSubscriptionOverviewUrl = () => {
+
+
+
+
+  return `/api/admin/subscriptions/overview`
+}
+
+export const getAdminSubscriptionOverview = async ( options?: Parameters<typeof customFetch>[1]): Promise<AdminSubscriptionOverview> => {
+
+  return customFetch<AdminSubscriptionOverview>(getGetAdminSubscriptionOverviewUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminSubscriptionOverviewQueryKey = () => {
+    return [
+    `/api/admin/subscriptions/overview`
+    ] as const;
+    }
+
+
+export const getGetAdminSubscriptionOverviewQueryOptions = <TData = Awaited<ReturnType<typeof getAdminSubscriptionOverview>>, TError = ErrorType<void>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminSubscriptionOverview>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminSubscriptionOverviewQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminSubscriptionOverview>>> = ({ signal }) => getAdminSubscriptionOverview({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminSubscriptionOverview>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminSubscriptionOverviewQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminSubscriptionOverview>>>
+export type GetAdminSubscriptionOverviewQueryError = ErrorType<void>
+
+
+export function useGetAdminSubscriptionOverview<TData = Awaited<ReturnType<typeof getAdminSubscriptionOverview>>, TError = ErrorType<void>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminSubscriptionOverview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminSubscriptionOverview>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminSubscriptionOverview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminSubscriptionOverview<TData = Awaited<ReturnType<typeof getAdminSubscriptionOverview>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminSubscriptionOverview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminSubscriptionOverview>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminSubscriptionOverview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminSubscriptionOverview<TData = Awaited<ReturnType<typeof getAdminSubscriptionOverview>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminSubscriptionOverview>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetAdminSubscriptionOverview<TData = Awaited<ReturnType<typeof getAdminSubscriptionOverview>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminSubscriptionOverview>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAdminSubscriptionOverviewQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateAdminSubscriptionConfigUrl = () => {
+
+
+
+
+  return `/api/admin/subscriptions/config`
+}
+
+export const updateAdminSubscriptionConfig = async (platformPlanConfig: PlatformPlanConfig, options?: Parameters<typeof customFetch>[1]): Promise<AdminConfigRecord> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<AdminConfigRecord>(getUpdateAdminSubscriptionConfigUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(platformPlanConfig)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminSubscriptionConfigMutationKey = () => ['updateAdminSubscriptionConfig'] as const;
+
+export const getUpdateAdminSubscriptionConfigMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminSubscriptionConfig>>, TError,UpdateAdminSubscriptionConfigMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminSubscriptionConfig>>, TError,UpdateAdminSubscriptionConfigMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAdminSubscriptionConfigMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminSubscriptionConfig>>, UpdateAdminSubscriptionConfigMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateAdminSubscriptionConfig(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminSubscriptionConfigMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminSubscriptionConfig>>>
+    export type UpdateAdminSubscriptionConfigMutationBody = BodyType<PlatformPlanConfig>
+    export type UpdateAdminSubscriptionConfigMutationError = ErrorType<void>
+    export type UpdateAdminSubscriptionConfigMutationVariables = {data: BodyType<PlatformPlanConfig>}
+
+    export const useUpdateAdminSubscriptionConfig = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminSubscriptionConfig>>, TError,UpdateAdminSubscriptionConfigMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminSubscriptionConfig>>,
+        TError,
+        UpdateAdminSubscriptionConfigMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAdminSubscriptionConfigMutationOptions(options), queryClient);
+    }
+
+export const getGetReferralsUrl = () => {
+
+
+
+
+  return `/api/referrals`
+}
+
+export const getReferrals = async ( options?: Parameters<typeof customFetch>[1]): Promise<ReferralSummary> => {
+
+  return customFetch<ReferralSummary>(getGetReferralsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetReferralsQueryKey = () => {
+    return [
+    `/api/referrals`
+    ] as const;
+    }
+
+
+export const getGetReferralsQueryOptions = <TData = Awaited<ReturnType<typeof getReferrals>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReferrals>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReferralsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReferrals>>> = ({ signal }) => getReferrals({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReferrals>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetReferralsQueryResult = NonNullable<Awaited<ReturnType<typeof getReferrals>>>
+export type GetReferralsQueryError = ErrorType<unknown>
+
+
+export function useGetReferrals<TData = Awaited<ReturnType<typeof getReferrals>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReferrals>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReferrals>>,
+          TError,
+          Awaited<ReturnType<typeof getReferrals>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReferrals<TData = Awaited<ReturnType<typeof getReferrals>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReferrals>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReferrals>>,
+          TError,
+          Awaited<ReturnType<typeof getReferrals>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetReferrals<TData = Awaited<ReturnType<typeof getReferrals>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReferrals>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetReferrals<TData = Awaited<ReturnType<typeof getReferrals>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReferrals>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetReferralsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getClaimReferralCodeUrl = () => {
+
+
+
+
+  return `/api/referrals/claim`
+}
+
+export const claimReferralCode = async (referralClaimInput: ReferralClaimInput, options?: Parameters<typeof customFetch>[1]): Promise<ReferralSummary> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ReferralSummary>(getClaimReferralCodeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(referralClaimInput)
+  }
+);}
+
+
+
+
+
+export const getClaimReferralCodeMutationKey = () => ['claimReferralCode'] as const;
+
+export const getClaimReferralCodeMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claimReferralCode>>, TError,ClaimReferralCodeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof claimReferralCode>>, TError,ClaimReferralCodeMutationVariables, TContext> => {
+
+const mutationKey = getClaimReferralCodeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof claimReferralCode>>, ClaimReferralCodeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  claimReferralCode(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ClaimReferralCodeMutationResult = NonNullable<Awaited<ReturnType<typeof claimReferralCode>>>
+    export type ClaimReferralCodeMutationBody = BodyType<ReferralClaimInput>
+    export type ClaimReferralCodeMutationError = ErrorType<void>
+    export type ClaimReferralCodeMutationVariables = {data: BodyType<ReferralClaimInput>}
+
+    export const useClaimReferralCode = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claimReferralCode>>, TError,ClaimReferralCodeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof claimReferralCode>>,
+        TError,
+        ClaimReferralCodeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getClaimReferralCodeMutationOptions(options), queryClient);
+    }
 
 export const getGetPublicDocumentUrl = (token: string,) => {
 

@@ -9,6 +9,8 @@ import demoRouter from "./demo";
 import businessLogosRouter from "./business-logos";
 import subscriptionInvoicesRouter from "./subscription-invoices";
 import proBillingRouter from "./pro-billing";
+import adminRouter from "./admin";
+import referralsRouter from "./referrals";
 
 const router: IRouter = Router();
 
@@ -22,5 +24,7 @@ router.use(documentsRouter);
 router.use(insightsRouter);
 router.use(subscriptionInvoicesRouter);
 router.use(proBillingRouter);
+router.use(adminRouter);
+router.use(referralsRouter);
 
 export default router;

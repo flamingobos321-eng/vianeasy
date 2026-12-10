@@ -26,12 +26,14 @@ const CollectionsPage = lazy(() => import("@/pages/collections"));
 const ReportsPage = lazy(() => import("@/pages/reports"));
 const SettingsPage = lazy(() => import("@/pages/settings"));
 const PlansPage = lazy(() => import("@/pages/plans"));
+const AdminSubscriptionsPage = lazy(() => import("@/pages/admin-subscriptions"));
 const SubscriptionInvoicePage = lazy(() => import("@/pages/subscription-invoice"));
 const PublicView = lazy(() => import("@/pages/public-view"));
 const DemoPage = lazy(() => import("@/pages/demo"));
 const LegalPage = lazy(() => import("@/pages/legal"));
 import { LegalLinks } from "@/components/legal-layout";
 import { legalPages, OPERATOR } from "@/lib/legal-content";
+import { captureReferralCodeFromUrl } from "@/lib/referral-storage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -51,11 +53,12 @@ const HOME_DESCRIPTION =
 function PageMetadata() {
   const [location] = useLocation();
   useEffect(() => {
+    captureReferralCodeFromUrl();
     const labels: Record<string, string> = {
       demo: "Read-only demo", dashboard: "Dashboard", customers: "Customers", products: "Products",
       invoices: "Invoices", quotations: "Quotations", documents: "Billing document",
       collections: "Collections", reports: "Reports", "gst-filing": "Reports", settings: "Business settings",
-      plans: "Plans and usage", onboarding: "Set up your business",
+      plans: "Plans and usage", admin: "Admin subscriptions", onboarding: "Set up your business",
       "sign-in": "Sign in", "sign-up": "Create an account", view: "Shared document",
     };
     const section = location.split("/")[1] ?? "";
@@ -259,6 +262,7 @@ const P = {
   gstFiling: protectedPage(ReportsPage),
   settings: protectedPage(SettingsPage),
   plans: protectedPage(PlansPage),
+  adminSubscriptions: protectedPage(AdminSubscriptionsPage),
   subscriptionInvoice: protectedPage(SubscriptionInvoicePage),
 };
 
@@ -312,6 +316,7 @@ function ClerkProviderWithRoutes() {
                 <Route path="/settings" component={P.settings} />
                 <Route path="/plans/invoices/:id" component={P.subscriptionInvoice} />
                 <Route path="/plans" component={P.plans} />
+                <Route path="/admin/subscriptions" component={P.adminSubscriptions} />
                 <Route component={NotFound} />
               </Switch>
             </Suspense>

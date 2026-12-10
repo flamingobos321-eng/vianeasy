@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   GetDashboardResponse, GetActivityResponse, GetReportsQueryParams, GetReportsResponse, GetSubscriptionResponse,
   GetGstReturnReportQueryParams, GetGstReturnReportResponse,
+  UpdateFoundingMemberPreferencesBody, UpdateFoundingMemberPreferencesResponse,
 } from "@workspace/api-zod";
 import { sql } from "../db/connection";
 import { allDocuments, businessView, customerViews, type DocumentRow } from "../lib/billing-store";
@@ -11,6 +12,7 @@ import { requireUser, requireBusiness, businessId, type Context } from "./billin
 import { resolveEntitlement, usageWindow } from "../lib/plan-entitlements";
 import { buildGstReturnReport } from "../lib/gst-return-report";
 import { checkoutReadiness } from "../lib/cashfree";
+import { getFoundingMemberStatus, setFoundingRecognitionOptIn } from "../lib/founding-member";
 
 const router = Router();
 router.use(["/dashboard", "/activity", "/reports", "/subscription"], requireUser, requireBusiness);
@@ -69,13 +71,23 @@ router.get("/subscription", async (_req, res): Promise<void> => {
   const ctx = res.locals.billing as Context;
   const window = usageWindow();
   const entitlement = resolveEntitlement(JSON.parse(ctx.business!.data));
-  const usage = await sql("bw_documents").where("business_id", ctx.business!.id)
-    .where("created_at", ">=", window.start).where("created_at", "<", window.end).select("kind").count({ count: "*" }).groupBy("kind") as { kind: string; count: string | number }[];
+  const [usage, foundingMember] = await Promise.all([
+    sql("bw_documents").where("business_id", ctx.business!.id)
+      .where("created_at", ">=", window.start).where("created_at", "<", window.end).select("kind").count({ count: "*" }).groupBy("kind") as Promise<{ kind: string; count: string | number }[]>,
+    getFoundingMemberStatus(ctx.business!),
+  ]);
   res.json(GetSubscriptionResponse.parse({
     ...entitlement, period: window.period,
     invoiceUsage: Number(usage.find((u) => u.kind === "invoice")?.count ?? 0),
     quotationUsage: Number(usage.find((u) => u.kind === "quotation")?.count ?? 0),
     checkoutAvailable: checkoutReadiness().checkoutAvailable,
+    foundingMember,
   }));
+});
+router.patch("/subscription/founding-member", async (req, res): Promise<void> => {
+  const ctx = res.locals.billing as Context;
+  const input = UpdateFoundingMemberPreferencesBody.parse(req.body);
+  const status = await setFoundingRecognitionOptIn(ctx.business!.id, input.publicRecognitionOptIn);
+  res.json(UpdateFoundingMemberPreferencesResponse.parse(status));
 });
 export default router;

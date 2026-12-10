@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { BILLING_PLANS, DOCUMENT_TEMPLATES, PRO_TRIAL_DAYS } from "@workspace/api-zod/plans";
 import { SUBSCRIPTION_TAX } from "@workspace/api-zod/subscription-billing";
+import type { FoundingOfferAvailability } from "@workspace/api-client-react";
 import { Check, Clock3, FileText, Sparkles } from "lucide-react";
 import "./pricing-comparison.css";
 
 type PricingComparisonProps = {
   currentPlan?: "free" | "pro";
   entitlementStatus?: "free" | "active" | "trialing" | "expired";
+  foundingAvailability?: FoundingOfferAvailability;
 };
 
 const DISPLAY_PRICING = {
@@ -36,11 +38,13 @@ const commonFeatures = [
   "Print-ready PDFs and manual WhatsApp sharing",
 ];
 
-export default function PricingComparison({ currentPlan, entitlementStatus }: PricingComparisonProps) {
+export default function PricingComparison({ currentPlan, entitlementStatus, foundingAvailability }: PricingComparisonProps) {
   const [cadence, setCadence] = useState<"monthly" | "yearly">("monthly");
   const tier = DISPLAY_PRICING[cadence];
+  const foundingOpen = foundingAvailability ? foundingAvailability.slotsOpen : true;
   const foundingPrice = tier.founding;
   const regularPrice = tier.regular;
+  const activePrice = foundingOpen ? foundingPrice : regularPrice;
   const regularTaxPaise = Math.round(regularPrice * SUBSCRIPTION_TAX.rateBasisPoints / 100);
   const inr = (amount: number) => amount.toLocaleString("en-IN");
   const foundingTaxPaise = Math.round(foundingPrice * SUBSCRIPTION_TAX.rateBasisPoints / 100);
@@ -81,6 +85,16 @@ export default function PricingComparison({ currentPlan, entitlementStatus }: Pr
         </div>
         <p className="founding-offer-disclosure" data-testid="text-founding-disclosure">
           {FOUNDING_MEMBER_DISCLOSURE}
+          {foundingAvailability && (
+            <>
+              {" "}
+              <strong data-testid="text-founding-slot-availability">
+                {foundingAvailability.slotsOpen
+                  ? `${inr(foundingAvailability.availableSlots)} of ${inr(foundingAvailability.maxSlots)} Founding Member slots currently open.`
+                  : "Founding Member launch slots are currently closed; standard pricing applies to new subscriptions."}
+              </strong>
+            </>
+          )}
         </p>
       </div>
 
@@ -116,7 +130,10 @@ export default function PricingComparison({ currentPlan, entitlementStatus }: Pr
         </article>
 
         <article className={`pricing-card pricing-pro ${currentPlan === "pro" ? "is-current" : ""}`} data-testid="card-plan-pro">
-          <div className="pro-ribbon"><Sparkles aria-hidden="true" /> Founding Member Offer · First year</div>
+          <div className="pro-ribbon">
+            <Sparkles aria-hidden="true" />{" "}
+            {foundingOpen ? "Founding Member Offer · First year" : "Standard Pro Pricing"}
+          </div>
           <div className="pricing-card-top">
             <div>
               <div className="pricing-plan-label">For a growing workload</div>
@@ -125,14 +142,18 @@ export default function PricingComparison({ currentPlan, entitlementStatus }: Pr
             <span className="plan-status plan-status-coming"><Clock3 aria-hidden="true" />{PRO_TRIAL_DAYS}-day free trial</span>
           </div>
           <div className="pricing-price" aria-live="polite" data-testid="text-pro-price">
-            <span className="price-amount">₹{inr(foundingPrice)}</span>
+            <span className="price-amount">₹{inr(activePrice)}</span>
             <span className="price-period">/ {tier.period}</span>
-            <span className="price-regular">Regular ₹{inr(regularPrice)}/{tier.period}</span>
+            {foundingOpen && <span className="price-regular">Regular ₹{inr(regularPrice)}/{tier.period}</span>}
           </div>
           <p className="pricing-price-note">
-            {cadence === "monthly"
-              ? `Founding price · Regular price ₹${inr(regularPrice)}/month · manual renewal`
-              : <>Founding price · Regular price ₹{inr(regularPrice)}/year · save ₹{inr(DISPLAY_PRICING.foundingAnnualSaving)}</>}
+            {foundingOpen
+              ? cadence === "monthly"
+                ? `Founding price · Regular price ₹${inr(regularPrice)}/month · manual renewal`
+                : <>Founding price · Regular price ₹{inr(regularPrice)}/year · save ₹{inr(DISPLAY_PRICING.foundingAnnualSaving)}</>
+              : cadence === "monthly"
+                ? `Standard price · manual renewal`
+                : `Standard annual price · manual renewal`}
             <span className="tax-note">{DISPLAY_PRICING.taxLabel}</span>
           </p>
           <div className="pricing-limit pro-limit">

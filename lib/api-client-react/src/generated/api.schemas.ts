@@ -65,6 +65,8 @@ export interface BusinessInput {
   stateCode: string;
   /** @maxLength 150 */
   email?: string;
+  /** @maxLength 24 */
+  referralCode?: string;
   /** @maxLength 15 */
   phone?: string;
   gstRegistrationType?: BusinessInputGstRegistrationType;
@@ -914,6 +916,28 @@ export interface SubscriptionInvoice {
   calculationVersion: number;
 }
 
+export interface FoundingOfferAvailability {
+  enabled: boolean;
+  maxSlots: number;
+  usedSlots: number;
+  availableSlots: number;
+  slotsOpen: boolean;
+}
+
+export interface FoundingMemberStatus {
+  isFoundingMember: boolean;
+  earlyAccessEnabled: boolean;
+  publicRecognitionOptIn: boolean;
+  /** @nullable */
+  grantedAt: string | null;
+  priorityFeedbackEmail: string;
+  availability: FoundingOfferAvailability;
+}
+
+export interface FoundingMemberPreferencesInput {
+  publicRecognitionOptIn: boolean;
+}
+
 export type SubscriptionEntitlementStatus = typeof SubscriptionEntitlementStatus[keyof typeof SubscriptionEntitlementStatus];
 
 
@@ -944,12 +968,324 @@ export interface Subscription {
   limit: number;
   period: string;
   checkoutAvailable: boolean;
+  foundingMember?: FoundingMemberStatus;
 }
 
 export interface PublicDocument {
   document: Document;
   business: Business;
   customer: CustomerInput;
+}
+
+export interface AdminAccess {
+  isAdmin: boolean;
+}
+
+export type FuturePlanDefinitionId = typeof FuturePlanDefinitionId[keyof typeof FuturePlanDefinitionId];
+
+
+export const FuturePlanDefinitionId = {
+  business: 'business',
+  business_plus: 'business_plus',
+  enterprise: 'enterprise',
+} as const;
+
+export interface FuturePlanDefinition {
+  id: FuturePlanDefinitionId;
+  /**
+     * @minLength 1
+     * @maxLength 60
+     */
+  name: string;
+  active: boolean;
+  publiclyVisible: boolean;
+  /**
+     * @minimum 0
+     * @maximum 1000000
+     */
+  monthlyPriceInr: number;
+  /**
+     * @minimum 0
+     * @maximum 10000000
+     */
+  yearlyPriceInr: number;
+  /**
+     * @minimum 1
+     * @maximum 1000000
+     */
+  monthlyInvoices: number;
+  /**
+     * @minimum 1
+     * @maximum 1000000
+     */
+  monthlyQuotations: number;
+  /**
+     * @items.minLength 1
+     * @items.maxLength 80
+     */
+  features: string[];
+}
+
+export type PlatformPlanConfigPricing = {
+  /**
+     * @minimum 0
+     * @maximum 1000000
+     */
+  standardMonthlyInr: number;
+  /**
+     * @minimum 0
+     * @maximum 10000000
+     */
+  standardYearlyInr: number;
+  /**
+     * @minimum 0
+     * @maximum 1000000
+     */
+  foundingMonthlyInr: number;
+  /**
+     * @minimum 0
+     * @maximum 10000000
+     */
+  foundingYearlyInr: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  gstRatePercent: number;
+};
+
+export type PlatformPlanConfigFoundingOffer = {
+  enabled: boolean;
+  /**
+     * @minimum 0
+     * @maximum 100000
+     */
+  maxSlots: number;
+  launchYearOnly: boolean;
+  firstSubscriptionYearOnly: boolean;
+};
+
+export type PlatformPlanConfigTrial = {
+  /**
+     * @minimum 1
+     * @maximum 90
+     */
+  durationDays: number;
+};
+
+export type PlatformPlanConfigLimits = {
+  /**
+     * @minimum 1
+     * @maximum 10000
+     */
+  freeMonthlyInvoices: number;
+  /**
+     * @minimum 1
+     * @maximum 10000
+     */
+  freeMonthlyQuotations: number;
+  /**
+     * @minimum 1
+     * @maximum 100000
+     */
+  proMonthlyInvoices: number;
+  /**
+     * @minimum 1
+     * @maximum 100000
+     */
+  proMonthlyQuotations: number;
+};
+
+export type PlatformPlanConfigReferral = {
+  enabled: boolean;
+  /**
+     * @minimum 0
+     * @maximum 100000
+     */
+  refereeAnnualDiscountInr: number;
+  /**
+     * @minimum 0
+     * @maximum 100000
+     */
+  referrerRenewalCreditInr: number;
+  /**
+     * @minimum 1
+     * @maximum 3650
+     */
+  creditExpiryDays: number;
+  /**
+     * @minimum 0
+     * @maximum 1000
+     */
+  maxCreditsPerBusiness: number;
+};
+
+export interface PlatformPlanConfig {
+  pricing: PlatformPlanConfigPricing;
+  foundingOffer: PlatformPlanConfigFoundingOffer;
+  trial: PlatformPlanConfigTrial;
+  limits: PlatformPlanConfigLimits;
+  referral: PlatformPlanConfigReferral;
+  futurePlans: FuturePlanDefinition[];
+}
+
+export interface AdminConfigRecord {
+  config: PlatformPlanConfig;
+  /** @nullable */
+  updatedAt: string | null;
+  /** @nullable */
+  updatedBy: string | null;
+}
+
+export interface AdminAuditEntry {
+  id: string;
+  actorId: string;
+  action: string;
+  summary: string;
+  createdAt: string;
+}
+
+export type ExpiringSubscriptionItemStatus = typeof ExpiringSubscriptionItemStatus[keyof typeof ExpiringSubscriptionItemStatus];
+
+
+export const ExpiringSubscriptionItemStatus = {
+  trialing: 'trialing',
+  active: 'active',
+} as const;
+
+export type ExpiringSubscriptionItemCadence = typeof ExpiringSubscriptionItemCadence[keyof typeof ExpiringSubscriptionItemCadence];
+
+
+export const ExpiringSubscriptionItemCadence = {
+  trial: 'trial',
+  monthly: 'monthly',
+  yearly: 'yearly',
+} as const;
+
+export interface ExpiringSubscriptionItem {
+  businessId: string;
+  businessName: string;
+  status: ExpiringSubscriptionItemStatus;
+  cadence: ExpiringSubscriptionItemCadence;
+  expiresAt: string;
+}
+
+export type AdminSubscriptionMetricsEnvironment = typeof AdminSubscriptionMetricsEnvironment[keyof typeof AdminSubscriptionMetricsEnvironment];
+
+
+export const AdminSubscriptionMetricsEnvironment = {
+  sandbox: 'sandbox',
+  production: 'production',
+} as const;
+
+export type AdminSubscriptionMetricsPlanDistribution = {
+  monthlyCount: number;
+  yearlyCount: number;
+};
+
+export type AdminSubscriptionMetricsReferralStats = {
+  totalReferrals: number;
+  qualifiedReferrals: number;
+  pendingReferrals: number;
+};
+
+export type AdminSubscriptionMetricsFoundingOfferSlots = {
+  maxSlots: number;
+  usedSlots: number;
+  availableSlots: number;
+};
+
+export interface AdminSubscriptionMetrics {
+  environment: AdminSubscriptionMetricsEnvironment;
+  totalRegisteredBusinesses: number;
+  freeUsers: number;
+  trialUsers: number;
+  proSubscribers: number;
+  foundingMembers: number;
+  trialConversionRate: number;
+  freeToPaidConversionRate: number;
+  monthlyRecurringRevenueInr: number;
+  annualSubscriptionRevenueInr: number;
+  planDistribution: AdminSubscriptionMetricsPlanDistribution;
+  referralStats: AdminSubscriptionMetricsReferralStats;
+  foundingOfferSlots: AdminSubscriptionMetricsFoundingOfferSlots;
+  expiringSubscriptions: ExpiringSubscriptionItem[];
+}
+
+export interface AdminSubscriptionOverview {
+  metrics: AdminSubscriptionMetrics;
+  configRecord: AdminConfigRecord;
+  auditLogs: AdminAuditEntry[];
+}
+
+export interface ReferralClaimInput {
+  /**
+     * @minLength 4
+     * @maxLength 24
+     */
+  code: string;
+}
+
+export type ReferralRecordItemStatus = typeof ReferralRecordItemStatus[keyof typeof ReferralRecordItemStatus];
+
+
+export const ReferralRecordItemStatus = {
+  pending: 'pending',
+  qualified: 'qualified',
+  rewarded: 'rewarded',
+  rejected: 'rejected',
+} as const;
+
+export interface ReferralRecordItem {
+  id: string;
+  referredBusinessName: string;
+  status: ReferralRecordItemStatus;
+  plannedCreditInr: number;
+  /** @nullable */
+  rewardExpiresAt: string | null;
+  creditIssued: boolean;
+  createdAt: string;
+}
+
+export type ReferralSummaryRules = {
+  enabled: boolean;
+  refereeAnnualDiscountInr: number;
+  referrerRenewalCreditInr: number;
+  creditExpiryDays: number;
+  maxCreditsPerBusiness: number;
+  monetaryCreditsLive: boolean;
+};
+
+export type ReferralSummaryStats = {
+  totalReferred: number;
+  pendingCount: number;
+  qualifiedCount: number;
+  rewardedCount: number;
+};
+
+export type ReferralSummaryReferredByStatus = typeof ReferralSummaryReferredByStatus[keyof typeof ReferralSummaryReferredByStatus];
+
+
+export const ReferralSummaryReferredByStatus = {
+  pending: 'pending',
+  qualified: 'qualified',
+  rewarded: 'rewarded',
+  rejected: 'rejected',
+} as const;
+
+export type ReferralSummaryReferredBy = {
+  code: string;
+  status: ReferralSummaryReferredByStatus;
+  createdAt: string;
+} | null;
+
+export interface ReferralSummary {
+  code: string;
+  sharePath: string;
+  rules: ReferralSummaryRules;
+  stats: ReferralSummaryStats;
+  referredBy: ReferralSummaryReferredBy;
+  referrals: ReferralRecordItem[];
 }
 
 export type GetWorkspace200 = {

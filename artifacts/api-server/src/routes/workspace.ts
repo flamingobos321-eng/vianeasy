@@ -9,22 +9,24 @@ import { BillingError } from "../lib/billing-math";
 import { addActivity, businessView, type BusinessRow } from "../lib/billing-store";
 import { resolveBusinessGstRegistrationType, validateBusinessGstRegistration } from "../lib/gst-document-validation";
 import { createProTrial } from "../lib/plan-entitlements";
+import { claimReferral } from "../lib/referrals";
 import { requireUser, requireBusiness, validateContact, type Context } from "./billing-context";
 
 const router = Router();
 router.use("/workspace", requireUser);
 const cleanBusiness = (input: BusinessInput) => {
-  const gstin = input.gstin?.trim().toUpperCase() ?? "";
-  const gstRegistrationType = resolveBusinessGstRegistrationType({ ...input, gstin });
+  const { referralCode: _ignoredReferralCode, ...rest } = input;
+  const gstin = rest.gstin?.trim().toUpperCase() ?? "";
+  const gstRegistrationType = resolveBusinessGstRegistrationType({ ...rest, gstin });
   return {
-    ...input, name: input.name.trim(), gstRegistrationType, gstin,
-    email: input.email?.trim() ?? "", phone: input.phone?.trim() ?? "",
-    address: input.address?.trim() ?? "", upiId: input.upiId?.trim() ?? "",
-    ...(input.bankAccountHolder !== undefined && { bankAccountHolder: input.bankAccountHolder.trim() }),
-    ...(input.bankName !== undefined && { bankName: input.bankName.trim() }),
-    ...(input.bankAccountNumber !== undefined && { bankAccountNumber: input.bankAccountNumber.trim() }),
-    ...(input.bankIfsc !== undefined && { bankIfsc: input.bankIfsc.trim().toUpperCase() }),
-    ...(input.bankBranch !== undefined && { bankBranch: input.bankBranch.trim() }),
+    ...rest, name: rest.name.trim(), gstRegistrationType, gstin,
+    email: rest.email?.trim() ?? "", phone: rest.phone?.trim() ?? "",
+    address: rest.address?.trim() ?? "", upiId: rest.upiId?.trim() ?? "",
+    ...(rest.bankAccountHolder !== undefined && { bankAccountHolder: rest.bankAccountHolder.trim() }),
+    ...(rest.bankName !== undefined && { bankName: rest.bankName.trim() }),
+    ...(rest.bankAccountNumber !== undefined && { bankAccountNumber: rest.bankAccountNumber.trim() }),
+    ...(rest.bankIfsc !== undefined && { bankIfsc: rest.bankIfsc.trim().toUpperCase() }),
+    ...(rest.bankBranch !== undefined && { bankBranch: rest.bankBranch.trim() }),
   };
 };
 router.get("/workspace", async (_req, res): Promise<void> => {
@@ -33,7 +35,9 @@ router.get("/workspace", async (_req, res): Promise<void> => {
   res.json(GetWorkspaceResponse.parse({ business: row ? businessView(row) : null }));
 });
 router.post("/workspace", async (req, res): Promise<void> => {
-  const input = cleanBusiness(CreateWorkspaceBody.parse(req.body));
+  const parsed = CreateWorkspaceBody.parse(req.body);
+  const referralCode = parsed.referralCode?.trim() ?? "";
+  const input = cleanBusiness(parsed);
   validateContact(input);
   validateBusinessGstRegistration(input);
   const ctx = res.locals.billing as Context;
@@ -43,6 +47,9 @@ router.post("/workspace", async (req, res): Promise<void> => {
   const row: BusinessRow = { id: randomUUID(), owner_id: ctx.userId, data: JSON.stringify({ ...input, plan: "free", _trial: createProTrial(now) }), next_invoice: 1, next_quotation: 1, created_at: now.toISOString() };
   await sql.transaction(async (trx) => {
     await trx("bw_businesses").insert(row);
+    if (referralCode) {
+      await claimReferral(row, referralCode, trx, now);
+    }
     await addActivity(trx, row.id, "Business workspace created", "business");
   });
   res.status(201).json(CreateWorkspaceResponse.parse(businessView(row)));

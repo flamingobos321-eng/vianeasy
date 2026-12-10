@@ -5,6 +5,7 @@
  * Billwise private business billing API. All money is INR, rounded to paise.
  * OpenAPI spec version: 1.0.0
  */
+import type { FoundingMemberStatus } from './foundingMemberStatus';
 import type { SubscriptionEntitlementStatus } from './subscriptionEntitlementStatus';
 import type { SubscriptionPlan } from './subscriptionPlan';
 
@@ -20,4 +21,5 @@ export interface Subscription {
   limit: number;
   period: string;
   checkoutAvailable: boolean;
+  foundingMember?: FoundingMemberStatus;
 }
