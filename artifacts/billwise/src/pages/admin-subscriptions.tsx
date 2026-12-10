@@ -279,8 +279,8 @@ export default function AdminSubscriptionsPage() {
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <Panel title="Pro & Founding Pricing (INR, excl. GST)" className="p-5">
-              <div className="grid gap-4 sm:grid-cols-2">
+            <Panel title="Pro & Founding Pricing (INR, excl. GST)">
+              <div className="grid gap-4 p-5 sm:grid-cols-2">
                 <label className="space-y-1 text-xs">
                   <span className="font-medium text-muted-foreground">Standard monthly (₹)</span>
                   <Input
@@ -361,8 +361,8 @@ export default function AdminSubscriptionsPage() {
               </div>
             </Panel>
 
-            <Panel title="Founding Member & Trial Rules" className="p-5">
-              <div className="space-y-4">
+            <Panel title="Founding Member & Trial Rules">
+              <div className="space-y-4 p-5">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="text-sm font-medium">Founding Member Offer enabled</p>
@@ -430,8 +430,8 @@ export default function AdminSubscriptionsPage() {
               </div>
             </Panel>
 
-            <Panel title="Monthly Document Limits" className="p-5">
-              <div className="grid gap-4 sm:grid-cols-2">
+            <Panel title="Monthly Document Limits">
+              <div className="grid gap-4 p-5 sm:grid-cols-2">
                 <label className="space-y-1 text-xs">
                   <span className="font-medium text-muted-foreground">Free invoices / month</span>
                   <Input
@@ -495,8 +495,8 @@ export default function AdminSubscriptionsPage() {
               </div>
             </Panel>
 
-            <Panel title="Referral Programme Configuration" className="p-5">
-              <div className="space-y-4">
+            <Panel title="Referral Programme Configuration">
+              <div className="space-y-4 p-5">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="text-sm font-medium">Referral tracking enabled</p>

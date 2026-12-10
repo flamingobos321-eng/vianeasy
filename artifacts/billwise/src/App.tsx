@@ -298,6 +298,10 @@ function ClerkProviderWithRoutes() {
                 <Route path="/sign-in/*?" component={SignInPage} />
                 <Route path="/sign-up/*?" component={SignUpPage} />
                 <Route path="/demo" component={DemoPage} />
+                <Route path="/pricing">{() => <Redirect to="/" />}</Route>
+                <Route path="/terms">{() => <Redirect to="/terms-of-service" />}</Route>
+                <Route path="/privacy">{() => <Redirect to="/privacy-policy" />}</Route>
+                <Route path="/refund">{() => <Redirect to="/refund-policy" />}</Route>
                 {legalPages.map((page) => <Route key={page.path} path={page.path} component={LegalPage} />)}
                 <Route path="/view/:token" component={PublicView} />
                 <Route path="/onboarding" component={P.onboarding} />

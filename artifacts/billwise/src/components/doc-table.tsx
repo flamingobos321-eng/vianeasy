@@ -7,16 +7,16 @@ export function DocTable({ docs, linkable = true, showKind, compact = false }: {
   const [, nav] = useLocation();
   return (
     <div className="overflow-x-auto">
-      <table className={`w-full text-sm [&_th]:px-4 [&_td]:px-4 [&_th]:whitespace-nowrap [&_td]:whitespace-nowrap ${compact ? "min-w-[600px]" : "min-w-[860px]"}`}>
+      <table className={`w-full text-sm [&_th]:whitespace-nowrap [&_td]:whitespace-nowrap ${compact ? "min-w-[460px] [&_th]:px-2.5 [&_td]:px-2.5" : "min-w-[860px] [&_th]:px-4 [&_td]:px-4"}`}>
         <thead>
           <tr className="border-b bg-muted/60 text-left text-[11px] uppercase tracking-[0.06em] text-muted-foreground">
-            <th className="px-5 py-2.5 font-semibold">Number</th>
+            <th className={`${compact ? "pl-4" : "px-5"} py-2.5 font-semibold`}>Number</th>
             <th className="py-2.5 font-semibold">Customer</th>
             {!compact && <th className="py-2.5 font-semibold">Date</th>}
             {!compact && <th className="py-2.5 font-semibold">Due</th>}
             <th className="py-2.5 font-semibold">Status</th>
             <th className="py-2.5 text-right font-semibold">Total</th>
-            <th className="px-5 py-2.5 text-right font-semibold">Balance</th>
+            <th className={`${compact ? "pr-4" : "px-5"} py-2.5 text-right font-semibold`}>Balance</th>
           </tr>
         </thead>
         <tbody>
@@ -24,16 +24,16 @@ export function DocTable({ docs, linkable = true, showKind, compact = false }: {
             <tr key={d.id} data-testid={`row-doc-${d.id}`}
               onClick={linkable ? () => nav(`/documents/${d.id}`) : undefined}
               className={`border-b border-border/70 last:border-0 transition-colors ${linkable ? "cursor-pointer hover:bg-[hsl(203_80%_97%)]" : ""}`}>
-              <td className="num px-5 py-3 font-semibold text-[hsl(206_88%_19%)]">
+              <td className={`num ${compact ? "pl-4" : "px-5"} py-3 font-semibold text-[hsl(206_88%_19%)]`}>
                 {d.number}
-                {showKind && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 font-sans text-[10px] uppercase tracking-wider text-muted-foreground">{d.kind === "quotation" ? "Quote" : d.kind === "credit_note" ? "CN" : "Inv"}</span>}
+                {showKind && <span className="ml-1.5 rounded bg-muted px-1.5 py-0.5 font-sans text-[10px] uppercase tracking-wider text-muted-foreground">{d.kind === "quotation" ? "Quote" : d.kind === "credit_note" ? "CN" : "Inv"}</span>}
               </td>
-              <td className="max-w-[200px] truncate py-3">{d.customerName}</td>
+              <td className={`${compact ? "max-w-[140px]" : "max-w-[200px]"} truncate py-3`}>{d.customerName}</td>
               {!compact && <td className="py-3 text-muted-foreground">{fmtDate(d.date)}</td>}
               {!compact && <td className="py-3 text-muted-foreground">{d.kind === "credit_note" ? "—" : fmtDate(d.dueDate)}</td>}
               <td className="py-3"><StatusPill status={d.status} /></td>
               <td className="num py-3 text-right">{d.kind === "credit_note" ? `−${inr(d.total)}` : inr(d.total)}</td>
-              <td className={`num px-5 py-3 text-right ${d.kind === "invoice" && d.balance > 0 && d.status !== "cancelled" ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{d.kind === "invoice" ? inr(d.balance) : "—"}</td>
+              <td className={`num ${compact ? "pr-4" : "px-5"} py-3 text-right ${d.kind === "invoice" && d.balance > 0 && d.status !== "cancelled" ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{d.kind === "invoice" ? inr(d.balance) : "—"}</td>
             </tr>
           ))}
         </tbody>
