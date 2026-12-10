@@ -2,9 +2,12 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 
 import App from './App';
 import { ErrorBoundary } from '@/components/error-boundary';
+import { registerWebMcpTools } from '@/lib/webmcp';
 import { LandingBootstrap } from '@/seo/landing-bootstrap';
 
 import './index.css';
+
+registerWebMcpTools();
 
 const root = document.getElementById('root')!;
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');

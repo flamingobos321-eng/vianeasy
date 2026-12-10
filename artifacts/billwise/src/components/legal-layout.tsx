@@ -9,6 +9,7 @@ type LegalLink = {
 };
 
 const legalLinks: LegalLink[] = [
+  { href: "/about", label: "About" },
   { href: "/privacy-policy", label: "Privacy Policy" },
   { href: "/terms-of-service", label: "Terms of Service" },
   { href: "/cancellation-refund-policy", label: "Cancellation & Refund Policy" },
@@ -37,11 +38,13 @@ export function LegalLayout({
   introduction,
   children,
   date,
+  eyebrow = "VianEasy · Legal information",
 }: {
   title: string;
   introduction: string;
   children: ReactNode;
   date: string;
+  eyebrow?: string;
 }) {
   return (
     <div className="min-h-[100dvh] bg-background text-foreground">
@@ -71,7 +74,7 @@ export function LegalLayout({
           className="mx-auto max-w-3xl overflow-hidden rounded-xl border border-border bg-card shadow-[0_2px_12px_-8px_hsl(213_40%_20%_/_0.18)]"
         >
           <header className="border-b border-border bg-[hsl(203_55%_97%)] px-6 py-8 sm:px-10 sm:py-10">
-            <p className="eyebrow mb-3">VianEasy · Legal information</p>
+            <p className="eyebrow mb-3">{eyebrow}</p>
             <h1 id="legal-page-title" data-testid="heading-legal-title" className="font-display text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-[2.5rem]">
               {title}
             </h1>

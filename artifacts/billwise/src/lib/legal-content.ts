@@ -2,6 +2,8 @@ export { SUBSCRIPTION_SELLER } from "@workspace/api-zod/subscription-billing";
 
 export const OPERATOR = "VIAN TECHNOVATIONS LLP";
 export const CONTACT_EMAIL = "hello@viantechnovations.com";
+export const CONTACT_PHONE = "+91 94239 05540";
+export const CONTACT_PHONE_HREF = "tel:+919423905540";
 export const CONTACT_ADDRESS = "A-1103, Aksha Ambar, Moshi-Alandi Road, Dudulgaon, Pimpri-Chinchwad, Pune 413105";
 // Publication date of this policy edition; never derive it from a visitor's clock.
 export const LEGAL_DATE = "7 December 2026";
@@ -178,6 +180,26 @@ export const legalPages: LegalPageContent[] = [
       ] },
       { heading: "Questions about an invoice you received", paragraphs: [
         "Contact the business named as the seller on the invoice for goods, services, tax corrections, actual payments or refunds. VianEasy supplies billing software; it is not the seller and does not process those customer payments. The current VianEasy plan is free, with 10 invoices and 10 quotations per calendar month; paid checkout is unavailable.",
+      ] },
+    ],
+  },
+  {
+    path: "/about",
+    title: "About VianEasy",
+    description: "Learn about VianEasy and VIAN TECHNOVATIONS LLP — practical GST billing, quotation and payment-tracking software for Indian small businesses.",
+    introduction: "VianEasy is GST billing and record-keeping software built for Indian small businesses by VIAN TECHNOVATIONS LLP in Pune, Maharashtra.",
+    sections: [
+      { heading: "Why we built VianEasy", paragraphs: [
+        "Small traders, service providers and growing businesses often spend too much time wrestling with spreadsheets or bloated accounting suites just to issue clean GST invoices and track who has paid. VianEasy keeps day-to-day billing fast, readable and accurate.",
+        "Save your products, HSN/SAC codes and customers once, then raise Tax Invoices, Bills of Supply, No GST documents, quotations and GST credit notes in under a minute.",
+      ] },
+      { heading: "What VianEasy focuses on", paragraphs: [
+        "VianEasy focuses on practical day-to-day billing: automatic intra-state (CGST + SGST) and inter-state (IGST) tax calculations, partial and full payment receipts, customer statements, collections tracking, printable/PDF documents and monthly GST review CSV exports.",
+        "VianEasy is billing and record-keeping software. It does not file GST returns directly, register e-invoices with the Invoice Registration Portal (IRP) or generate e-way bills.",
+      ] },
+      { heading: "Transparent plans", paragraphs: [
+        "Every business can start on the Free plan with up to 10 invoices and 10 quotations per business per calendar month. Newly created business workspaces also receive a one-time 7-day Pro trial with no card required and no automatic billing.",
+        "Standard Pro pricing is ₹199/month or ₹1,999/year (+ 18% GST), with a first-year Founding Member Offer at ₹149/month or ₹1,499/year (+ 18% GST) when paid checkout opens.",
       ] },
     ],
   },

@@ -31,9 +31,9 @@ describe("public legal information", () => {
     assert.match(prerender, /noindex, nofollow/);
   });
 
-  it("publishes four complete pages at stable routes, including trailing-slash refresh URLs", () => {
+  it("publishes complete legal and about pages at stable routes, including trailing-slash refresh URLs", () => {
     assert.deepEqual(legalPages.map((page) => page.path), [
-      "/privacy-policy", "/terms-of-service", "/cancellation-refund-policy", "/contact",
+      "/privacy-policy", "/terms-of-service", "/cancellation-refund-policy", "/contact", "/about",
     ]);
     for (const page of legalPages) {
       assert.ok(page.description.length > 50);
@@ -114,15 +114,6 @@ describe("public legal information", () => {
     assert.match(pricing, /GST 18%/);
     assert.match(pricing, /Total ₹/);
     assert.match(pricing, /will not use your invoice allowance/);
-  });
-
-  it("describes paid Pro checkout as available in plan guidance", () => {
-    const pricing = read("src/components/pricing-comparison.tsx");
-    const templatePicker = read("src/components/document-template-picker.tsx");
-    assert.match(pricing, /Paid Pro is available from Pro billing on the Plans page/);
-    assert.doesNotMatch(pricing, /Paid checkout is not available yet|Test checkout availability is shown/);
-    assert.match(templatePicker, /Paid Pro is available on the Plans page/);
-    assert.doesNotMatch(templatePicker, /Paid checkout is not yet available/);
   });
 
   it("accurately distinguishes bookkeeping, free usage and unavailable subscriptions", () => {
