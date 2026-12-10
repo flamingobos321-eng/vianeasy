@@ -26,7 +26,7 @@ export function DocumentPaper({ doc, business, customer }: { doc: Document; busi
       {doc.status === "paid" && (
         <div className="stamp pointer-events-none absolute right-10 top-24 rounded px-4 py-1 font-display text-2xl font-bold uppercase text-[hsl(160_45%_30%)]/70">Paid</div>
       )}
-      <div data-document-header data-document-section className="grid gap-6 p-6 sm:grid-cols-2 sm:p-10 print:grid-cols-2 print:gap-3 print:px-6 print:py-4">
+      <div data-document-header data-document-section className="grid gap-5 p-4 sm:grid-cols-2 sm:gap-6 sm:p-10 print:grid-cols-2 print:gap-3 print:px-6 print:py-4">
         <div>
           {business?.logoUrl && <img src={`${basePath}${business.logoUrl}`} alt={`${business.name} logo`} className="mb-4 max-h-20 max-w-[220px] object-contain object-left print:mb-2 print:max-h-14" loading="eager" data-testid="image-document-business-logo" />}
           <div data-business-name className="font-display text-2xl font-semibold print:text-xl">{business?.name ?? "—"}</div>
@@ -50,7 +50,7 @@ export function DocumentPaper({ doc, business, customer }: { doc: Document; busi
           <div className="mt-2 sm:flex sm:justify-end print:mt-1 print:flex print:justify-end"><StatusPill status={doc.status} /></div>
         </div>
       </div>
-      <div className="mx-6 rounded-md border border-dashed bg-background/60 p-4 sm:mx-10 print:mx-6 print:p-3">
+      <div className="mx-4 rounded-md border border-dashed bg-background/60 p-3.5 sm:mx-10 sm:p-4 print:mx-6 print:p-3">
         <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Billed to</div>
         <div className="mt-1 font-semibold print:text-sm">{customer?.name ?? doc.customerName}</div>
         {customer?.address && <div className="whitespace-pre-line text-sm text-muted-foreground print:text-xs">{customer.address}</div>}
@@ -64,7 +64,7 @@ export function DocumentPaper({ doc, business, customer }: { doc: Document; busi
         <p className="mt-1 text-xs text-muted-foreground">{doc.deliveryStateCode} · {stateName(doc.deliveryStateCode)}</p>
       </div>}
       <DocumentItems doc={doc} />
-      <div data-document-section className="grid gap-6 p-6 sm:grid-cols-[1fr_300px] sm:p-10 print:grid-cols-[1fr_260px] print:gap-4 print:px-6 print:py-4">
+      <div data-document-section className="grid gap-5 p-4 sm:grid-cols-[1fr_300px] sm:gap-6 sm:p-10 print:grid-cols-[1fr_260px] print:gap-4 print:px-6 print:py-4">
         <div className="space-y-3 text-sm">
           <CompanyBankDetails business={business} />
           <div className="text-xs text-muted-foreground">{doc.taxType === "same_state" ? `CGST + ${doc.stateTaxLabel ?? "SGST"}` : TAX_LABEL[doc.taxType]} · rates {doc.inclusive ? "inclusive" : "exclusive"} of GST</div>

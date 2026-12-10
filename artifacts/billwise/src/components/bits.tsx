@@ -66,10 +66,10 @@ export function StatusPill({ status, className }: { status: string; className?: 
 
 export function PageHeader({ eyebrow, title, children }: { eyebrow?: string; title: ReactNode; children?: ReactNode }) {
   return (
-    <div className="mb-7 flex flex-col gap-4 md:flex-row md:items-end md:justify-between rise">
+    <div className="mb-5 flex flex-col gap-3 md:mb-7 md:flex-row md:items-end md:justify-between rise">
       <div>
-        {eyebrow && <div className="mb-1.5 text-[13px] font-medium text-muted-foreground">{eyebrow}</div>}
-        <h1 className="font-display text-[28px] font-semibold leading-tight md:text-[32px]">{title}</h1>
+        {eyebrow && <div className="mb-1 text-xs font-medium text-muted-foreground md:mb-1.5 md:text-[13px]">{eyebrow}</div>}
+        <h1 className="font-display text-2xl font-semibold leading-tight md:text-[32px]">{title}</h1>
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
@@ -80,8 +80,8 @@ export function Panel({ className, children, title, action }: { className?: stri
   return (
     <section className={cn("surface overflow-hidden", className)}>
       {title && (
-        <header className="flex items-center justify-between gap-3 border-b px-5 py-3.5">
-          <h2 className="text-[15px] font-semibold tracking-tight text-foreground">{title}</h2>
+        <header className="flex items-center justify-between gap-3 border-b px-4 py-3 md:px-5 md:py-3.5">
+          <h2 className="text-[14.5px] font-semibold tracking-tight text-foreground md:text-[15px]">{title}</h2>
           {action}
         </header>
       )}
@@ -92,12 +92,13 @@ export function Panel({ className, children, title, action }: { className?: stri
 
 export function Stat({ label, value, tone, hint }: { label: string; value: string; tone?: "accent" | "good" | "warn"; hint?: string }) {
   return (
-    <div className="surface relative p-5 transition-transform duration-200 hover:-translate-y-0.5">
-      <div className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
-        <span className={cn("h-2 w-2 rounded-full bg-[hsl(214_15%_75%)]", tone === "accent" && "bg-primary", tone === "good" && "bg-[hsl(160_55%_38%)]", tone === "warn" && "bg-[hsl(28_85%_52%)]")} />{label}
+    <div className="surface relative p-3.5 transition-transform duration-200 sm:p-5 md:hover:-translate-y-0.5">
+      <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground sm:gap-2 sm:text-[13px]">
+        <span className={cn("h-2 w-2 shrink-0 rounded-full bg-[hsl(214_15%_75%)]", tone === "accent" && "bg-primary", tone === "good" && "bg-[hsl(160_55%_38%)]", tone === "warn" && "bg-[hsl(28_85%_52%)]")} />
+        <span className="truncate">{label}</span>
       </div>
-      <div data-testid={`stat-${label.toLowerCase().replace(/\s+/g, "-")}`} className={cn("num mt-2 text-[26px] font-semibold tracking-tight text-foreground", tone === "accent" && "text-[hsl(206_88%_19%)]", tone === "warn" && "text-[hsl(20_75%_38%)]")}>{value}</div>
-      {hint && <div className="mt-1 text-xs text-muted-foreground">{hint}</div>}
+      <div data-testid={`stat-${label.toLowerCase().replace(/\s+/g, "-")}`} className={cn("num mt-1.5 truncate text-xl font-semibold tracking-tight text-foreground sm:mt-2 sm:text-[26px]", tone === "accent" && "text-[hsl(206_88%_19%)]", tone === "warn" && "text-[hsl(20_75%_38%)]")}>{value}</div>
+      {hint && <div className="mt-1 line-clamp-2 text-[11px] leading-snug text-muted-foreground sm:text-xs">{hint}</div>}
     </div>
   );
 }

@@ -39,7 +39,7 @@ export default function PlansPage() {
         <Panel className="mt-5"><ErrorState message={errMsg(sub.error)} onRetry={() => sub.refetch()} /></Panel>
       ) : (
         <>
-          <section className="mx-auto max-w-6xl px-5 pt-3" aria-label="Current plan status">
+          <section className="mx-auto max-w-6xl px-0 pt-2 sm:px-2 sm:pt-3" aria-label="Current plan status">
             <div className="flex flex-col gap-4 rounded-xl border border-[hsl(211_34%_83%)] bg-[hsl(210_50%_97%)] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <div className="flex items-start gap-3">
                 <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[hsl(211_56%_90%)] text-[hsl(211_67%_35%)]">
@@ -71,7 +71,7 @@ export default function PlansPage() {
             </div>
           </section>
 
-          <section className="mx-auto max-w-6xl px-5 pt-6" aria-labelledby="usage-heading">
+          <section className="mx-auto max-w-6xl px-0 pt-6 sm:px-2" aria-labelledby="usage-heading">
             <div className="mb-3 flex items-end justify-between gap-3">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[.16em] text-primary">Your month at a glance</p>

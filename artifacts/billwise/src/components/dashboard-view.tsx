@@ -11,17 +11,17 @@ export function DashboardView({ dash, activity, demo }: { dash: Dashboard; activ
   const collectedPct = dash.totalInvoiced > 0 ? (dash.collected / dash.totalInvoiced) * 100 : 0;
   const maxMonthly = Math.max(1, ...dash.monthly.map((m) => Math.max(m.invoiced, m.collected)));
   return (
-    <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 rise">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4 rise">
         <Stat label="Outstanding" value={inr(dash.outstanding)} tone="accent" hint={`${dash.topDebtors.length} customer${dash.topDebtors.length === 1 ? "" : "s"} owe you`} />
         <Stat label="Overdue" value={inr(dash.overdue)} tone="warn" hint="Past due date" />
         <Stat label="Collected" value={inr(dash.collected)} tone="good" hint={`${collectedPct.toFixed(1)}% of invoiced`} />
         <Stat label="Invoiced" value={inr(dash.totalInvoiced)} hint={`${dash.invoiceCount} invoices · ${dash.quotationCount} quotes · ${dash.customerCount} customers`} />
       </div>
 
-      <div className="surface flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-6 rise" style={{ animationDelay: ".05s" }}>
+      <div className="surface flex flex-col gap-2.5 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-6 sm:px-5 sm:py-4 rise" style={{ animationDelay: ".05s" }}>
         <div className="shrink-0 text-[13px] font-medium text-muted-foreground">Collection progress</div>
-        <div className="h-2 flex-1 overflow-hidden rounded-full bg-secondary">
+        <div className="h-2 w-full overflow-hidden rounded-full bg-secondary sm:flex-1">
           <div className="h-full rounded-full bg-gradient-to-r from-[hsl(203_95%_33%)] to-[hsl(191_80%_55%)] transition-all duration-700" style={{ width: `${Math.min(100, collectedPct)}%` }} />
         </div>
         <div className="num shrink-0 text-sm font-semibold">{collectedPct.toFixed(1)}%<span className="ml-1.5 font-normal text-muted-foreground">collected</span></div>
@@ -71,13 +71,13 @@ export function DashboardView({ dash, activity, demo }: { dash: Dashboard; activ
           {dash.monthly.length === 0 ? <p className="p-6 text-sm text-muted-foreground">Monthly totals appear once you start billing.</p> : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead><tr className="border-b bg-muted/60 text-left text-[11px] uppercase tracking-[0.06em] text-muted-foreground"><th className="px-5 py-2.5 font-semibold">Month</th><th className="py-2.5 text-right font-semibold">Invoiced</th><th className="py-2.5 text-right font-semibold">Collected</th><th className="hidden w-44 px-5 py-2.5 sm:table-cell" /></tr></thead>
+                <thead><tr className="border-b bg-muted/60 text-left text-[11px] uppercase tracking-[0.06em] text-muted-foreground"><th className="px-3.5 py-2.5 font-semibold sm:px-5">Month</th><th className="px-2 py-2.5 text-right font-semibold sm:px-0">Invoiced</th><th className="px-3.5 py-2.5 text-right font-semibold sm:px-0">Collected</th><th className="hidden w-44 px-5 py-2.5 sm:table-cell" /></tr></thead>
                 <tbody>
                   {dash.monthly.map((m) => (
                     <tr key={m.month} className="border-b border-border/70 last:border-0">
-                      <td className="px-5 py-3 font-medium">{fmtMonth(m.month)}</td>
-                      <td className="num py-3 text-right">{inr0(m.invoiced)}</td>
-                      <td className="num py-3 text-right">{inr0(m.collected)}</td>
+                      <td className="px-3.5 py-3 font-medium sm:px-5">{fmtMonth(m.month)}</td>
+                      <td className="num px-2 py-3 text-right sm:px-0">{inr0(m.invoiced)}</td>
+                      <td className="num px-3.5 py-3 text-right sm:px-0">{inr0(m.collected)}</td>
                       <td className="hidden px-5 py-3 sm:table-cell">
                         <div className="space-y-1">
                           <div className="h-1.5 rounded-full bg-[hsl(206_88%_19%)]/80" style={{ width: `${(m.invoiced / maxMonthly) * 100}%` }} />

@@ -69,41 +69,83 @@ export default function ProductsPage() {
                 {!search && <Button onClick={createNew}><Plus className="h-4 w-4" />Add your first item</Button>}
               </EmptyState>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[820px] text-sm [&_th]:px-3 [&_td]:px-3">
-                  <thead><tr className="border-b text-left text-[11px] uppercase tracking-[0.12em] text-muted-foreground [&_th]:whitespace-nowrap">
-                    <th className="py-2.5 pl-5">Name</th><th className="py-2.5">Type</th><th className="py-2.5">HSN / SAC</th><th className="py-2.5">Unit</th><th className="py-2.5 text-right">Default rate</th><th className="py-2.5">Tax preference</th><th className="py-2.5 text-right">Intra / Inter GST</th><th className="py-2.5 pr-5" />
-                  </tr></thead>
-                  <tbody>
-                    {list.data!.map((product) => (
-                      <tr key={product.id} className="border-b border-dashed last:border-0 hover:bg-secondary/50" data-testid={`row-product-${product.id}`}>
-                        <td className="py-3 pl-5">
-                          <div className="font-medium">{product.name}</div>
-                          {product.archived && <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground"><Archive className="h-3 w-3" />Archived</span>}
-                        </td>
-                        <td className="py-3 capitalize text-muted-foreground">{product.kind}</td>
-                        <td className="num py-3 text-muted-foreground">{product.hsn || "—"}</td>
-                        <td className="py-3 text-muted-foreground">{product.unit || "—"}</td>
-                        <td className="num py-3 text-right">{inr(product.rate)}</td>
-                        <td className="py-3 text-muted-foreground">{productTaxPreferenceLabel(product.taxPreference)}</td>
-                        <td className="num py-3 text-right">{product.intraGstRate ?? product.gstRate}% / {product.interGstRate ?? product.gstRate}%</td>
-                        <td className="py-3 pr-5 text-right">
-                          <div className="flex justify-end gap-1">
-                            <Button size="sm" variant="ghost" onClick={() => { setEditing(product); setOpen(true); }} data-testid={`button-edit-product-${product.id}`}>Edit</Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              disabled={archive.isPending}
-                              onClick={() => setArchived(product, !product.archived)}
-                              data-testid={`${product.archived ? "button-restore" : "button-archive"}-product-${product.id}`}
-                            >{product.archived ? "Restore" : "Archive"}</Button>
+              <>
+                <ul className="divide-y divide-border/70 md:hidden">
+                  {list.data!.map((product) => (
+                    <li key={product.id} className="px-4 py-3.5" data-testid={`card-product-${product.id}`}>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-semibold text-foreground">{product.name}</span>
+                            {product.archived && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                                <Archive className="h-3 w-3" />Archived
+                              </span>
+                            )}
                           </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                          <div className="mt-0.5 text-xs text-muted-foreground capitalize">
+                            {[product.kind, product.hsn ? `HSN/SAC ${product.hsn}` : null, product.unit].filter(Boolean).join(" · ")}
+                          </div>
+                        </div>
+                        <div className="num shrink-0 text-right">
+                          <div className="text-sm font-semibold text-foreground">{inr(product.rate)}</div>
+                          <div className="text-[11px] text-muted-foreground">
+                            {product.intraGstRate ?? product.gstRate}% / {product.interGstRate ?? product.gstRate}% GST
+                          </div>
+                        </div>
+                      </div>
+                      <div className="mt-2.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                        <span>{productTaxPreferenceLabel(product.taxPreference)}</span>
+                        <div className="flex items-center gap-1.5">
+                          <Button size="sm" variant="outline" className="h-7 px-2.5 text-xs" onClick={() => { setEditing(product); setOpen(true); }}>Edit</Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 px-2.5 text-xs"
+                            disabled={archive.isPending}
+                            onClick={() => setArchived(product, !product.archived)}
+                          >{product.archived ? "Restore" : "Archive"}</Button>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <div className="hidden overflow-x-auto md:block">
+                  <table className="w-full min-w-[820px] text-sm [&_th]:px-3 [&_td]:px-3">
+                    <thead><tr className="border-b text-left text-[11px] uppercase tracking-[0.12em] text-muted-foreground [&_th]:whitespace-nowrap">
+                      <th className="py-2.5 pl-5">Name</th><th className="py-2.5">Type</th><th className="py-2.5">HSN / SAC</th><th className="py-2.5">Unit</th><th className="py-2.5 text-right">Default rate</th><th className="py-2.5">Tax preference</th><th className="py-2.5 text-right">Intra / Inter GST</th><th className="py-2.5 pr-5" />
+                    </tr></thead>
+                    <tbody>
+                      {list.data!.map((product) => (
+                        <tr key={product.id} className="border-b border-dashed last:border-0 hover:bg-secondary/50" data-testid={`row-product-${product.id}`}>
+                          <td className="py-3 pl-5">
+                            <div className="font-medium">{product.name}</div>
+                            {product.archived && <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground"><Archive className="h-3 w-3" />Archived</span>}
+                          </td>
+                          <td className="py-3 capitalize text-muted-foreground">{product.kind}</td>
+                          <td className="num py-3 text-muted-foreground">{product.hsn || "—"}</td>
+                          <td className="py-3 text-muted-foreground">{product.unit || "—"}</td>
+                          <td className="num py-3 text-right">{inr(product.rate)}</td>
+                          <td className="py-3 text-muted-foreground">{productTaxPreferenceLabel(product.taxPreference)}</td>
+                          <td className="num py-3 text-right">{product.intraGstRate ?? product.gstRate}% / {product.interGstRate ?? product.gstRate}%</td>
+                          <td className="py-3 pr-5 text-right">
+                            <div className="flex justify-end gap-1">
+                              <Button size="sm" variant="ghost" onClick={() => { setEditing(product); setOpen(true); }} data-testid={`button-edit-product-${product.id}`}>Edit</Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                disabled={archive.isPending}
+                                onClick={() => setArchived(product, !product.archived)}
+                                data-testid={`${product.archived ? "button-restore" : "button-archive"}-product-${product.id}`}
+                              >{product.archived ? "Restore" : "Archive"}</Button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
       </Panel>
       <ProductDialog open={open} onOpenChange={setOpen} product={editing} />

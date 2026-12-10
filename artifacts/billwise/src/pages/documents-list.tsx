@@ -43,10 +43,10 @@ export default function DocumentsList({ kind }: { kind: ListDocumentsKind }) {
             <Search className="h-4 w-4 text-muted-foreground" />
             <Input data-testid="input-search-documents" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search number or customer" className="border-0 bg-transparent shadow-none focus-visible:ring-0" />
           </div>
-          <div className="flex gap-1 overflow-x-auto">
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
             {FILTERS[kind].map((s) => (
               <button key={s} onClick={() => setStatus(s)} data-testid={`filter-${s}`}
-                className={cn("whitespace-nowrap rounded-full border px-3 py-1 text-xs transition-colors", status === s ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-secondary")}>
+                className={cn("whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors", status === s ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-secondary")}>
                 {s === "all" ? "All" : STATUS_LABEL[s]}
               </button>
             ))}
@@ -61,7 +61,7 @@ export default function DocumentsList({ kind }: { kind: ListDocumentsKind }) {
           ) : (
             <>
               <DocTable docs={docs} />
-              <div className="num flex justify-end gap-6 border-t bg-secondary/40 px-5 py-2.5 text-xs">
+              <div className="num flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t bg-secondary/40 px-4 py-2.5 text-xs sm:justify-end sm:gap-6 sm:px-5">
                 <span>{docs.length} shown</span><span>Total {inr(sum)}</span>{isInv && <span className="font-semibold text-accent">Balance {inr(bal)}</span>}
               </div>
             </>

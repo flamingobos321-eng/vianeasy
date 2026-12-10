@@ -48,7 +48,7 @@ export default function ReportsPage() {
         <TabsContent value="overview">
           {rep.isLoading ? <Panel><LoadingRows rows={6} /></Panel> : rep.isError || !r ? <Panel><ErrorState message={errMsg(rep.error)} onRetry={() => rep.refetch()} /></Panel> : (
             <div className="space-y-6">
-              <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
                 <Stat label="Invoiced" value={inr(r.invoiced)} />
                 <Stat label="Taxable" value={inr(r.taxable)} />
                 <Stat label="GST charged" value={inr(r.tax)} />
@@ -59,19 +59,21 @@ export default function ReportsPage() {
               <p className="text-xs text-muted-foreground">Invoiced, taxable value, and GST charged are net of active credit notes dated in this month. GST charged excludes reverse-charge tax payable directly by recipients.</p>
               <Panel title="Monthly summary">
                 {r.monthly.length === 0 ? <p className="p-5 text-sm text-muted-foreground">No history yet.</p> : (
-                  <table className="w-full text-sm">
-                    <thead><tr className="border-b text-left text-[11px] uppercase tracking-[0.12em] text-muted-foreground"><th className="px-5 py-2">Month</th><th className="py-2 text-right">Invoiced</th><th className="py-2 text-right">Collected</th><th className="px-5 py-2 text-right">Collection rate</th></tr></thead>
-                    <tbody>
-                      {r.monthly.map((m) => (
-                        <tr key={m.month} className={`border-b border-dashed last:border-0 ${m.month === month ? "bg-secondary/60" : ""}`}>
-                          <td className="px-5 py-2.5"><button className="hover:text-accent" onClick={() => setMonth(m.month)} data-testid={`button-select-month-${m.month}`}>{fmtMonth(m.month)}</button></td>
-                          <td className="num py-2.5 text-right">{inr(m.invoiced)}</td>
-                          <td className="num py-2.5 text-right">{inr(m.collected)}</td>
-                          <td className="num px-5 py-2.5 text-right">{m.invoiced > 0 ? `${((m.collected / m.invoiced) * 100).toFixed(1)}%` : "—"}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[420px] text-sm">
+                      <thead><tr className="border-b text-left text-[11px] uppercase tracking-[0.12em] text-muted-foreground"><th className="px-3.5 py-2 sm:px-5">Month</th><th className="px-2 py-2 text-right sm:px-0">Invoiced</th><th className="px-2 py-2 text-right sm:px-0">Collected</th><th className="px-3.5 py-2 text-right sm:px-5">Rate</th></tr></thead>
+                      <tbody>
+                        {r.monthly.map((m) => (
+                          <tr key={m.month} className={`border-b border-dashed last:border-0 ${m.month === month ? "bg-secondary/60" : ""}`}>
+                            <td className="px-3.5 py-2.5 sm:px-5"><button className="hover:text-accent" onClick={() => setMonth(m.month)} data-testid={`button-select-month-${m.month}`}>{fmtMonth(m.month)}</button></td>
+                            <td className="num px-2 py-2.5 text-right sm:px-0">{inr(m.invoiced)}</td>
+                            <td className="num px-2 py-2.5 text-right sm:px-0">{inr(m.collected)}</td>
+                            <td className="num px-3.5 py-2.5 text-right sm:px-5">{m.invoiced > 0 ? `${((m.collected / m.invoiced) * 100).toFixed(1)}%` : "—"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 )}
               </Panel>
               <Panel title={`Documents in ${fmtMonth(month)}`}>

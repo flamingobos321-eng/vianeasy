@@ -142,10 +142,10 @@ const clerkAppearance = {
     borderRadius: "0.375rem",
   },
   elements: {
-    rootBox: "w-full flex justify-center",
-    cardBox: "bg-card rounded-xl w-[440px] max-w-full overflow-hidden border border-border shadow-xl",
-    card: "!shadow-none !border-0 !bg-transparent !rounded-none",
-    footer: "!shadow-none !border-0 !bg-transparent !rounded-none",
+    rootBox: "w-full max-w-[440px] mx-auto flex justify-center",
+    cardBox: "bg-card rounded-xl w-full max-w-full overflow-hidden border border-border shadow-xl",
+    card: "!shadow-none !border-0 !bg-transparent !rounded-none w-full",
+    footer: "!shadow-none !border-0 !bg-transparent !rounded-none w-full",
     headerTitle: "font-sans text-2xl font-semibold text-foreground",
     headerSubtitle: "text-muted-foreground",
     socialButtonsBlockButtonText: "text-foreground font-medium",
@@ -172,7 +172,7 @@ const clerkAppearance = {
 
 function AuthFrame({ children }: { children: ReactNode }) {
   return (
-    <div className="paper-grain grid min-h-[100dvh] bg-background lg:grid-cols-[1fr_1.1fr]">
+    <div className="paper-grain grid min-h-[100dvh] w-full overflow-x-clip bg-background lg:grid-cols-[1fr_1.1fr]">
       <aside className="hidden flex-col justify-between bg-sidebar p-10 text-sidebar-foreground lg:flex">
         <Logo light />
         <div>
@@ -181,9 +181,9 @@ function AuthFrame({ children }: { children: ReactNode }) {
         </div>
         <span className="text-xs text-sidebar-foreground/50">Free for 10 invoices and 10 quotations a month.</span>
       </aside>
-      <div className="flex flex-col items-center justify-center gap-6 px-4 py-10">
+      <div className="flex min-w-0 w-full flex-col items-center justify-center gap-6 px-4 py-8 sm:py-10">
         {children}
-        <footer className="max-w-md text-center text-xs text-muted-foreground">
+        <footer className="w-full max-w-md px-2 text-center text-xs text-muted-foreground">
           <LegalLinks className="justify-center" />
           <p className="mt-3">VianEasy is operated by {OPERATOR}.</p>
         </footer>
