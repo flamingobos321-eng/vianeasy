@@ -15,7 +15,7 @@ import type { ProCheckout, ProPurchase } from "@workspace/api-client-react";
 import { PRO_PRICING } from "@workspace/api-zod/plans";
 import { SUBSCRIPTION_TAX } from "@workspace/api-zod/subscription-billing";
 import { AlertTriangle, ArrowUpRight, Check, Clock3, CreditCard, RefreshCw, ShieldCheck } from "lucide-react";
-import { STATES, fmtDate, inr, stateName } from "@/lib/format";
+import { STATES, fmtDate, inr } from "@/lib/format";
 import { runCashfreeCheckout, type CashfreeCheckout } from "@/lib/cashfree-checkout";
 import { cashfreeCheckoutStatusCopy } from "@/lib/cashfree-status-copy";
 
@@ -89,7 +89,7 @@ function PurchaseRow({ purchase }: { purchase: ProPurchase }) {
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
           Placed {fmtDate(purchase.createdAt)}
-          {` · ${purchase.provider === "cashfree" ? "Cashfree" : "Razorpay"} · ${purchase.mode}`}
+          {` · ${purchase.provider === "cashfree" ? "Cashfree" : "Razorpay"}${purchase.mode === "sandbox" ? " · test mode" : ""}`}
           {purchase.serviceStart ? ` · Access from ${fmtDate(purchase.serviceStart)}` : ""}
           {purchase.serviceEnd ? ` to ${fmtDate(purchase.serviceEnd)}` : ""}
         </p>
@@ -153,16 +153,17 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
   const [reconciling, setReconciling] = useState(false);
   const [cancelledBusy, setCancelledBusy] = useState(false);
   const data = billing.data;
+  const showModeBanner = !data || data.mode !== "production" || !data.checkoutAvailable;
   const checkoutNotice = data
     ? cashfreeCheckoutStatusCopy(data.mode, data.checkoutAvailable)
     : billing.isError
       ? {
-          title: "CHECKOUT STATUS UNAVAILABLE",
-          message: "Billing status could not be loaded. Refresh before trying to pay.",
+          title: "Billing status unavailable",
+          message: "Could not load your billing status. Refresh before trying to pay.",
         }
       : {
-          title: "CHECKING CHECKOUT STATUS",
-          message: "Checking Cashfree mode and checkout readiness.",
+          title: "Checking billing status",
+          message: "Loading your subscription and checkout options.",
         };
   const purchases = data?.purchases ?? [];
   const pricingTier = data?.pricingTier ?? "founding";
@@ -258,10 +259,10 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
         await invalidateBilling();
         await billing.refetch();
       });
-      if (result?.error) setError("Cashfree reported a checkout problem. Billing was rechecked with the server; retry the same order if it remains unpaid.");
-      else setNotice("Checkout closed. Billing was rechecked with Cashfree; only server-confirmed payment grants Pro access.");
+      if (result?.error) setError("The payment could not be completed. We rechecked your status — you can retry the same order if it remains unpaid.");
+      else setNotice("Checkout closed and your payment status has been refreshed.");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Checkout could not be started. Retry the same request; no second purchase will be created.");
+      setError(cause instanceof Error ? cause.message : "Checkout could not be started. Retry the same request; no duplicate order will be created.");
     } finally {
       setCheckoutBusy(false);
     }
@@ -275,9 +276,9 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
       await reconcile.mutateAsync();
       await invalidateBilling();
       await billing.refetch();
-      setNotice("Billing status checked with VianEasy. Purchase history below reflects the latest server status.");
+      setNotice("Payment status refreshed. Your purchase history reflects the latest confirmed status.");
     } catch (cause) {
-      setError(`${cause instanceof Error ? cause.message : "Billing could not be reconciled."} The server remains the source of truth; retry when online.`);
+      setError(`${cause instanceof Error ? cause.message : "Could not refresh billing status."} Please try again shortly.`);
     } finally {
       setReconciling(false);
     }
@@ -317,10 +318,12 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
         </button>
       </div>
 
-      <div className="mb-4 flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-950 sm:flex-row sm:items-center" role="status" data-testid="notice-test-mode">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-amber-200/70"><AlertTriangle className="h-5 w-5" aria-hidden="true" /></span>
-        <div><p className="text-sm font-bold tracking-wide">{checkoutNotice.title}</p><p className="text-xs leading-relaxed">{checkoutNotice.message}</p></div>
-      </div>
+      {showModeBanner && (
+        <div className="mb-4 flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-950 sm:flex-row sm:items-center" role="status" data-testid="notice-test-mode">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-amber-200/70"><AlertTriangle className="h-5 w-5" aria-hidden="true" /></span>
+          <div><p className="text-sm font-bold tracking-wide">{checkoutNotice.title}</p><p className="text-xs leading-relaxed">{checkoutNotice.message}</p></div>
+        </div>
+      )}
 
       {billing.isLoading ? (
         <div className="grid gap-3 rounded-xl border border-border bg-card p-5 sm:grid-cols-2" aria-label="Loading Pro billing">
@@ -333,19 +336,19 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
           <button type="button" onClick={() => billing.refetch()} className="mt-3 rounded-md border border-rose-300 px-3 py-1.5 font-semibold" data-testid="button-retry-pro-status">Retry status</button>
         </div>
       ) : (
-        <>
-          <div className="grid gap-4 lg:grid-cols-[.85fr_1.15fr]">
+        <div className="grid items-start gap-4 lg:grid-cols-[.9fr_1.1fr]">
+          <div className="space-y-4">
             <article className="rounded-xl border border-border bg-card p-4 sm:p-5">
               <div className="flex items-center justify-between gap-3">
                 <div><p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Account status</p><p className="mt-1 text-lg font-semibold" data-testid="status-pro-billing">{statusText[status] ?? status}</p></div>
                 <span className={`rounded-full border px-2.5 py-1 text-xs font-bold ${statusTone[status] ?? statusTone.free}`}>{status.toUpperCase()}</span>
               </div>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                {status === "paid" || status === "cancelled" ? "Any unexpired paid access remains available through its service end date. Stopping renewal does not refund purchases or stop payments already processing." :
-                  status === "pending" ? "A payment is being resolved. Reopen the same order or recheck status; do not start a second purchase." :
-                    status === "failed" ? "The last payment did not complete. Confirm server status before starting another checkout." :
-                      status === "refunded" ? "A refund is recorded in purchase history. Existing business records remain safe." :
-                        "Purchases are one business and one owner. Pro changes only after server-side payment verification."}
+                {status === "paid" || status === "cancelled" ? "Your paid Pro access remains active through its end date. Cancelling manual renewal does not refund completed purchases." :
+                  status === "pending" ? "A payment is still being confirmed. Use Recheck status above or reopen the same order rather than starting a new one." :
+                    status === "failed" ? "Your last payment did not complete. Use Recheck status above if you already paid, or try again on the right." :
+                      status === "refunded" ? "A refund is recorded in your purchase history. All existing business records remain safe." :
+                        "Manual renewal only — no auto-debit. Pro activates immediately once your payment is confirmed."}
               </p>
               {data.cancelledAt && <p className="mt-2 text-xs text-muted-foreground">Renewal cancelled {fmtDate(data.cancelledAt)}.</p>}
               {(status === "paid" || status === "cancelled") && !data.cancelledAt && (
@@ -357,6 +360,22 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
             </article>
 
             <article className="rounded-xl border border-border bg-card p-4 sm:p-5">
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <div><h3 className="font-semibold">Purchase history</h3><p className="mt-1 text-xs text-muted-foreground">Completed and recent Pro subscription payments.</p></div>
+                <span className="text-xs text-muted-foreground">{purchases.length} {purchases.length === 1 ? "purchase" : "purchases"}</span>
+              </div>
+              {!purchases.length ? (
+                <div className="grid min-h-24 place-items-center rounded-lg border border-dashed border-border bg-secondary/25 p-4 text-center">
+                  <div><span className="mx-auto grid h-8 w-8 place-items-center rounded-full bg-secondary text-primary"><Check className="h-4 w-4" aria-hidden="true" /></span><p className="mt-2 text-sm font-medium">No Pro purchases yet</p><p className="mt-1 text-xs text-muted-foreground">Completed and pending subscription orders will appear here.</p></div>
+                </div>
+              ) : (
+                <ul className="mt-2" data-testid="list-pro-purchases">{purchases.map((purchase) => <PurchaseRow key={purchase.id} purchase={purchase} />)}</ul>
+              )}
+              {hasPaidAccess && <p className="mt-3 flex items-start gap-2 rounded-lg bg-emerald-50 p-3 text-xs leading-relaxed text-emerald-900"><Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />Your existing records remain available. If renewal is cancelled, Pro features continue until the current paid period ends.</p>}
+            </article>
+          </div>
+
+          <article className="rounded-xl border border-border bg-card p-4 sm:p-5">
               <div className="mb-4 flex items-start gap-3">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-secondary text-primary"><CreditCard className="h-4 w-4" aria-hidden="true" /></span>
                 <div><h3 className="font-semibold">Renew Pro when you need it</h3><p className="mt-1 text-xs leading-relaxed text-muted-foreground">One business · One owner · Same features on both terms. Manual renewal only; choosing a term today never turns on auto-debit.</p></div>
@@ -418,7 +437,7 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
               <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
                 <button type="button" onClick={runCheckout} disabled={!data.checkoutAvailable || !accepted || !buyer.name.trim() || !buyer.address.trim() || !buyer.stateCode || checkoutBusy || createCheckout.isPending || (!canStart && !canRetry)} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45" data-testid="button-buy-pro">
                   <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                  {checkoutBusy || createCheckout.isPending ? "Preparing secure checkout…" : canRetry ? "Retry / reopen this order" : data.mode === "production" ? "Continue to Cashfree Production" : "Continue to Cashfree Sandbox"}
+                  {checkoutBusy || createCheckout.isPending ? "Preparing secure checkout…" : canRetry ? "Retry payment" : data.mode === "production" ? "Continue to secure payment" : "Continue to test checkout"}
                 </button>
                 <span className="text-center text-[11px] text-muted-foreground sm:max-w-44 sm:text-left">
                   {hasPaidAccess ? "Switch at next paid period; no prorating." : "Existing business records remain safe."}
@@ -432,24 +451,7 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
                 }}>Clear saved checkout form</button>
               )}
             </article>
-          </div>
-
-          <article className="mt-4 rounded-xl border border-border bg-card p-4 sm:p-5">
-            <div className="mb-2 flex items-center justify-between gap-3">
-              <div><h3 className="font-semibold">Purchase history</h3><p className="mt-1 text-xs text-muted-foreground">Server-confirmed purchase states; paid access is never granted by the browser alone.</p></div>
-              <span className="text-xs text-muted-foreground">{purchases.length} {purchases.length === 1 ? "purchase" : "purchases"}</span>
-            </div>
-            {!purchases.length ? (
-              <div className="grid min-h-24 place-items-center rounded-lg border border-dashed border-border bg-secondary/25 p-4 text-center">
-                <div><span className="mx-auto grid h-8 w-8 place-items-center rounded-full bg-secondary text-primary"><Check className="h-4 w-4" aria-hidden="true" /></span><p className="mt-2 text-sm font-medium">No Pro purchases are recorded yet</p><p className="mt-1 text-xs text-muted-foreground">This history updates after checkout, reconciliation, or a later payment confirmation.</p></div>
-              </div>
-            ) : (
-              <ul className="mt-2" data-testid="list-pro-purchases">{purchases.map((purchase) => <PurchaseRow key={purchase.id} purchase={purchase} />)}</ul>
-            )}
-            {hasPaidAccess && <p className="mt-3 flex items-start gap-2 rounded-lg bg-emerald-50 p-3 text-xs leading-relaxed text-emerald-900"><Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />Your existing records remain available. If renewal is cancelled, Pro features continue until the paid service period ends; there is no prorated switch or automatic debit.</p>}
-            <p className="mt-3 text-[11px] text-muted-foreground">Place of supply: {buyer.stateCode ? stateName(buyer.stateCode) : "select a state above"} · Tax split is calculated from the domestic billing state.</p>
-          </article>
-        </>
+        </div>
       )}
     </section>
   );

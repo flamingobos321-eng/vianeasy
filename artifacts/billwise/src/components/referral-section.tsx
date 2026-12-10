@@ -153,7 +153,7 @@ export default function ReferralSection() {
             </ul>
             {!data.rules.monetaryCreditsLive && (
               <p className="rounded-md border bg-card px-3 py-2 text-[11px] text-foreground/80">
-                <strong>Tracking active · credits not live yet:</strong> Referrals are recorded now, and monetary discounts or renewal credits will only be issued once live paid checkout is enabled.
+                <strong>Referral tracking active:</strong> Your referrals are recorded now, and renewal credits will apply automatically once referral rewards launch.
               </p>
             )}
           </div>
