@@ -1,0 +1,31 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schemas/server-card/v1.json",
+  "name": "vianeasy",
+  "version": "1.0.0",
+  "description": "VianEasy — GST billing, invoicing, quotations, payment tracking, and monthly GST review reports for Indian small businesses.",
+  "serverInfo": {
+    "name": "VianEasy",
+    "version": "1.0.0"
+  },
+  "url": "https://vianeasy.com/",
+  "endpoint": "https://vianeasy.com/api",
+  "transport": {
+    "type": "streamable-http",
+    "url": "https://vianeasy.com/api"
+  },
+  "documentationUrl": "https://vianeasy.com/llms.txt",
+  "capabilities": {
+    "tools": false,
+    "resources": true,
+    "prompts": false
+  },
+  "authentication": {
+    "required": true,
+    "schemes": ["bearer", "cookie"]
+  },
+  "contact": {
+    "organization": "VIAN TECHNOVATIONS LLP",
+    "email": "hello@viantechnovations.com",
+    "url": "https://vianeasy.com/contact"
+  }
+}

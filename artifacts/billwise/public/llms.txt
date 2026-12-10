@@ -1,0 +1,23 @@
+# VianEasy
+
+> GST billing, invoicing, quotations, credit notes, payment tracking, and monthly GST review reports for Indian small businesses, operated by VIAN TECHNOVATIONS LLP.
+
+## Core Pages
+
+- [Home](https://vianeasy.com/): Overview of VianEasy GST billing software, pricing comparison, and read-only demo link.
+- [Free GST Billing Plan](https://vianeasy.com/free-gst-billing-software): Details of the monthly Free allowance (up to 10 invoices and 10 quotations per business per calendar month), trial terms, and record retention.
+- [GST Invoice Software](https://vianeasy.com/gst-invoice-software): How VianEasy handles saved customers, HSN/SAC items, CGST/SGST and IGST calculations, Bill of Supply, receipts, and customer balances.
+- [Read-only Live Demo](https://vianeasy.com/demo): Interactive fictional workspace to explore invoices, quotations, credit notes, products, customers, and GST reports without signing up.
+
+## Product Scope & Limitations
+
+- Free plan includes up to 10 invoices and 10 quotations per business per calendar month; cancelled documents and copies count toward the monthly allowance.
+- Newly created business workspaces receive a one-time 7-day Pro trial with no card required and no automatic billing.
+- VianEasy does not file GST returns, submit government filings, register e-invoices with the IRP, or generate e-way bills.
+
+## Policies & Contact
+
+- [Contact](https://vianeasy.com/contact): Support and legal enquiries via hello@viantechnovations.com.
+- [Privacy Policy](https://vianeasy.com/privacy-policy): How account, business, and customer records are handled.
+- [Terms of Service](https://vianeasy.com/terms-of-service): Terms governing use of VianEasy.
+- [Cancellation & Refund Policy](https://vianeasy.com/cancellation-refund-policy): Free plan position, Pro pricing terms, and refund eligibility.

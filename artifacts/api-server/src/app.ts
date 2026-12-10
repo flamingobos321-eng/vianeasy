@@ -136,11 +136,61 @@ if (process.env.NODE_ENV === "production" && existsSync(path.join(webRoot, "inde
       });
     }
   }
-  app.get("/", (_req, res) => {
+  const KNOWN_SPA_ROUTE = /^\/(sign-in|sign-up|demo|pricing|terms|privacy|refund|view|onboarding|dashboard|customers|products|invoices|quotations|documents|collections|reports|gst-filing|settings|plans|admin)(\/|$)/;
+  const HOMEPAGE_LINK_HEADER = '</llms.txt>; rel="describedby"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown", </sitemap.xml>; rel="sitemap"; type="application/xml"';
+  const prefersMarkdown = (accept?: string): boolean => {
+    if (!accept) return false;
+    const lower = accept.toLowerCase();
+    if (!lower.includes("text/markdown")) return false;
+    if (!lower.includes("text/html")) return true;
+    // Compare explicit quality values if both are listed
+    const qOf = (mime: string) => {
+      const m = lower.match(new RegExp(`${mime.replace("/", "\\/")}(?:[^,]*?;\\s*q=([0-9.]+))?`));
+      return m ? (m[1] ? Number.parseFloat(m[1]) : 1) : 0;
+    };
+    return qOf("text/markdown") >= qOf("text/html");
+  };
+
+  const mcpCardPath = path.join(webRoot, ".well-known", "mcp", "server-card.json");
+  if (existsSync(mcpCardPath)) {
+    app.get("/.well-known/mcp/server-card.json", (_req, res) => {
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.setHeader("Cache-Control", "public, max-age=3600");
+      res.sendFile(mcpCardPath, { dotfiles: "allow" });
+    });
+  }
+  const llmsTxtPath = path.join(webRoot, "llms.txt");
+  if (existsSync(llmsTxtPath)) {
+    app.get("/llms.txt", (_req, res) => {
+      res.setHeader("Content-Type", "text/plain; charset=utf-8");
+      res.setHeader("Cache-Control", "public, max-age=3600");
+      res.sendFile(llmsTxtPath);
+    });
+  }
+  const indexMdPath = path.join(webRoot, "index.md");
+  if (existsSync(indexMdPath)) {
+    app.get("/index.md", (_req, res) => {
+      res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+      res.setHeader("Cache-Control", "public, max-age=3600");
+      res.sendFile(indexMdPath);
+    });
+  }
+  app.get("/", (req, res) => {
+    res.setHeader("Link", HOMEPAGE_LINK_HEADER);
+    res.vary("Accept");
+    if (existsSync(indexMdPath) && prefersMarkdown(req.headers.accept)) {
+      res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+      res.sendFile(indexMdPath);
+      return;
+    }
     res.sendFile(path.join(webRoot, "index.html"));
   });
-  app.get("/{*splat}", (_req, res) => {
-    res.sendFile(appShell);
+  app.get("/{*splat}", (req, res) => {
+    if (KNOWN_SPA_ROUTE.test(req.path)) {
+      res.sendFile(appShell);
+      return;
+    }
+    res.status(404).sendFile(appShell);
   });
 }
 const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {

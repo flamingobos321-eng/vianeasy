@@ -3,7 +3,7 @@ import { ArrowRight, Printer, Receipt, Landmark, FileSpreadsheet, MessageCircle,
 import { Logo } from "@/components/bits";
 import CustomerTestimonials from "@/components/customer-testimonials";
 import { LegalLinks } from "@/components/legal-layout";
-import { OPERATOR } from "@/lib/legal-content";
+import { CONTACT_EMAIL, OPERATOR } from "@/lib/legal-content";
 import PricingComparison from "@/components/pricing-comparison";
 
 export default function Landing() {
@@ -186,9 +186,12 @@ export default function Landing() {
             <Logo className="scale-90" />
           </Link>
           <LegalLinks className="justify-center gap-x-4 gap-y-3 [&_a]:text-xs" />
-          <p className="m-0 text-center text-[11px] leading-5 lg:shrink-0 lg:whitespace-nowrap">
-            VianEasy is operated by {OPERATOR}.
-          </p>
+          <div className="flex flex-col items-center gap-1 text-center text-[11px] leading-5 lg:items-end lg:shrink-0 lg:whitespace-nowrap">
+            <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-foreground/80 underline-offset-4 hover:text-foreground hover:underline">
+              {CONTACT_EMAIL}
+            </a>
+            <p className="m-0">VianEasy is operated by {OPERATOR}.</p>
+          </div>
         </div>
       </footer>
     </div>

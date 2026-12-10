@@ -42,4 +42,37 @@ describe("intent-based public SEO pages", () => {
     assert.match(source, /CGST and SGST/);
     assert.match(source, /IGST/);
   });
+
+  it("publishes agent-readiness files, Content-Signal, complete JSON-LD, and homepage mailto contact", () => {
+    const robots = readFileSync(new URL("../public/robots.txt", import.meta.url), "utf8");
+    assert.match(robots, /^Content-Signal:\s*search=yes/m);
+    assert.match(robots, /^Sitemap:\s*https:\/\/vianeasy\.com\/sitemap\.xml$/m);
+
+    const llms = readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8");
+    assert.match(llms, /^# VianEasy/m);
+    assert.match(llms, /^> /m);
+    assert.match(llms, /\[Free GST Billing Plan\]\(https:\/\/vianeasy\.com\/free-gst-billing-software\)/);
+
+    const indexMd = readFileSync(new URL("../public/index.md", import.meta.url), "utf8");
+    assert.match(indexMd, /^# VianEasy/m);
+    assert.match(indexMd, /mailto:hello@viantechnovations\.com/);
+
+    const mcpCard = JSON.parse(readFileSync(new URL("../public/.well-known/mcp/server-card.json", import.meta.url), "utf8"));
+    assert.equal(mcpCard.name, "vianeasy");
+    assert.ok(mcpCard.version);
+    assert.ok(mcpCard.endpoint);
+    assert.ok(mcpCard.capabilities);
+
+    const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+    const jsonLdMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    assert.ok(jsonLdMatch, "index.html must contain JSON-LD");
+    const jsonLd = JSON.parse(jsonLdMatch[1]);
+    const org = jsonLd["@graph"].find((node: { "@type": string }) => node["@type"] === "Organization");
+    assert.ok(org?.email, "Organization JSON-LD must include email");
+    assert.ok(org?.address?.postalCode, "Organization JSON-LD must include PostalAddress");
+    assert.ok(Array.isArray(org?.sameAs) && org.sameAs.length > 0, "Organization JSON-LD must include sameAs");
+
+    const landing = readFileSync(new URL("../src/pages/landing.tsx", import.meta.url), "utf8");
+    assert.match(landing, /mailto:\$\{CONTACT_EMAIL\}/);
+  });
 });
