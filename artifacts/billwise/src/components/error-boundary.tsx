@@ -35,16 +35,30 @@ function toError(value: unknown): Error {
   }
 }
 
+const CHUNK_RELOAD_KEY = 'vianeasy-chunk-reload-ts';
+
+function isChunkLoadError(error: Error): boolean {
+  const msg = error.message || '';
+  return (
+    msg.includes('Failed to fetch dynamically imported module') ||
+    msg.includes('Importing a module script failed') ||
+    msg.includes('error loading dynamically imported module') ||
+    msg.includes('Loading chunk')
+  );
+}
+
 function DefaultFallback({ error, resetError }: ErrorFallbackProps) {
+  const chunkError = isChunkLoadError(error);
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-gray-50 p-6">
       <div className="max-w-lg w-full text-center">
         <h1 className="text-xl font-semibold text-gray-900">
-          Something went wrong
+          {chunkError ? 'New version available' : 'Something went wrong'}
         </h1>
         <p className="mt-2 text-sm text-gray-600">
-          This part of the app hit an error. The rest of the app is still
-          running.
+          {chunkError
+            ? 'VianEasy was just updated. Reload the page to load the latest version.'
+            : 'This part of the app hit an error. The rest of the app is still running.'}
         </p>
         {/* Dev only: messages can carry API responses and other internals. */}
         {import.meta.env.DEV ? (
@@ -52,13 +66,24 @@ function DefaultFallback({ error, resetError }: ErrorFallbackProps) {
             {error.message || String(error)}
           </pre>
         ) : null}
-        <button
-          type="button"
-          onClick={resetError}
-          className="mt-4 rounded bg-gray-900 px-4 py-2 text-sm text-white hover:bg-gray-700"
-        >
-          Try again
-        </button>
+        <div className="mt-4 flex items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="rounded bg-gray-900 px-4 py-2 text-sm text-white hover:bg-gray-700"
+          >
+            Reload page
+          </button>
+          {!chunkError && (
+            <button
+              type="button"
+              onClick={resetError}
+              className="rounded border border-gray-300 bg-white px-4 py-2 text-sm text-gray-800 hover:bg-gray-100"
+            >
+              Try again
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -75,11 +100,23 @@ export class ErrorBoundary extends Component<
   }
 
   componentDidCatch(error: unknown, info: ErrorInfo): void {
+    const err = toError(error);
     console.error(
       'ErrorBoundary caught an error:',
-      toError(error),
+      err,
       info.componentStack,
     );
+    if (isChunkLoadError(err) && typeof window !== 'undefined') {
+      try {
+        const last = Number(sessionStorage.getItem(CHUNK_RELOAD_KEY) || '0');
+        if (!Number.isFinite(last) || Date.now() - last > 15_000) {
+          sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()));
+          window.location.reload();
+        }
+      } catch {
+        // Ignore storage restrictions; fallback UI still offers Reload page.
+      }
+    }
   }
 
   componentDidUpdate(prevProps: ErrorBoundaryProps): void {

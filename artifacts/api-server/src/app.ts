@@ -89,7 +89,31 @@ if (process.env.NODE_ENV === "production" && existsSync(path.join(webRoot, "inde
   if (!existsSync(appShell)) {
     throw new Error("The built app shell is missing; rebuild the web artifact before starting production.");
   }
-  app.use(express.static(webRoot, { index: false }));
+  app.use(
+    "/assets",
+    express.static(path.join(webRoot, "assets"), {
+      index: false,
+      maxAge: "1y",
+      immutable: true,
+      setHeaders: (res) => {
+        res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      },
+    }),
+  );
+  // Missing hashed assets (e.g. from a previous deploy) must 404 instead of returning app.html.
+  app.use("/assets", (_req, res) => {
+    res.status(404).end();
+  });
+  app.use(
+    express.static(webRoot, {
+      index: false,
+      setHeaders: (res, filePath) => {
+        if (!filePath.endsWith(".html")) {
+          res.setHeader("Cache-Control", "public, max-age=86400");
+        }
+      },
+    }),
+  );
   app.get("/", (_req, res) => {
     res.sendFile(path.join(webRoot, "index.html"));
   });
