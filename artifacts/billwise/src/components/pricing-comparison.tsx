@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "wouter";
 import { BILLING_PLANS, DOCUMENT_TEMPLATES, PRO_TRIAL_DAYS } from "@workspace/api-zod/plans";
 import { SUBSCRIPTION_TAX } from "@workspace/api-zod/subscription-billing";
 import type { FoundingOfferAvailability } from "@workspace/api-client-react";
@@ -129,14 +128,14 @@ export default function PricingComparison({ currentPlan, entitlementStatus, foun
           </ul>
           {currentPlan === "free" && <div className="current-plan-note" data-testid="status-current-free">Your current plan</div>}
           {!currentPlan && (
-            <Link
-              href="/sign-up"
+            <a
+              href={`${import.meta.env?.BASE_URL ?? "/"}sign-up`}
               onClick={() => trackMetaSignUpClick("pricing_free")}
               className="pricing-cta-button"
               data-testid="button-pricing-start-free"
             >
               Start Free <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            </a>
           )}
           {currentPlan && currentPlan !== "free" && <div className="plan-availability-copy">Free is ready whenever you are.</div>}
         </article>

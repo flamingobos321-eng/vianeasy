@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/bits";
 import ConversionFaq from "@/components/conversion-faq";
+import GstQuickCalculator from "@/components/gst-quick-calculator";
 import { LegalLinks } from "@/components/legal-layout";
 import PricingComparison from "@/components/pricing-comparison";
 import ProductShowcase from "@/components/product-showcase";
@@ -293,6 +294,8 @@ export default function Landing() {
         </section>
 
         <PricingComparison />
+
+        <GstQuickCalculator />
 
         <ConversionFaq />
 
