@@ -102,7 +102,11 @@ export default function PlansPage() {
               ))}
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              Counts reset each calendar month. The Free allowance is {BILLING_PLANS.free.monthlyLimit} invoices and {BILLING_PLANS.free.monthlyLimit} quotations; access to existing records is not removed when a limit is reached.
+              Counts reset each calendar month.{" "}
+              {subscription.plan === "pro"
+                ? `Your Pro allowance is ${subscription.limit} invoices and ${subscription.limit} quotations per month`
+                : `The Free allowance is ${BILLING_PLANS.free.monthlyLimit} invoices and ${BILLING_PLANS.free.monthlyLimit} quotations`}
+              ; access to existing records is not removed when a limit is reached.
             </p>
           </section>
 
