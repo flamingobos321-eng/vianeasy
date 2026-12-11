@@ -180,6 +180,16 @@ async function projectEntitlements(trx: Knex.Transaction, business: { id: string
   }));
   // The ledger owns access; a full refund removes ONLY its own purchased period.
   data._subscription = { plan: "pro", status: "active", environment, periods };
+  const hasPaidFounding = paid.some((p) => {
+    try {
+      return (JSON.parse(p.snapshot) as { pricingTier?: unknown }).pricingTier !== "standard";
+    } catch {
+      return true;
+    }
+  });
+  if (data._foundingMember?.active && !hasPaidFounding) {
+    data._foundingMember = { ...data._foundingMember, active: false };
+  }
   await trx("bw_businesses").where("id", business.id).update({ data: JSON.stringify(data) });
 }
 

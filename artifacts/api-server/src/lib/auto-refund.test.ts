@@ -109,6 +109,7 @@ test("cancelRenewal automatically triggers Cashfree refund and revokes Pro entit
     owner_id: `owner-${bizId}`,
     data: JSON.stringify({
       name: "Refund Test Biz",
+      _foundingMember: { active: true, earlyAccessEnabled: true, publicRecognitionOptIn: false },
       _subscription: {
         plan: "pro",
         status: "active",
@@ -169,6 +170,7 @@ test("cancelRenewal automatically triggers Cashfree refund and revokes Pro entit
     const bizData = JSON.parse(updatedBiz.data);
     assert.ok(bizData._billing?.cancelledAt);
     assert.equal(bizData._subscription.periods.length, 0);
+    assert.equal(bizData._foundingMember.active, false);
   } finally {
     await sql("bw_pro_orders").where({ business_id: bizId }).del();
     await sql("bw_businesses").where({ id: bizId }).del();
