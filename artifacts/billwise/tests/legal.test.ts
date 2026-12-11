@@ -77,8 +77,8 @@ describe("public legal information", () => {
   });
 
   it("contains final content and a fixed publication date, not visitor-relative dates", () => {
-    assert.equal(LEGAL_DATE, "7 December 2026");
-    assert.equal(LEGAL_DATE_ISO, "2026-12-07");
+    assert.equal(LEGAL_DATE, "11 December 2026");
+    assert.equal(LEGAL_DATE_ISO, "2026-12-11");
     assert.doesNotMatch(content, /\bdraft\b|placeholder|lorem ipsum|example\.com|\bTODO\b|\bTBD\b|template|lawyer.approved|guaranteed compliant/i);
     assert.match(read("src/pages/legal.tsx"), /date=\{LEGAL_DATE\}/);
     assert.match(read("src/components/legal-layout.tsx"), /Effective/);
@@ -97,7 +97,7 @@ describe("public legal information", () => {
     assert.doesNotMatch(page, /gstcervian|<iframe|<embed/);
   });
 
-  it("publishes approved pricing and launch policies without claiming payments are live", () => {
+  it("publishes approved pricing and live Cashfree subscription policies", () => {
     assert.match(content, /₹199 per month or ₹1,999 paid upfront for a year/);
     assert.match(content, /₹149 per month.*₹1,499 paid upfront for a year/);
     assert.match(content, /Founding Member pricing applies only to the first subscription year\. Subsequent renewals will be at the standard price, communicated before renewal\./);
@@ -106,7 +106,7 @@ describe("public legal information", () => {
     assert.match(content, /renewals are manual/);
     assert.match(content, /within seven calendar days/);
     assert.match(content, /Renewal purchases do not restart/);
-    assert.match(content, /Cashfree.*connection and checkout checks/);
+    assert.match(content, /Cashfree/);
     assert.match(content, /without consuming your document allowance/);
     assert.match(content, /does not rewrite those snapshots/);
     assert.doesNotMatch(content, /Stripe|Whop|guaranteed refund|legally approved/i);
@@ -114,15 +114,15 @@ describe("public legal information", () => {
     assert.match(pricing, /GST 18%/);
     assert.match(pricing, /Total ₹/);
     assert.match(pricing, /will not use your invoice allowance/);
+    assert.doesNotMatch(pricing, /Paid checkout is not available yet/i);
   });
 
-  it("accurately distinguishes bookkeeping, free usage and unavailable subscriptions", () => {
+  it("accurately distinguishes bookkeeping, free usage and manual Pro subscriptions", () => {
     for (const path of ["/terms-of-service", "/cancellation-refund-policy"]) {
       const text = legalPages.find((page) => page.path === path)!.sections.flatMap((s) => s.paragraphs).join(" ");
       assert.match(text, /10 invoices and 10 quotations per business per calendar month/);
-      assert.match(text, /Paid checkout is unavailable/);
+      assert.match(text, /Cashfree/);
       assert.match(text, /no automatic recurring charges occur/i);
-      assert.match(text, /no VianEasy subscription fees (?:are )?presently refundable/i);
       assert.match(text, /bookkeeping/);
       assert.match(text, /cancelled.*count|cancelled records count/i);
     }

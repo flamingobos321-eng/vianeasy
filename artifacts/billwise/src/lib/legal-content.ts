@@ -6,8 +6,8 @@ export const CONTACT_PHONE = "+91 94239 05540";
 export const CONTACT_PHONE_HREF = "tel:+919423905540";
 export const CONTACT_ADDRESS = "A-1103, Aksha Ambar, Moshi-Alandi Road, Dudulgaon, Pimpri-Chinchwad, Pune 413105";
 // Publication date of this policy edition; never derive it from a visitor's clock.
-export const LEGAL_DATE = "7 December 2026";
-export const LEGAL_DATE_ISO = "2026-12-07";
+export const LEGAL_DATE = "11 December 2026";
+export const LEGAL_DATE_ISO = "2026-12-11";
 
 export type LegalSection = { heading: string; paragraphs: string[] };
 export type LegalPageContent = {
@@ -47,7 +47,7 @@ export const legalPages: LegalPageContent[] = [
       { heading: "Providers, disclosures and processing locations", paragraphs: [
         "The production service uses Hostinger for application hosting and its configured MySQL data storage, Clerk for authentication, and Google Fonts to load web fonts. Production logo storage uses the configured private persistent filesystem on the hosting service. Font requests expose technical request information, such as IP address and browser information, to Google; they do not send your invoice records as font-request content.",
         "Development and preview environments run on Replit and may use PostgreSQL and Replit App Storage for preview data and logos. This does not mean all production records or production logos are stored by Replit. If you enter real information into a preview, the preview's providers process it.",
-        "Paid checkout is unavailable. Cashfree is the selected payment provider; account connection and checkout checks must finish before purchases open. When checkout opens, Cashfree will process payment information under its own terms and privacy notice. We will share the billing/contact details, mobile number and order information needed to complete your purchase and retain subscription billing details, payment/order/refund references, amounts, statuses and tax invoices for service, reconciliation and legal record keeping. Do not send card details, payment passwords or authentication codes to VianEasy support. No subscription card information or mandate is currently collected by VianEasy. Bank and UPI information in your own customer documents is separate from VianEasy subscription billing.",
+        "Cashfree processes paid Pro subscription payments under its own terms and privacy notice. When you upgrade to Pro, we share the billing/contact details, mobile number and order information needed to complete your purchase and retain subscription billing details, payment/order/refund references, amounts, statuses and tax invoices for service, reconciliation and legal record keeping. Do not send card details, payment passwords or authentication codes to VianEasy support. VianEasy does not store subscription card credentials or recurring debit mandates. Bank and UPI information in your own customer documents is separate from VianEasy subscription billing.",
         "Providers process the information needed for their functions and may operate in India or other countries. Their own terms and privacy notices also apply to their services. We may disclose information to service providers supporting operations, to comply with lawful requests or legal obligations, to protect rights and safety, or as part of a business transfer subject to applicable safeguards and notice where required. We do not make your private workspace generally public.",
       ] },
       { heading: "Cookies and similar technologies", paragraphs: [
@@ -87,19 +87,19 @@ export const legalPages: LegalPageContent[] = [
         "You are responsible for customer-data permissions and the accuracy and legality of your records, GSTIN, HSN/SAC, tax rates, place of supply, reverse-charge treatment, numbering, mandatory particulars and document issuance or amendment. Automated calculations do not determine the correct tax treatment for your transaction. Review documents and seek qualified professional advice where needed.",
         "You must comply with applicable tax, accounting, privacy and record-retention requirements. Keep independent copies of important records. Available CSV reports and print/PDF functions are limited features, not a complete archive, full account export or statutory filing service.",
       ] },
-      { heading: "Free allowance and no platform charges", paragraphs: [
-        "The current Free plan allows 10 invoices and 10 quotations per business per calendar month. Copies and cancelled records count towards usage. Limits reset each calendar month; cancellation does not restore the allowance used. Creating a document may be blocked once its monthly limit is reached.",
-        "New Free invoices and quotations include a small VianEasy attribution, and current Free customer statements include it as well. Your own business logo and details remain available. Issued documents retain their saved presentation; reaching a usage limit does not remove access to existing records. Paid Pro cannot currently be purchased.",
+      { heading: "Free allowance and Pro trial", paragraphs: [
+        "The Free plan allows 10 invoices and 10 quotations per business per calendar month. Copies and cancelled records count towards usage. Limits reset each calendar month; cancellation does not restore the allowance used. Creating a document may be blocked once its monthly limit is reached.",
+        "New Free invoices and quotations include a small VianEasy attribution, and current Free customer statements include it as well. Your own business logo and details remain available. Issued documents retain their saved presentation; reaching a usage limit does not remove access to existing records.",
         "New business workspaces receive a one-time seven-day Pro trial starting at workspace creation, with no card or automatic charge. Existing businesses are not enrolled retroactively. When the trial expires, the business automatically uses Free unless a verified paid Pro subscription is active. Monthly document usage is not reset by trial expiry, and documents created during the trial count towards that month's allowance. Issued documents remain accessible and keep their saved presentation.",
-        "No paid subscriptions are currently sold. Paid checkout is unavailable, no automatic recurring charges occur, and recording a customer payment does not purchase a VianEasy plan. There are no VianEasy subscription fees presently refundable. Any future paid offering would require separately disclosed pricing and applicable terms before purchase; these terms do not authorise a future charge.",
+        "No automatic recurring charges occur, and recording a customer payment does not purchase a VianEasy plan. Paid Pro upgrades are initiated explicitly by you on the Plans page and processed via Cashfree.",
       ] },
       { heading: "Customer payments and disputes", paragraphs: [
         "Payment entries are bookkeeping records of money you say you received outside VianEasy, not payments collected, verified, held or transferred by us. Bank and UPI details on your documents belong to the relevant business. You and your customer are responsible for actual transactions, settlement, disputes and any merchant/customer refunds.",
-        "VianEasy does not currently implement a refund or credit-note workflow. An invoice with recorded payments cannot be cancelled through the supported cancellation action. See the Cancellation & Refund Policy for the distinction between document cancellation and platform subscriptions.",
+        "An invoice with recorded payments cannot be cancelled through the supported cancellation action. See the Cancellation & Refund Policy for the distinction between document cancellation and platform subscriptions.",
       ] },
       { heading: "Pro pricing, renewal and subscription documents", paragraphs: [
         "Standard Pro pricing is ₹199 per month or ₹1,999 paid upfront for a year, per business, plus 18% GST for ordinary domestic Indian subscriptions: ₹234.82 monthly or ₹2,358.82 yearly including GST. Under the introductory Founding Member Offer, first-year Pro pricing is ₹149 per month (₹175.82 including 18% GST) or ₹1,499 paid upfront for a year (₹1,768.82 including 18% GST). Founding Member pricing applies only to the first subscription year. Subsequent renewals will be at the standard price, communicated before renewal. Monthly and yearly plans have the same features. Maharashtra place of supply attracts CGST 9% and SGST 9%; other Indian states attract IGST 18%. Provide accurate billing name, address, state and GSTIN where registered. Overseas, SEZ and other special tax treatments are not offered through this launch setup.",
-        "Paid checkout is unavailable. The following paid-service terms apply only when purchases are enabled: each purchase covers the period shown before payment, renewals are manual, and no automatic debit or recurring mandate is authorised. Cashfree is the selected payment provider; account connection and checkout checks must finish before purchases open. Before payment, review the business, billing period, tax components and final total; payment is not authorised by viewing this page.",
+        "Paid Pro checkout is processed via Cashfree. Each purchase covers the period shown before payment, renewals are manual, and no automatic debit or recurring mandate is authorised. Before payment, review the business, billing period, tax components and final total; payment is authorised only when you complete checkout.",
         "After a verified captured subscription payment, a seller-issued tax invoice and payment receipt will be available in Plans under Subscription invoices & receipts, with a print/Save as PDF option. These are separate from the invoices you create for your customers, without consuming your document allowance. Existing subscription invoices use their saved billing details and totals rather than later changes to business settings.",
         "Existing issued customer documents retain their saved business, customer and presentation details. A later plan change does not rewrite those snapshots. Support is available through the contact email; we do not promise 24/7 support, a fixed response or resolution deadline, or an uptime service-level agreement.",
       ] },
@@ -129,23 +129,22 @@ export const legalPages: LegalPageContent[] = [
   {
     path: "/cancellation-refund-policy",
     title: "Cancellation & Refund Policy",
-    description: "VianEasy is currently free: no paid checkout, recurring subscription charges or platform fees to refund.",
-    introduction: "This policy describes the current no-sales position and approved paid-launch terms of VianEasy, operated by VIAN TECHNOVATIONS LLP, and distinguishes platform subscriptions from your own customer transactions.",
+    description: "Cancellation, manual renewal and 7-day first-purchase refund terms for VianEasy Free and Pro subscriptions.",
+    introduction: "This policy describes the Free plan, paid Pro subscription, manual renewal and refund terms of VianEasy, operated by VIAN TECHNOVATIONS LLP, and distinguishes platform subscriptions from your own customer transactions.",
     sections: [
-      { heading: "No paid subscriptions or recurring charges", paragraphs: [
-        "VianEasy currently provides a Free plan with 10 invoices and 10 quotations per business per calendar month. Paid checkout is unavailable. No paid subscriptions are currently sold, and no automatic recurring charges occur.",
+      { heading: "Free plan, 7-day trial and Pro pricing", paragraphs: [
+        "VianEasy provides a Free plan with 10 invoices and 10 quotations per business per calendar month, and optional paid Pro plans processed via Cashfree. No automatic recurring charges occur.",
         "New business workspaces receive a one-time seven-day Pro trial from workspace creation, without a card. The trial does not auto-renew or charge a fee. Unless paid Pro is active, the business automatically returns to Free after seven days; no cancellation request is required. Existing businesses do not receive this trial retroactively.",
-        "There is no paid VianEasy subscription to cancel and no VianEasy subscription fees are presently refundable. You do not need to submit a cancellation request to avoid a future recurring charge. These statements describe the current service, not a waiver of any mandatory legal rights.",
-        "Standard Pro prices for ordinary domestic Indian subscriptions are ₹199 monthly plus ₹35.82 GST (₹234.82 total), or ₹1,999 paid upfront yearly plus ₹359.82 GST (₹2,358.82 total). Introductory Founding Member pricing for the first subscription year is ₹149 monthly plus ₹26.82 GST (₹175.82 total), or ₹1,499 paid upfront yearly plus ₹269.82 GST (₹1,768.82 total). Founding Member pricing applies only to the first subscription year. Subsequent renewals will be at the standard price, communicated before renewal. The paid-service rules below have been selected for launch but do not mean checkout is available or that a payment has occurred.",
+        "Standard Pro prices for ordinary domestic Indian subscriptions are ₹199 monthly plus ₹35.82 GST (₹234.82 total), or ₹1,999 paid upfront yearly plus ₹359.82 GST (₹2,358.82 total). Introductory Founding Member pricing for the first subscription year is ₹149 monthly plus ₹26.82 GST (₹175.82 total), or ₹1,499 paid upfront yearly plus ₹269.82 GST (₹1,768.82 total). Founding Member pricing applies only to the first subscription year. Subsequent renewals will be at the standard price, communicated before renewal.",
       ] },
-      { heading: "Manual renewals and cancellation after paid launch", paragraphs: [
-        "Renewals will be manual: there is no automatic renewal or automatic debit. To stop renewal, do not buy another period; no cancellation fee applies. Unless the purchase is fully refunded, Pro access continues through the purchased period, then returns to Free limits. Existing records remain accessible; only new creation is restricted when the applicable allowance is used.",
+      { heading: "Manual renewals and cancellation", paragraphs: [
+        "Renewals are manual: there is no automatic renewal or automatic debit. To stop renewal, simply do not buy another period; no cancellation fee applies. Unless the purchase is fully refunded, Pro access continues through the purchased period, then returns to Free limits. Existing records remain accessible; only new creation is restricted when the applicable allowance is used.",
         "If a subscription is fully refunded, the entitlement purchased by that payment ends after the refund is confirmed. A refund request alone does not end access, and separately paid, unrefunded periods are not removed. Signing out, cancelling a customer invoice or requesting account closure does not itself request a subscription refund.",
       ] },
-      { heading: "Subscription refund eligibility after paid launch", paragraphs: [
+      { heading: "Subscription refund eligibility", paragraphs: [
         "You may request a full refund, including the GST charged, within seven calendar days of the first successful Pro purchase for your business. This includes a first annual purchase. After that window, there are no routine prorated refunds for unused time or a change of mind, except where required by applicable law. Renewal purchases do not restart the first-purchase window.",
         "Duplicate or incorrect charges and paid-but-not-activated access should be reported for investigation. We will refund duplicate or incorrect amounts where established. For an activation failure we will restore the purchased access or provide an appropriate refund, without overriding mandatory rights. Your statutory rights remain unaffected by this policy.",
-        "Email hello@viantechnovations.com with your account/business details and a non-sensitive payment reference. Do not send full card details, bank credentials, passwords or authentication codes. Approved refunds will be returned through the original payment provider (Cashfree for new purchases) to the original payment method where supported. Bank-credit timing depends on the payment method and banking partners; any estimate supplied is not a guaranteed credit date. Contact us if a confirmed refund has not arrived within the estimate given for it.",
+        "Email hello@viantechnovations.com with your account/business details and a non-sensitive payment reference. Do not send full card details, bank credentials, passwords or authentication codes. Approved refunds are returned through Cashfree to the original payment method where supported. Bank-credit timing depends on the payment method and banking partners; any estimate supplied is not a guaranteed credit date. Contact us if a confirmed refund has not arrived within the estimate given for it.",
       ] },
       { heading: "Stopping use or requesting account closure", paragraphs: [
         "You can stop using VianEasy at any time without a platform cancellation fee. Signing out or discontinuing use does not automatically close your account or delete business and customer records. Send account-closure or personal-information requests to hello@viantechnovations.com.",
@@ -161,7 +160,7 @@ export const legalPages: LegalPageContent[] = [
       ] },
       { heading: "Unexpected charges, future changes and help", paragraphs: [
         "If you see a charge you believe came from VianEasy, email hello@viantechnovations.com with a description and non-sensitive reference information so we can investigate. Do not send full card details, bank credentials, passwords or authentication codes. Contact your payment provider promptly about suspected unauthorised transactions.",
-        "The paid-launch terms above do not enable payments. Purchases will remain unavailable until the payment flow is ready, and the applicable terms, tax breakdown and final total must be disclosed before any purchase. Updates will be published with a revised date. Your mandatory rights under applicable law remain unaffected.",
+        "The applicable terms, tax breakdown and final total are disclosed before any Pro purchase. Updates to this policy will be published with a revised date. Your mandatory rights under applicable law remain unaffected.",
       ] },
     ],
   },
@@ -173,13 +172,13 @@ export const legalPages: LegalPageContent[] = [
     sections: [
       { heading: "Product and account support", paragraphs: [
         "Email hello@viantechnovations.com with a short description of your question, the account email involved and relevant non-sensitive document references. Include an error message or a redacted screenshot if it helps explain the issue. Do not send passwords, authentication codes, full payment credentials or unnecessary customer information.",
-        "For VianEasy subscription billing questions, use the same support email and quote the subscription invoice number or a non-sensitive payment reference. Subscription invoices belong to VIAN TECHNOVATIONS LLP and are separate from invoices created by businesses using the app. Checkout is not available yet.",
+        "For VianEasy subscription billing or refund questions, use the same support email and quote the subscription invoice number or a non-sensitive payment reference. Subscription invoices belong to VIAN TECHNOVATIONS LLP and are separate from invoices created by businesses using the app.",
       ] },
       { heading: "Privacy and legal enquiries", paragraphs: [
         "Use the same email for information-access, correction, deletion or account-closure requests and other legal concerns. Describe the request and your relationship to the account or records. We may need to verify identity and authority before acting. The Privacy Policy explains retention and request handling.",
       ] },
       { heading: "Questions about an invoice you received", paragraphs: [
-        "Contact the business named as the seller on the invoice for goods, services, tax corrections, actual payments or refunds. VianEasy supplies billing software; it is not the seller and does not process those customer payments. The current VianEasy plan is free, with 10 invoices and 10 quotations per calendar month; paid checkout is unavailable.",
+        "Contact the business named as the seller on the invoice for goods, services, tax corrections, actual payments or refunds. VianEasy supplies billing software; it is not the seller and does not process those customer payments.",
       ] },
     ],
   },
@@ -199,7 +198,7 @@ export const legalPages: LegalPageContent[] = [
       ] },
       { heading: "Transparent plans", paragraphs: [
         "Every business can start on the Free plan with up to 10 invoices and 10 quotations per business per calendar month. Newly created business workspaces also receive a one-time 7-day Pro trial with no card required and no automatic billing.",
-        "Standard Pro pricing is ₹199/month or ₹1,999/year (+ 18% GST), with a first-year Founding Member Offer at ₹149/month or ₹1,499/year (+ 18% GST) when paid checkout opens.",
+        "Standard Pro pricing is ₹199/month or ₹1,999/year (+ 18% GST), with a first-year Founding Member Offer at ₹149/month or ₹1,499/year (+ 18% GST) and manual renewal via Cashfree.",
       ] },
     ],
   },

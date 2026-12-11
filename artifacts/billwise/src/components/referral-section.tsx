@@ -143,7 +143,7 @@ export default function ReferralSection() {
             <p className="font-semibold text-foreground">Programme rules</p>
             <ul className="space-y-1.5 leading-relaxed">
               <li>
-                • Planned referred-business benefit: <strong className="text-foreground">₹{data.rules.refereeAnnualDiscountInr}</strong> off first annual Pro plan (when paid checkout opens).
+                • Referred-business benefit: <strong className="text-foreground">₹{data.rules.refereeAnnualDiscountInr}</strong> off first annual Pro plan.
               </li>
               <li>
                 • Planned referrer benefit: <strong className="text-foreground">₹{data.rules.referrerRenewalCreditInr}</strong> non-cash subscription renewal credit per qualified referral (up to {data.rules.maxCreditsPerBusiness} credits, valid for {data.rules.creditExpiryDays} days).

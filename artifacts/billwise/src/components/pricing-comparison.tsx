@@ -2,7 +2,7 @@ import { useState } from "react";
 import { BILLING_PLANS, DOCUMENT_TEMPLATES, PRO_TRIAL_DAYS } from "@workspace/api-zod/plans";
 import { SUBSCRIPTION_TAX } from "@workspace/api-zod/subscription-billing";
 import type { FoundingOfferAvailability } from "@workspace/api-client-react";
-import { ArrowRight, Check, Clock3, FileText, LockKeyhole, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Clock3, FileText, Sparkles } from "lucide-react";
 import { trackMetaSignUpClick } from "@/lib/meta-pixel";
 import "./pricing-comparison.css";
 
@@ -176,14 +176,24 @@ export default function PricingComparison({ currentPlan, entitlementStatus, foun
             <li><Check aria-hidden="true" />No VianEasy branding on new documents</li>
             <li><Check aria-hidden="true" />Priority email help</li>
           </ul>
-          <div className="coming-soon-note" role="status" data-testid="status-pro-coming-soon">
-            <LockKeyhole aria-hidden="true" />
-            <span><strong>Paid checkout is not available yet.</strong> Test checkout availability is shown in Pro billing on the Plans page. One {PRO_TRIAL_DAYS}-day trial for new businesses only. Existing businesses do not receive a new trial. No automatic charges; unpaid accounts return to Free.</span>
+          {!currentPlan && (
+            <a
+              href={`${import.meta.env?.BASE_URL ?? "/"}sign-up`}
+              onClick={() => trackMetaSignUpClick("pricing_pro")}
+              className="pricing-cta-button"
+              data-testid="button-pricing-start-pro-trial"
+            >
+              Start {PRO_TRIAL_DAYS}-Day Free Pro Trial <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          )}
+          <div className="coming-soon-note" role="status" data-testid="status-pro-checkout-info">
+            <Clock3 aria-hidden="true" />
+            <span><strong>Pro checkout is live via Cashfree.</strong> New businesses get one {PRO_TRIAL_DAYS}-day free Pro trial with no card required. Manual renewal only — no automatic charges; expired accounts return to Free.</span>
           </div>
           <p className="pricing-price-note" data-testid="text-subscription-total">
             Founding base ₹{money(foundingPrice * 100)} + GST 18% ₹{money(foundingTaxPaise)} = <strong>Total ₹{money(foundingPrice * 100 + foundingTaxPaise)}</strong>.
             {" "}Standard renewal: ₹{money(regularPrice * 100)} + GST 18% ₹{money(regularTaxPaise)} = ₹{money(regularPrice * 100 + regularTaxPaise)}.
-            {" "}Final tax split depends on place of supply. Manual renewal only; first purchase has a 7-day refund window when sales open. Subscription invoices are separate from customer documents and will not use your invoice allowance.
+            {" "}Final tax split depends on place of supply. Manual renewal only; first purchase has a 7-day refund window. Subscription invoices are separate from customer documents and will not use your invoice allowance.
           </p>
           {currentPlan === "pro" && <div className="current-plan-note" data-testid="status-current-pro">
             {entitlementStatus === "expired" ? "Pro access has expired" : entitlementStatus === "trialing" ? "Your free Pro trial" : entitlementStatus === "active" ? "Your current plan" : "Pro plan"}

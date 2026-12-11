@@ -401,7 +401,7 @@ test("all templates render identical financial content and correct new/legacy at
   assert.match(module.exports.render(doc), /prepared with VianEasy/i);
   assert.ok(module.exports.render({ ...doc, kind: "quotation", presentation: { version: 1, template: "classic", showAttribution: false } }).includes("not valid for input tax credit"));
   const pricing = module.exports.pricing();
-  for (const text of ["₹149", "₹199", "₹1,499", "₹1,999", "Founding Member Offer", "Founding Member pricing applies only to the first subscription year", "applicable GST", "Paid checkout is not available yet", "No automatic charges", "7-day free trial", "200 invoices", "10 invoices"]) assert.ok(pricing.includes(text), text);
+  for (const text of ["₹149", "₹199", "₹1,499", "₹1,999", "Founding Member Offer", "Founding Member pricing applies only to the first subscription year", "applicable GST", "Pro checkout is live via Cashfree", "no automatic charges", "7-day free trial", "200 invoices", "10 invoices"]) assert.ok(pricing.includes(text), text);
   const component = await readFile(`${frontend}src/components/pricing-comparison.tsx`, "utf8");
   assert.ok(component.includes('setCadence("yearly")')); assert.ok(component.includes("DISPLAY_PRICING"));
   assert.ok(!/two months free|2 months free/i.test(pricing));
