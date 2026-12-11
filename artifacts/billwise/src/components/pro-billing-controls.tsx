@@ -168,7 +168,10 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
           title: "Checking billing status",
           message: "Loading your subscription and checkout options.",
         };
-  const purchases = data?.purchases ?? [];
+  const allPurchases = data?.purchases ?? [];
+  const purchases = data?.mode === "production"
+    ? allPurchases.filter((p) => p.mode === "production")
+    : allPurchases;
   const pricingTier = data?.pricingTier ?? "founding";
   const monthlyInr = pricingTier === "standard" ? PRO_PRICING.standardMonthly : PRO_PRICING.monthly;
   const yearlyInr = pricingTier === "standard" ? PRO_PRICING.standardYearly : PRO_PRICING.yearly;
@@ -181,7 +184,9 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
     [attempt, purchases],
   );
   const hasOpenOrder = !!attempt && (!currentAttemptPurchase || ["creating", "pending", "failed"].includes(currentAttemptPurchase.status));
-  const hasPaidAccess = data?.status === "paid" || data?.status === "trialing" || purchases.some((p) => p.status === "paid" && p.serviceEnd && new Date(p.serviceEnd).getTime() > Date.now());
+  const hasPaidAccess = purchases.some(
+    (p) => p.mode === data?.mode && p.status === "paid" && p.serviceEnd && new Date(p.serviceEnd).getTime() > Date.now(),
+  );
   const hasPendingPurchase = data?.status === "pending" || purchases.some((purchase) => purchase.status === "pending" || purchase.status === "creating");
 
   useEffect(() => {
@@ -350,7 +355,7 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
   const canRetry = !!data?.checkoutAvailable && !!attempt && (!attempt.checkout || hasOpenOrder);
 
   return (
-    <section className="mx-auto max-w-6xl px-5 pt-7" aria-labelledby="pro-billing-heading" data-testid="section-pro-billing">
+    <section className="mx-auto max-w-6xl px-0 pt-7 sm:px-2" aria-labelledby="pro-billing-heading" data-testid="section-pro-billing">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[.16em] text-primary">Purchase & account controls</p>
@@ -391,11 +396,11 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
                   status === "paid" || status === "cancelled" ? "Your paid Pro access remains active through its end date. Cancelling manual renewal does not refund completed purchases." :
                     status === "pending" ? "A payment is still being confirmed. Use Recheck status above or reopen the same order rather than starting a new one." :
                       status === "failed" ? "Your last payment did not complete. Use Recheck status above if you already paid, or try again on the right." :
-                        status === "refunded" ? "A refund is recorded in your purchase history. All existing business records remain safe." :
+                        status === "refunded" ? "Your payment was refunded via Cashfree. All existing business records remain safe, and you can upgrade to Pro again anytime on the right." :
                           "Manual renewal only — no auto-debit. Pro activates immediately once your payment is confirmed."}
               </p>
-              {data.cancelledAt && <p className="mt-2 text-xs text-muted-foreground">Renewal cancelled {fmtDate(data.cancelledAt)}.</p>}
-              {(status === "paid" || status === "cancelled") && !data.cancelledAt && (
+              {data.cancelledAt && status === "cancelled" && <p className="mt-2 text-xs text-muted-foreground">Renewal cancelled {fmtDate(data.cancelledAt)}.</p>}
+              {hasPaidAccess && !data.cancelledAt && (
                 <button type="button" onClick={cancel} disabled={cancelledBusy || cancelRenewal.isPending} className="mt-4 min-h-10 rounded-lg border border-border px-3 text-sm font-semibold hover:bg-secondary disabled:opacity-60" data-testid="button-cancel-pro-renewal">
                   {cancelledBusy ? (autoRefundEligiblePurchase ? "Cancelling & initiating refund…" : "Cancelling…") : autoRefundEligiblePurchase ? "Cancel & request full refund" : "Cancel manual renewal"}
                 </button>

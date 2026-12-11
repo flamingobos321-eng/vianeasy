@@ -56,7 +56,7 @@ export default function PlansPage() {
                         ? "All Pro templates and allowances are included until the time below. You’ll return to Free automatically unless you have paid for Pro. No card or cancellation is required for a trial; paid renewal is always manual."
                       : subscription.plan === "pro"
                         ? "On expiry, new documents use the Free allowance. Your existing records remain accessible."
-                        : "Your Free plan remains available. Seven-day Pro trials are only for newly created businesses; you can choose manual Pro renewal below when checkout is available."}
+                        : "Your Free plan remains available. Seven-day Pro trials are only for newly created businesses; you can upgrade to Pro below anytime with manual renewal."}
                   </p>
                   {subscription.plan === "pro" && expiresAt && !Number.isNaN(expiresAt.getTime()) && (
                     <p className="mt-1 text-xs font-medium text-muted-foreground" data-testid="text-pro-expiry">

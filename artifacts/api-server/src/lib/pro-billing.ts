@@ -419,10 +419,16 @@ export async function billingStatus(businessId: string, db: Knex = sql, now = ne
   const cancelledAt = data._billing?.cancelledAt ?? null;
   const unresolved = rows.find((row) => row.provider_name === "cashfree" && row.gateway_environment === readiness.mode &&
     ["creating", "pending", "failed"].includes(row.status));
-  const status = cancelledAt ? "cancelled" :
-    latest && ["creating", "pending", "failed", "refunded", "expired"].includes(latest.status)
+  const status =
+    latest && ["creating", "pending", "failed", "expired"].includes(latest.status)
       ? latest.status === "creating" ? "pending" : latest.status
-      : entitlement.entitlementStatus === "active" ? "paid" : entitlement.entitlementStatus;
+      : entitlement.entitlementStatus !== "active" && latest?.status === "refunded"
+        ? "refunded"
+        : cancelledAt && entitlement.entitlementStatus === "active"
+          ? "cancelled"
+          : entitlement.entitlementStatus === "active"
+            ? "paid"
+            : entitlement.entitlementStatus;
   const pricingTier = await resolvePricingTier(db, businessId, readiness.mode);
   return GetProBillingResponse.parse({
     ...readiness, status, cancelledAt, policyVersion: SUBSCRIPTION_POLICY_VERSION, pricingTier,
