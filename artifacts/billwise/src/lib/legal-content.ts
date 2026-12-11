@@ -52,7 +52,7 @@ export const legalPages: LegalPageContent[] = [
       ] },
       { heading: "Cookies and similar technologies", paragraphs: [
         "VianEasy and Clerk use functional cookies and session technologies for sign-in, session continuity and essential service operation. Browser or hosting systems may also cache resources or maintain operational preferences. Blocking essential cookies may prevent sign-in or other functions from working.",
-        "We have not added advertising trackers or an analytics service to VianEasy. External services you choose to open, including WhatsApp and sign-in providers, have their own technology and privacy practices.",
+        "VianEasy uses Meta Pixel on public pages and sign-up flows to measure campaign effectiveness and completed registrations. It does not send your customer lists, invoice line items or private billing records to Meta. External services you choose to open, including WhatsApp and sign-in providers, have their own technology and privacy practices.",
       ] },
       { heading: "Retention and security", paragraphs: [
         "We retain information for as long as needed to operate your account and service, maintain business records, resolve disputes, prevent abuse and meet applicable legal obligations. Retention depends on the information and purpose, not a single fixed period. Stopping use, signing out, changing business settings or cancelling an invoice does not delete the underlying records.",

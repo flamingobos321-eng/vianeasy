@@ -87,6 +87,21 @@ describe("intent-based public SEO pages", () => {
     const landing = readFileSync(new URL("../src/pages/landing.tsx", import.meta.url), "utf8");
     assert.match(landing, /mailto:\$\{CONTACT_EMAIL\}/);
     assert.match(landing, /CONTACT_PHONE_HREF/);
+    assert.doesNotMatch(landing, /CustomerTestimonials/, "landing page must not render unverified testimonials");
+    assert.match(landing, /ProductShowcase/);
+    assert.match(landing, /ConversionFaq/);
+    assert.match(landing, /Always Free/);
+    assert.match(landing, /Start Free/);
+    assert.match(landing, /Explore Live Demo/);
+
+    assert.match(html, /1184505154046448/, "index.html must include Meta Pixel ID");
+    assert.match(html, /fbq\('track', 'PageView'\)/);
+
+    const metaPixel = readFileSync(new URL("../src/lib/meta-pixel.ts", import.meta.url), "utf8");
+    assert.match(metaPixel, /CompleteRegistration/);
+    assert.match(metaPixel, /SignUpButtonClick/);
+    assert.match(metaPixel, /RegistrationStart/);
+    assert.match(metaPixel, /ViewContent/);
 
     const mainTsx = readFileSync(new URL("../src/main.tsx", import.meta.url), "utf8");
     assert.match(mainTsx, /registerWebMcpTools\(\)/);

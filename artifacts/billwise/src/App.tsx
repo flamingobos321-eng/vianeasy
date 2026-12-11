@@ -34,6 +34,7 @@ const LegalPage = lazy(() => import("@/pages/legal"));
 import { LegalLinks } from "@/components/legal-layout";
 import { legalPages, OPERATOR } from "@/lib/legal-content";
 import { captureReferralCodeFromUrl } from "@/lib/referral-storage";
+import { trackMetaPageView, trackMetaRegistrationStart, trackMetaViewContent } from "@/lib/meta-pixel";
 import { PublicSeoPage, publicSeoPages } from "@/seo/public-pages";
 
 const queryClient = new QueryClient({
@@ -64,6 +65,16 @@ function PageMetadata() {
     };
     const section = location.split("/")[1] ?? "";
     const normalizedPath = location === "/" ? "/" : location.replace(/\/+$/, "");
+    trackMetaPageView(normalizedPath);
+    if (normalizedPath === "/") {
+      trackMetaViewContent("VianEasy Landing Page", "landing");
+    } else if (normalizedPath === "/demo") {
+      trackMetaViewContent("VianEasy Live Demo", "demo");
+    } else if (normalizedPath === "/free-gst-billing-software" || normalizedPath === "/gst-invoice-software") {
+      trackMetaViewContent(normalizedPath.slice(1), "seo_landing");
+    } else if (section === "sign-up") {
+      trackMetaRegistrationStart();
+    }
     const legal = legalPages.find((page) => page.path === normalizedPath);
     const seoPage = publicSeoPages.find((page) => page.path === normalizedPath);
     document.title = legal
@@ -176,10 +187,10 @@ function AuthFrame({ children }: { children: ReactNode }) {
       <aside className="hidden flex-col justify-between bg-sidebar p-10 text-sidebar-foreground lg:flex">
         <Logo light />
         <div>
-          <p className="font-display text-5xl font-semibold leading-tight">Bill in a minute.<br /><span className="text-sidebar-primary">Know who owes you.</span></p>
-          <p className="mt-4 max-w-sm text-sidebar-foreground/70">GST invoices, quotations and collections for Indian small businesses.</p>
+          <p className="font-display text-5xl font-semibold leading-tight">GST Billing<br /><span className="text-sidebar-primary">Made Simple.</span></p>
+          <p className="mt-4 max-w-sm text-sidebar-foreground/75">Create professional GST invoices and quotations, manage customers and track payments in one simple app.</p>
         </div>
-        <span className="text-xs text-sidebar-foreground/50">Free for 10 invoices and 10 quotations a month.</span>
+        <span className="text-xs text-sidebar-foreground/70">Always Free: 10 invoices & 10 quotations every month · No credit card required.</span>
       </aside>
       <div className="flex min-w-0 w-full flex-col items-center justify-center gap-6 px-4 py-8 sm:py-10">
         {children}

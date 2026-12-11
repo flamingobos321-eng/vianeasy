@@ -1,187 +1,366 @@
 import { Link } from "wouter";
-import { ArrowRight, Printer, Receipt, Landmark, FileSpreadsheet, MessageCircle, Download, Calculator, PackageSearch, FileMinus2, BarChart3 } from "lucide-react";
+import {
+  ArrowRight,
+  BarChart3,
+  Building2,
+  Check,
+  FileMinus2,
+  Landmark,
+  Mail,
+  PackageSearch,
+  Phone,
+  Printer,
+  Receipt,
+  ShieldCheck,
+} from "lucide-react";
 import { Logo } from "@/components/bits";
-import CustomerTestimonials from "@/components/customer-testimonials";
+import ConversionFaq from "@/components/conversion-faq";
 import { LegalLinks } from "@/components/legal-layout";
-import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF, OPERATOR } from "@/lib/legal-content";
 import PricingComparison from "@/components/pricing-comparison";
+import ProductShowcase from "@/components/product-showcase";
+import {
+  CONTACT_ADDRESS,
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  CONTACT_PHONE_HREF,
+  OPERATOR,
+  SUBSCRIPTION_SELLER,
+} from "@/lib/legal-content";
+import { trackMetaSignUpClick } from "@/lib/meta-pixel";
+
+const base = import.meta.env.BASE_URL;
 
 export default function Landing() {
   return (
-    <div className="paper-grain min-h-[100dvh] bg-background">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-        <Logo priority />
-        <nav className="flex items-center gap-2 text-sm">
-          <Link href="/demo" className="hidden rounded-md px-3 py-2 hover:bg-secondary sm:block" data-testid="link-demo-top">Live demo</Link>
-          <Link href="/sign-in" className="rounded-md px-3 py-2 hover:bg-secondary" data-testid="link-sign-in">Sign in</Link>
-          <Link href="/sign-up" className="rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground transition-transform hover:-translate-y-px" data-testid="link-sign-up">Start free</Link>
-        </nav>
+    <div className="min-h-[100dvh] bg-white text-foreground">
+      <header className="sticky top-0 z-30 border-b border-border/80 bg-white/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4">
+          <Link href="/" aria-label="VianEasy home" className="shrink-0">
+            <Logo priority />
+          </Link>
+          <nav aria-label="Primary navigation" className="flex items-center gap-1.5 text-sm sm:gap-2.5">
+            <Link
+              href="/demo"
+              className="hidden rounded-md px-3 py-2 font-medium text-foreground/85 transition-colors hover:bg-[hsl(203_75%_97%)] hover:text-primary sm:inline-flex"
+              data-testid="link-demo-top"
+            >
+              Explore Live Demo
+            </Link>
+            <Link
+              href="/sign-in"
+              className="rounded-md px-3 py-2 font-medium text-foreground/85 transition-colors hover:bg-[hsl(203_75%_97%)] hover:text-primary"
+              data-testid="link-sign-in"
+            >
+              Sign in
+            </Link>
+            <Link
+              href="/sign-up"
+              onClick={() => trackMetaSignUpClick("header")}
+              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 font-semibold text-primary-foreground shadow-sm transition-transform hover:-translate-y-px sm:px-4"
+              data-testid="link-sign-up"
+            >
+              Start Free
+            </Link>
+          </nav>
+        </div>
       </header>
 
-      <section className="mx-auto grid max-w-6xl gap-12 px-5 pb-20 pt-10 lg:grid-cols-[1.1fr_1fr] lg:pt-16">
-        <div className="rise">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs"><span className="h-1.5 w-1.5 rounded-full bg-accent" /> GST billing for shops, studios and traders</div>
-          <h1 className="font-display text-5xl font-semibold leading-[1.02] md:text-7xl">GST Billing <span className="text-accent">Made Simple.</span></h1>
-          <p className="mt-6 max-w-xl text-lg text-muted-foreground">Move off spreadsheets in minutes. Save your products and customers once, raise Tax Invoices, Bills of Supply, quotations, or credit notes, track every rupee received, and export monthly & GST reports for your CA.</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/sign-up" className="inline-flex items-center gap-2 rounded-md bg-accent px-5 py-3 font-semibold text-accent-foreground transition-transform hover:-translate-y-0.5" data-testid="link-hero-signup">Open your books <ArrowRight className="h-4 w-4" /></Link>
-            <Link href="/demo" className="inline-flex items-center gap-2 rounded-md border bg-card px-5 py-3 font-semibold transition-colors hover:bg-secondary" data-testid="link-hero-demo">Walk through the demo</Link>
-          </div>
-          <p className="mt-4 text-xs text-muted-foreground">Free for 10 invoices and 10 quotations every month. No card asked.</p>
-        </div>
-
-        <Link href="/demo" className="group relative block rise" style={{ animationDelay: ".12s" }} data-testid="link-demo-preview">
-          <div className="absolute -inset-4 rounded-2xl bg-gradient-to-br from-[hsl(191_86%_73%/.35)] to-[hsl(203_95%_33%/.12)]" />
-          <div className="relative rounded-lg border bg-card p-6 shadow-xl transition-transform group-hover:-translate-y-1">
-            <div className="flex items-start justify-between">
-              <div><div className="text-[11px] uppercase tracking-[0.18em] text-accent">Tax invoice</div><div className="num text-xl font-semibold">INV-2025-0042</div></div>
-              <span className="rounded-full border border-[hsl(38_70%_72%)] bg-[hsl(38_85%_90%)] px-2 py-0.5 text-[11px] uppercase text-[hsl(30_70%_30%)]">Part paid</span>
-            </div>
-            <div className="mt-5 space-y-2 border-y py-4 text-sm">
-              {[["Teak plywood 19mm", "8 x ₹2,340.00"], ["Fevicol SH 5kg", "3 x ₹1,185.00"], ["Installation labour", "1 x ₹4,500.00"]].map(([a, b]) => (
-                <div key={a} className="flex justify-between"><span>{a}</span><span className="num text-muted-foreground">{b}</span></div>
-              ))}
-            </div>
-            <dl className="num mt-4 space-y-1 text-sm">
-              <div className="flex justify-between"><dt className="font-sans text-muted-foreground">CGST 9%</dt><dd>₹2,409.75</dd></div>
-              <div className="flex justify-between"><dt className="font-sans text-muted-foreground">SGST 9%</dt><dd>₹2,409.75</dd></div>
-              <div className="flex justify-between border-t-2 border-foreground pt-2 text-base font-semibold"><dt className="font-sans">Total</dt><dd>₹31,594.50</dd></div>
-              <div className="flex justify-between font-semibold text-accent"><dt className="font-sans">Balance</dt><dd>₹11,594.50</dd></div>
-            </dl>
-            <div className="mt-5 flex items-center justify-between text-xs text-muted-foreground"><span>Example document</span><span className="inline-flex items-center gap-1 font-semibold text-foreground">Open read-only demo <ArrowRight className="h-3 w-3" /></span></div>
-          </div>
-        </Link>
-      </section>
-
-      <section className="border-y bg-card">
-        <div className="mx-auto grid max-w-6xl gap-x-8 gap-y-2 px-5 py-4 sm:grid-cols-2 md:grid-cols-3">
-          {[
-            [Receipt, "Every GST document type", "Tax Invoice, Bill of Supply, or No GST based on business and customer GST treatment. Inclusive or exclusive rates."],
-            [PackageSearch, "Saved products & HSN/SAC", "Store goods and services once with unit, default rate, and intra/inter-state GST rates so bills fill fast."],
-            [FileMinus2, "Quotes & credit notes", "Convert quotations into invoices in one click, and issue GST credit notes (CN-xxxx) for returns or adjustments."],
-            [Landmark, "Payments that reconcile", "Cash, UPI, bank, or other. Part payments and credit notes roll into a live balance per customer."],
-            [BarChart3, "Monthly & GST reports", "Review monthly totals, HSN summary, Nil/B2CS breakdown, and download clean CSVs for your CA."],
-            [Printer, "Print, PDF & WhatsApp", "Clean A4 templates with your logo and bank/UPI details, shareable link, or ready-to-send WhatsApp text."],
-          ].map(([Icon, t, b], i) => {
-            const I = Icon as typeof Receipt;
-            return (
-              <div key={i} className="py-6">
-                <I className="h-5 w-5 text-primary" />
-                <h3 className="mt-3 font-display text-lg font-semibold">{t as string}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{b as string}</p>
+      <main>
+        <section className="relative overflow-hidden bg-[linear-gradient(180deg,hsl(203_85%_97%)_0%,hsl(0_0%_100%)_68%)]">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-8 sm:px-5 sm:pb-20 sm:pt-12 lg:grid-cols-[1.02fr_1.08fr] lg:gap-12 lg:pt-16">
+            <div className="rise">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white px-3 py-1 text-xs font-semibold text-primary shadow-2xs">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
+                GST Billing for Indian Small Businesses
               </div>
-            );
-          })}
-        </div>
-      </section>
 
-      <section className="mx-auto grid max-w-6xl gap-10 px-5 py-20 md:grid-cols-2">
-        <div>
-          <h2 className="font-display text-4xl font-semibold">From quotation to cleared balance.</h2>
-          <p className="mt-4 text-muted-foreground">Save your frequent items and customers once, send a quote, convert it to an invoice with taxes intact, issue credit notes when needed, and watch the debtor list shrink.</p>
-        </div>
-        <ol className="space-y-4">
-          {[
-            "Set up your business with GST registration type, GSTIN, logo, bank details and UPI ID",
-            "Save customers (with GST treatment & state) and frequent products (with HSN/SAC & tax rates)",
-            "Raise a quotation, Tax Invoice, Bill of Supply, or credit note; CGST/SGST or IGST calculates automatically",
-            "Record payments as they arrive; overdue bills and customer statements update on their own",
-            "Review Monthly & GST reports and export clean CSVs for your CA",
-          ].map((s, i) => (
-            <li key={s} className="flex gap-4 border-b pb-4">
-              <span className="num text-sm text-accent">0{i + 1}</span><span>{s}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+              <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+                GST Billing <span className="text-primary">Made Simple.</span>
+              </h1>
 
-      <section className="border-y border-[hsl(213_26%_88%)] bg-[hsl(210_42%_96%)]/70" aria-labelledby="month-end-heading" data-testid="section-monthly-register">
-        <div className="mx-auto grid max-w-6xl gap-9 px-5 py-14 md:grid-cols-[.82fr_1.18fr] md:items-center md:py-16">
-          <div>
-            <p className="eyebrow mb-3 text-primary">A clearer month-end</p>
-            <h2 id="month-end-heading" className="font-display text-3xl font-semibold leading-tight md:text-4xl">Know what came in.<br /><span className="text-primary">Know what is still due.</span></h2>
-            <p className="mt-4 max-w-lg text-muted-foreground">Record each payment or credit note against its invoice and keep the remaining balance visible. At month-end, review your Monthly overview and GST report (including HSN summary) and export CSVs for your records or CA.</p>
-            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-foreground">
-              <span className="inline-flex items-center gap-2"><MessageCircle className="h-4 w-4 text-primary" /> WhatsApp when you choose</span>
-              <span className="inline-flex items-center gap-2"><Download className="h-4 w-4 text-primary" /> Print or save as PDF</span>
-            </div>
-            <p className="mt-3 text-xs text-muted-foreground">Sharing is always manual. VianEasy prepares the document or message; you decide when to send it.</p>
-          </div>
-          <div className="overflow-hidden rounded-xl border border-[hsl(213_26%_87%)] bg-card shadow-[0_18px_50px_-36px_hsl(212_45%_22%/.35)]">
-            <div className="flex items-center justify-between border-b px-4 py-3 sm:px-5">
-              <div>
-                <p className="text-xs font-semibold text-muted-foreground">EXAMPLE MONTHLY REGISTER</p>
-                <p className="mt-0.5 text-sm font-semibold">March · payment status</p>
+              <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground sm:mt-5 sm:text-lg">
+                Create professional GST invoices and quotations, manage customers and track payments — all in one simple billing app.
+              </p>
+
+              <div
+                className="mt-6 rounded-xl border border-primary/20 bg-white p-4 shadow-[0_12px_30px_-20px_hsl(203_95%_33%/.32)] sm:p-5"
+                data-testid="card-always-free"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[hsl(203_80%_94%)] px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-primary">
+                    Always Free
+                  </span>
+                  <span className="text-xs font-semibold text-muted-foreground">₹0 forever · Start in 60 seconds</span>
+                </div>
+                <ul className="mt-3 grid gap-2 text-sm font-medium text-foreground sm:grid-cols-3">
+                  <li className="flex items-center gap-2">
+                    <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span>10 invoices every month</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span>10 quotations every month</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span>No credit card required</span>
+                  </li>
+                </ul>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-[hsl(206_65%_95%)] px-2.5 py-1.5 text-xs font-semibold text-primary"><FileSpreadsheet className="h-3.5 w-3.5" /> CSV export</span>
+
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <Link
+                  href="/sign-up"
+                  onClick={() => trackMetaSignUpClick("hero")}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3.5 text-base font-semibold text-primary-foreground shadow-[0_14px_30px_-12px_hsl(203_95%_33%/.65)] transition-transform hover:-translate-y-0.5 sm:w-auto"
+                  data-testid="link-hero-signup"
+                >
+                  Start Free <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/demo"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-primary/25 bg-white px-5 py-3.5 text-base font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-[hsl(203_75%_97%)] sm:w-auto"
+                  data-testid="link-hero-demo"
+                >
+                  Explore Live Demo
+                </Link>
+              </div>
+
+              <p className="mt-3.5 text-xs text-muted-foreground">
+                Includes a one-time 7-day Pro trial for new workspaces · No automatic charges.
+              </p>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs" aria-label="Example monthly invoice register" data-testid="table-monthly-register">
-                <thead>
-                  <tr className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    <th scope="col" className="px-4 py-2.5 sm:px-5">Document</th>
-                    <th scope="col" className="px-2 py-2.5">Received</th>
-                    <th scope="col" className="px-4 py-2.5 text-right sm:px-5">Balance</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {[
-                ["INV-042 · Teak Interiors", "₹20,000", "₹11,594.50", "Part paid"],
-                ["INV-041 · Nila Electricals", "₹8,750", "₹0.00", "Paid"],
-                ["INV-039 · Aster Studio", "₹0", "₹6,490.00", "Unpaid"],
-                  ].map(([document, received, balance, status], index) => (
-                    <tr key={document} data-testid={`row-monthly-register-${index + 1}`}>
-                      <th scope="row" className="min-w-0 px-4 py-3 text-left font-medium sm:px-5">
-                        <span className="block truncate">{document}</span>
-                        <span className="mt-0.5 block text-[10px] font-normal text-muted-foreground sm:text-xs">{status}</span>
-                      </th>
-                      <td className="num whitespace-nowrap px-2 py-3 text-muted-foreground">{received}</td>
-                      <td className={`num whitespace-nowrap px-4 py-3 text-right font-semibold sm:px-5 ${balance === "₹0.00" ? "text-muted-foreground" : "text-foreground"}`}>{balance}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+
+            <Link
+              href="/demo"
+              className="group relative block rise"
+              style={{ animationDelay: ".08s" }}
+              data-testid="link-demo-preview"
+            >
+              <div
+                className="absolute -inset-3 rounded-2xl bg-[linear-gradient(135deg,hsl(203_95%_33%/.18),hsl(203_85%_88%/.28))]"
+                aria-hidden="true"
+              />
+              <div className="relative overflow-hidden rounded-xl border border-primary/20 bg-white shadow-[0_24px_60px_-28px_hsl(203_95%_33%/.32)] transition-transform duration-200 group-hover:-translate-y-1">
+                <div className="flex items-center justify-between border-b border-border bg-[hsl(203_60%_98%)] px-4 py-2.5 text-xs">
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="h-2.5 w-2.5 rounded-full bg-primary/30" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-primary/20" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-primary/15" />
+                  </div>
+                  <span className="font-medium text-foreground/80">VianEasy · Live Dashboard</span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-primary">
+                    Interactive demo <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </span>
+                </div>
+                <img
+                  src={`${base}screenshots/dashboard.jpg`}
+                  alt="VianEasy GST billing dashboard showing outstanding dues, overdue invoices, collected revenue and recent documents"
+                  width={1280}
+                  height={800}
+                  fetchPriority="high"
+                  className="block h-auto w-full bg-white"
+                />
+                <div className="flex items-center justify-between border-t border-border bg-white px-4 py-2.5 text-xs text-muted-foreground">
+                  <span>Actual application screen · No sign-up needed to explore</span>
+                  <span className="font-semibold text-primary group-hover:underline">Open demo</span>
+                </div>
+              </div>
+            </Link>
+          </div>
+        </section>
+
+        <ProductShowcase />
+
+        <section className="mx-auto max-w-6xl px-5 py-14 sm:py-18" aria-labelledby="capabilities-heading">
+          <div className="max-w-2xl">
+            <p className="eyebrow mb-2 text-primary">Built for daily billing</p>
+            <h2 id="capabilities-heading" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+              Everything you need from quotation to payment.
+            </h2>
+          </div>
+
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              [
+                Receipt,
+                "Every GST document type",
+                "Tax Invoice, Bill of Supply or No GST based on business and customer GST treatment, with inclusive or exclusive tax rates.",
+              ],
+              [
+                PackageSearch,
+                "Saved products & HSN/SAC",
+                "Store goods and services once with unit, default rate and intra/inter-state GST rates so invoices fill in seconds.",
+              ],
+              [
+                FileMinus2,
+                "Quotations & credit notes",
+                "Convert approved quotations into GST invoices in one click, and issue GST credit notes (CN-xxxx) for returns or adjustments.",
+              ],
+              [
+                Landmark,
+                "Payment tracking & dues",
+                "Record cash, UPI or bank payments. Part payments and credit notes update live outstanding balances automatically.",
+              ],
+              [
+                BarChart3,
+                "Monthly & GST reports",
+                "Review monthly totals, CGST/SGST/IGST charged, HSN/SAC summary and export clean CSVs for your CA.",
+              ],
+              [
+                Printer,
+                "Print, PDF & WhatsApp",
+                "Clean A4 templates with your logo, bank and UPI details, shareable document link, or ready-to-send WhatsApp text.",
+              ],
+            ].map(([Icon, title, body]) => {
+              const IconComp = Icon as typeof Receipt;
+              return (
+                <div
+                  key={title as string}
+                  className="rounded-xl border border-border bg-white p-5 shadow-[0_8px_24px_-20px_hsl(203_95%_33%/.22)]"
+                >
+                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[hsl(203_80%_95%)] text-primary">
+                    <IconComp className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="mt-4 font-display text-lg font-semibold text-foreground">{title as string}</h3>
+                  <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{body as string}</p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section
+          className="border-y border-border bg-[hsl(203_65%_98%)]"
+          aria-labelledby="trust-heading"
+          data-testid="section-trust"
+        >
+          <div className="mx-auto max-w-6xl px-5 py-14 sm:py-18">
+            <div className="max-w-2xl">
+              <p className="eyebrow mb-2 text-primary">Transparent & trustworthy</p>
+              <h2 id="trust-heading" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+                Built and operated by {OPERATOR}
+              </h2>
+              <p className="mt-3 text-base leading-7 text-muted-foreground">
+                No hidden recurring charges, no exaggerated claims, and direct support when you need help with your billing workspace.
+              </p>
             </div>
-            <div className="flex items-center justify-between border-t bg-[hsl(210_38%_98%)] px-4 py-3 text-xs sm:px-5">
-              <span className="inline-flex items-center gap-2 text-muted-foreground"><Calculator className="h-4 w-4 text-primary" /> Balances update as payments are recorded</span>
-              <span className="num hidden font-semibold sm:inline">3 invoices</span>
+
+            <div className="mt-8 grid gap-5 md:grid-cols-3">
+              <div className="rounded-xl border border-border bg-white p-6 shadow-2xs">
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[hsl(203_80%_95%)] text-primary">
+                  <Building2 className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <h3 className="mt-4 font-display text-lg font-semibold">Registered Indian company</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                  VianEasy is developed and operated by <strong>{OPERATOR}</strong> in Pune, Maharashtra (GSTIN {SUBSCRIPTION_SELLER.gstin}).
+                </p>
+                <p className="mt-2 text-xs leading-5 text-muted-foreground">{CONTACT_ADDRESS}</p>
+              </div>
+
+              <div className="rounded-xl border border-border bg-white p-6 shadow-2xs">
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[hsl(203_80%_95%)] text-primary">
+                  <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <h3 className="mt-4 font-display text-lg font-semibold">Private workspace & data handling</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                  Your business, customer and billing records stay private to your signed-in account. We never sell customer data, and you can print/save PDFs or export CSV reports anytime.
+                </p>
+                <Link href="/privacy-policy" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+                  Read Privacy Policy <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="rounded-xl border border-border bg-white p-6 shadow-2xs">
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[hsl(203_80%_95%)] text-primary">
+                  <Mail className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <h3 className="mt-4 font-display text-lg font-semibold">Direct human support</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                  Questions about setting up your GST details, templates or account? Reach our team directly by email or phone.
+                </p>
+                <div className="mt-3 flex flex-col gap-1.5 text-sm font-medium">
+                  <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex items-center gap-2 text-primary hover:underline">
+                    <Mail className="h-3.5 w-3.5" aria-hidden="true" /> {CONTACT_EMAIL}
+                  </a>
+                  <a href={CONTACT_PHONE_HREF} className="inline-flex items-center gap-2 text-primary hover:underline">
+                    <Phone className="h-3.5 w-3.5" aria-hidden="true" /> {CONTACT_PHONE}
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-14 sm:py-16" aria-labelledby="learn-billing-heading">
-        <div className="max-w-2xl">
-          <p className="eyebrow mb-2 text-primary">Helpful starting points</p>
-          <h2 id="learn-billing-heading" className="font-display text-2xl font-semibold sm:text-3xl">
-            Find the billing workflow that fits your next step
-          </h2>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            See what the monthly Free plan includes, or learn how VianEasy prepares GST invoices and tracks payments.
-          </p>
-        </div>
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
-          <Link href="/free-gst-billing-software" className="group rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/35 hover:bg-[hsl(203_70%_98%)]">
-            <span className="text-xs font-bold uppercase tracking-[0.12em] text-primary">Free plan</span>
-            <span className="mt-2 block font-display text-xl font-semibold">Free GST billing for small businesses</span>
-            <span className="mt-2 block text-sm leading-6 text-muted-foreground">Understand the 10-invoice and 10-quotation monthly allowance, what stays available, and how to get started.</span>
-            <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">View Free plan details <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
-          </Link>
-          <Link href="/gst-invoice-software" className="group rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/35 hover:bg-[hsl(203_70%_98%)]">
-            <span className="text-xs font-bold uppercase tracking-[0.12em] text-primary">Invoice workflow</span>
-            <span className="mt-2 block font-display text-xl font-semibold">GST invoice software for small businesses</span>
-            <span className="mt-2 block text-sm leading-6 text-muted-foreground">Learn how customer details, HSN/SAC items, supported GST calculations, receipts and balances fit together.</span>
-            <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">Explore GST invoicing <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></span>
-          </Link>
-        </div>
-      </section>
+        <PricingComparison />
 
-      <CustomerTestimonials />
+        <ConversionFaq />
 
-      <PricingComparison />
+        <section className="mx-auto max-w-6xl px-5 py-12" aria-labelledby="learn-billing-heading">
+          <div className="grid gap-4 md:grid-cols-2">
+            <Link
+              href="/free-gst-billing-software"
+              className="group rounded-xl border border-border bg-white p-5 transition-colors hover:border-primary/40 hover:bg-[hsl(203_75%_98%)]"
+            >
+              <span className="text-xs font-bold uppercase tracking-[0.12em] text-primary">Free plan guide</span>
+              <span className="mt-2 block font-display text-xl font-semibold text-foreground">
+                Free GST billing for small businesses
+              </span>
+              <span className="mt-1.5 block text-sm leading-6 text-muted-foreground">
+                See how the 10-invoice and 10-quotation monthly allowance works and what stays available forever.
+              </span>
+              <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+                View Free plan details <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </Link>
+            <Link
+              href="/gst-invoice-software"
+              className="group rounded-xl border border-border bg-white p-5 transition-colors hover:border-primary/40 hover:bg-[hsl(203_75%_98%)]"
+            >
+              <span className="text-xs font-bold uppercase tracking-[0.12em] text-primary">Invoice workflow</span>
+              <span className="mt-2 block font-display text-xl font-semibold text-foreground">
+                GST invoice software for small businesses
+              </span>
+              <span className="mt-1.5 block text-sm leading-6 text-muted-foreground">
+                Learn how HSN/SAC items, CGST/SGST & IGST calculations, receipts and customer balances fit together.
+              </span>
+              <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+                Explore GST invoicing <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </Link>
+          </div>
+        </section>
 
-      <footer className="border-t">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-5 py-6 text-muted-foreground lg:flex-row lg:gap-6">
+        <section className="mx-auto max-w-6xl px-5 pb-16 pt-2" aria-labelledby="final-cta-heading">
+          <div className="rounded-2xl bg-[linear-gradient(135deg,hsl(206_88%_19%)_0%,hsl(203_95%_33%)_100%)] px-6 py-10 text-center text-white shadow-[0_24px_55px_-28px_hsl(203_95%_33%/.65)] sm:px-10 sm:py-12">
+            <h2 id="final-cta-heading" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+              Create your first GST invoice in minutes.
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-white/85 sm:text-base">
+              Always free for up to 10 invoices and 10 quotations every month — plus a 7-day Pro trial for new workspaces with no credit card required.
+            </p>
+            <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Link
+                href="/sign-up"
+                onClick={() => trackMetaSignUpClick("bottom_banner")}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white px-6 py-3.5 text-base font-semibold text-primary shadow-sm transition-transform hover:-translate-y-0.5 sm:w-auto"
+                data-testid="button-bottom-start-free"
+              >
+                Start Free <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/demo"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/35 bg-white/10 px-5 py-3.5 text-base font-semibold text-white transition-colors hover:bg-white/20 sm:w-auto"
+              >
+                Explore Live Demo
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-border bg-white">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-5 py-7 text-muted-foreground lg:flex-row lg:gap-6">
           <Link href="/" aria-label="VianEasy home" className="shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <Logo className="scale-90" />
           </Link>

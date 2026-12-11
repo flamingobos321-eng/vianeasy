@@ -1,21 +1,34 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Redirect, useLocation } from "wouter";
+import { useUser } from "@clerk/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCreateWorkspace, useGetWorkspace } from "@workspace/api-client-react";
 import { BusinessForm } from "@/components/business-form";
 import { Logo, LoadingRows } from "@/components/bits";
 import { Input } from "@/components/ui/input";
 import { errMsg } from "@/lib/format";
+import { trackMetaCompleteRegistration } from "@/lib/meta-pixel";
 import { clearStoredReferralCode, getStoredReferralCode } from "@/lib/referral-storage";
 import { PRO_TRIAL_DAYS } from "@workspace/api-zod/plans";
 
 export default function Onboarding() {
   const qc = useQueryClient();
   const [, nav] = useLocation();
+  const { user } = useUser();
   const ws = useGetWorkspace();
   const create = useCreateWorkspace();
   const [err, setErr] = useState("");
   const [referralCode, setReferralCode] = useState(() => getStoredReferralCode());
+
+  // Fire CompleteRegistration once when a newly verified user reaches onboarding
+  // (deduplicated persistently by Clerk user ID).
+  useEffect(() => {
+    if (!user?.id || !user.createdAt) return;
+    const ageMs = Date.now() - new Date(user.createdAt).getTime();
+    if (ageMs >= 0 && ageMs <= 15 * 60 * 1000) {
+      trackMetaCompleteRegistration(user.id);
+    }
+  }, [user?.id, user?.createdAt]);
 
   if (ws.isLoading) return <div className="mx-auto max-w-xl p-10"><div className="mb-6"><Logo /></div><LoadingRows /></div>;
   if (ws.data?.business) return <Redirect to="/dashboard" />;
@@ -57,6 +70,7 @@ export default function Onboarding() {
               { data: { ...data, ...(referralCode.trim() ? { referralCode: referralCode.trim() } : {}) } },
               {
                 onSuccess: () => {
+                  if (user?.id) trackMetaCompleteRegistration(user.id);
                   clearStoredReferralCode();
                   qc.invalidateQueries();
                   nav("/dashboard");

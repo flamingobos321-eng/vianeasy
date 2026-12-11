@@ -41,9 +41,24 @@ const DEMO_PRODUCTS = [
   { id: "dp-6", name: "Social media package", kind: "service", hsn: "9983", unit: "SET", rate: 12000, taxPreference: "taxable", intraGstRate: 18, interGstRate: 18 },
 ] as const;
 
+const VALID_TABS: readonly Tab[] = ["dashboard", "documents", "products", "customers", "reports", "business"];
+const VALID_FILTERS: readonly DocFilter[] = ["all", "invoice", "quotation", "credit_note"];
+
+function initialDemoState(): { tab: Tab; docFilter: DocFilter } {
+  if (typeof window === "undefined") return { tab: "dashboard", docFilter: "all" };
+  const params = new URLSearchParams(window.location.search);
+  const rawTab = params.get("tab") as Tab | null;
+  const rawFilter = params.get("filter") as DocFilter | null;
+  return {
+    tab: rawTab && VALID_TABS.includes(rawTab) ? rawTab : "dashboard",
+    docFilter: rawFilter && VALID_FILTERS.includes(rawFilter) ? rawFilter : "all",
+  };
+}
+
 export default function DemoPage() {
-  const [tab, setTab] = useState<Tab>("dashboard");
-  const [docFilter, setDocFilter] = useState<DocFilter>("all");
+  const initial = useMemo(() => initialDemoState(), []);
+  const [tab, setTab] = useState<Tab>(initial.tab);
+  const [docFilter, setDocFilter] = useState<DocFilter>(initial.docFilter);
   const [open, setOpen] = useState<Document | null>(null);
   const dash = useQuery({ queryKey: ["demo", "dashboard"], queryFn: () => getJson<Dashboard>(`${basePath}/api/demo/dashboard`) });
   const docs = useQuery({ queryKey: ["demo", "documents"], queryFn: () => getJson<Document[]>(`${basePath}/api/demo/documents`) });

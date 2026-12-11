@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import { BILLING_PLANS, DOCUMENT_TEMPLATES, PRO_TRIAL_DAYS } from "@workspace/api-zod/plans";
 import { SUBSCRIPTION_TAX } from "@workspace/api-zod/subscription-billing";
 import type { FoundingOfferAvailability } from "@workspace/api-client-react";
-import { Check, Clock3, FileText, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Clock3, FileText, LockKeyhole, Sparkles } from "lucide-react";
+import { trackMetaSignUpClick } from "@/lib/meta-pixel";
 import "./pricing-comparison.css";
 
 type PricingComparisonProps = {
@@ -114,19 +116,29 @@ export default function PricingComparison({ currentPlan, entitlementStatus, foun
             </div>
             <span className="plan-status plan-status-available"><span />Available now</span>
           </div>
-          <div className="pricing-price"><span className="price-zero">₹0</span><span className="price-period">/ month</span></div>
-          <p className="pricing-price-note">Free after your trial · no card needed</p>
+          <div className="pricing-price"><span className="price-zero">₹0</span><span className="price-period">forever</span></div>
+          <p className="pricing-price-note">Always free · no credit card required</p>
           <div className="pricing-limit">
             <FileText aria-hidden="true" />
             <span><strong>{BILLING_PLANS.free.monthlyLimit} invoices</strong> and <strong>{BILLING_PLANS.free.monthlyLimit} quotations</strong> per calendar month</span>
           </div>
           <ul className="pricing-feature-list">
+            <li><Check aria-hidden="true" />Essential GST billing features</li>
             <li><Check aria-hidden="true" />{freeTemplate?.name ?? "Standard"} document template</li>
             <li><Check aria-hidden="true" />VianEasy branding on new documents</li>
-            <li><Check aria-hidden="true" />Email help</li>
           </ul>
           {currentPlan === "free" && <div className="current-plan-note" data-testid="status-current-free">Your current plan</div>}
-          {currentPlan !== "free" && <div className="plan-availability-copy">Free is ready whenever you are.</div>}
+          {!currentPlan && (
+            <Link
+              href="/sign-up"
+              onClick={() => trackMetaSignUpClick("pricing_free")}
+              className="pricing-cta-button"
+              data-testid="button-pricing-start-free"
+            >
+              Start Free <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          )}
+          {currentPlan && currentPlan !== "free" && <div className="plan-availability-copy">Free is ready whenever you are.</div>}
         </article>
 
         <article className={`pricing-card pricing-pro ${currentPlan === "pro" ? "is-current" : ""}`} data-testid="card-plan-pro">
@@ -165,9 +177,9 @@ export default function PricingComparison({ currentPlan, entitlementStatus, foun
             <li><Check aria-hidden="true" />No VianEasy branding on new documents</li>
             <li><Check aria-hidden="true" />Priority email help</li>
           </ul>
-          <div className="pricing-checkout-note" role="status" data-testid="status-pro-trial-and-checkout">
-            <Check aria-hidden="true" />
-            <span><strong>New businesses get one {PRO_TRIAL_DAYS}-day Pro trial.</strong> Paid Pro is available from Pro billing on the Plans page. Purchases are manual; there is no automatic renewal. If you do not pay, access returns to Free when the trial ends.</span>
+          <div className="coming-soon-note" role="status" data-testid="status-pro-coming-soon">
+            <LockKeyhole aria-hidden="true" />
+            <span><strong>Paid checkout is not available yet.</strong> Test checkout availability is shown in Pro billing on the Plans page. One {PRO_TRIAL_DAYS}-day trial for new businesses only. Existing businesses do not receive a new trial. No automatic charges; unpaid accounts return to Free.</span>
           </div>
           <p className="pricing-price-note" data-testid="text-subscription-total">
             Founding base ₹{money(foundingPrice * 100)} + GST 18% ₹{money(foundingTaxPaise)} = <strong>Total ₹{money(foundingPrice * 100 + foundingTaxPaise)}</strong>.
