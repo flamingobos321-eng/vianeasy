@@ -13,6 +13,15 @@ export type ProviderPayment = {
   status: "created" | "authorized" | "captured" | "refunded" | "failed";
   captured: boolean; amount_refunded: number; created_at: number;
 };
+export type ProviderRefund = {
+  id: string;
+  refundId: string;
+  orderId: string;
+  paymentId: string;
+  amount: number;
+  currency: "INR";
+  status: "SUCCESS" | "PENDING" | "PENDING_APPROVAL" | "CANCELLED" | "ONHOLD" | "REJECTED";
+};
 export interface PaymentProvider {
   name: GatewayName;
   environment: GatewayEnvironment;
@@ -22,4 +31,5 @@ export interface PaymentProvider {
   findOrders(receipt: string): Promise<ProviderOrder[]>;
   getOrder(id: string): Promise<ProviderOrder>;
   payments(orderId: string): Promise<ProviderPayment[]>;
+  createRefund?(orderId: string, refundId: string, amountPaise: number, note: string): Promise<ProviderRefund>;
 }

@@ -297,14 +297,106 @@ export async function reconcileBusiness(businessId: string, provider: PaymentPro
   for (const row of rows) await reconcileOrder(row, provider, db);
 }
 
-export async function cancelRenewal(businessId: string, db: Knex = sql, now = new Date()) {
+export const AUTO_REFUND_WINDOW_DAYS = 7;
+const AUTO_REFUND_WINDOW_MS = AUTO_REFUND_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+
+/**
+ * Policy rule: a business may receive an automatic full refund on cancellation
+ * ONLY within 7 calendar days of its FIRST successful Pro purchase in the
+ * active gateway environment. Renewal purchases never restart the window.
+ */
+export function findAutoRefundEligiblePurchase(
+  orders: ProOrder[],
+  environment: GatewayEnvironment,
+  now = new Date(),
+): ProOrder | null {
+  const capturedInEnv = orders.filter(
+    (row) => row.gateway_environment === environment && Boolean(row.captured_at),
+  );
+  if (capturedInEnv.length !== 1) return null;
+  const first = capturedInEnv[0];
+  if (
+    first.status !== "paid" ||
+    first.refunded_paise > 0 ||
+    first.provider_name !== "cashfree" ||
+    !first.provider_order_id ||
+    !first.captured_at
+  ) {
+    return null;
+  }
+  const capturedMs = Date.parse(first.captured_at);
+  if (!Number.isFinite(capturedMs)) return null;
+  const elapsed = now.getTime() - capturedMs;
+  if (elapsed < 0 || elapsed > AUTO_REFUND_WINDOW_MS) return null;
+  return first;
+}
+
+export async function cancelRenewal(
+  businessId: string,
+  provider?: PaymentProvider | null,
+  db: Knex = sql,
+  now = new Date(),
+): Promise<{
+  refunded: boolean;
+  refundStatus: string | null;
+  refundId: string | null;
+  purchaseId: string | null;
+}> {
+  let eligible: ProOrder | null = null;
+  if (provider?.createRefund) {
+    const orders = await db<ProOrder>("bw_pro_orders")
+      .where({ business_id: businessId, gateway_environment: provider.environment })
+      .orderBy("created_at", "asc");
+    eligible = findAutoRefundEligiblePurchase(orders, provider.environment, now);
+  }
+
+  let refundStatus: string | null = null;
+  let refundId: string | null = null;
+  let refundedAmountPaise = 0;
+
+  if (eligible && provider?.createRefund && eligible.provider_order_id) {
+    refundId = `ve_ref_${eligible.id.replaceAll("-", "").slice(0, 32)}`;
+    const refund = await provider.createRefund(
+      eligible.provider_order_id,
+      refundId,
+      eligible.total_paise,
+      "VianEasy 7-day first-purchase cancellation refund",
+    );
+    refundStatus = refund.status;
+    if (refund.status === "REJECTED" || refund.status === "CANCELLED") {
+      throw new BillingError(
+        "Cashfree could not process the automatic refund right now. Please email hello@viantechnovations.com with your payment reference.",
+        502,
+      );
+    }
+    if (refund.status === "SUCCESS") {
+      refundedAmountPaise = Math.min(eligible.total_paise, refund.amount);
+    }
+  }
+
   await db.transaction(async (trx) => {
     const business = await trx("bw_businesses").where("id", businessId).forUpdate().first();
     if (!business) throw new BillingError("Business not found.", 404);
     const data = JSON.parse(business.data);
     data._billing = { ...data._billing, cancelledAt: data._billing?.cancelledAt ?? now.toISOString() };
     await trx("bw_businesses").where("id", businessId).update({ data: JSON.stringify(data) });
+
+    if (eligible && refundedAmountPaise === eligible.total_paise) {
+      await trx("bw_pro_orders").where("id", eligible.id).update({
+        refunded_paise: refundedAmountPaise,
+        status: "refunded",
+        checked_at: now.toISOString(),
+      });
+      await projectEntitlements(trx, { id: business.id, data: JSON.stringify(data) }, eligible.gateway_environment);
+    }
   });
+
+  return {
+    refunded: Boolean(eligible && refundStatus),
+    refundStatus,
+    refundId,
+    purchaseId: eligible?.id ?? null,
+  };
 }
 
 export async function billingStatus(businessId: string, db: Knex = sql, now = new Date()) {

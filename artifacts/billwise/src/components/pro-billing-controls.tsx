@@ -302,16 +302,41 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
     }
   };
 
+  const sameModeCaptured = purchases.filter((p) => p.mode === data?.mode && (p.status === "paid" || p.status === "refunded"));
+  const autoRefundEligiblePurchase = (() => {
+    if (sameModeCaptured.length !== 1) return null;
+    const first = sameModeCaptured[0];
+    if (first.status !== "paid" || first.refundedPaise > 0 || first.provider !== "cashfree") return null;
+    const placedMs = Date.parse(first.createdAt);
+    if (!Number.isFinite(placedMs)) return null;
+    return Date.now() - placedMs <= 7 * 24 * 60 * 60 * 1000 ? first : null;
+  })();
+
   const cancel = async () => {
-    if (!window.confirm("Stop manual renewal? Paid access remains until its service end date. This does not refund purchases or stop a payment already processing.")) return;
+    const confirmMsg = autoRefundEligiblePurchase
+      ? `Cancel Pro and automatically request a full refund of ${money(autoRefundEligiblePurchase.totalPaise)} via Cashfree? Your workspace will return to Free once the refund confirms, while all existing records remain safe.`
+      : "Stop manual renewal? Paid access remains until its service end date. This does not refund purchases or stop a payment already processing.";
+    if (!window.confirm(confirmMsg)) return;
     setError("");
     setNotice("");
     setCancelledBusy(true);
     try {
       await cancelRenewal.mutateAsync();
       await invalidateBilling();
-      await billing.refetch();
-      setNotice("Manual renewal cancelled. Paid access stays available until the end of the current paid period.");
+      const refreshed = await billing.refetch();
+      const updated = autoRefundEligiblePurchase
+        ? refreshed.data?.purchases.find((p) => p.id === autoRefundEligiblePurchase.id)
+        : null;
+      if (autoRefundEligiblePurchase) {
+        setConfirmedPurchase(null);
+        setNotice(
+          updated?.status === "refunded"
+            ? `Subscription cancelled and full refund of ${money(autoRefundEligiblePurchase.totalPaise)} confirmed via Cashfree. Your workspace is now on Free and all existing records remain safe.`
+            : `Subscription cancelled and full refund of ${money(autoRefundEligiblePurchase.totalPaise)} initiated via Cashfree. Bank credit timing depends on your payment method; click Recheck status to see final confirmation.`,
+        );
+      } else {
+        setNotice("Manual renewal cancelled. Paid access stays available until the end of the current paid period.");
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Renewal could not be cancelled. Recheck billing status.");
     } finally {
@@ -362,16 +387,17 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
                 <span className={`rounded-full border px-2.5 py-1 text-xs font-bold ${statusTone[status] ?? statusTone.free}`}>{status.toUpperCase()}</span>
               </div>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                {status === "paid" || status === "cancelled" ? "Your paid Pro access remains active through its end date. Cancelling manual renewal does not refund completed purchases." :
-                  status === "pending" ? "A payment is still being confirmed. Use Recheck status above or reopen the same order rather than starting a new one." :
-                    status === "failed" ? "Your last payment did not complete. Use Recheck status above if you already paid, or try again on the right." :
-                      status === "refunded" ? "A refund is recorded in your purchase history. All existing business records remain safe." :
-                        "Manual renewal only — no auto-debit. Pro activates immediately once your payment is confirmed."}
+                {autoRefundEligiblePurchase ? `Within your 7-day first-purchase refund window: cancelling now automatically initiates a full refund of ${money(autoRefundEligiblePurchase.totalPaise)} via Cashfree.` :
+                  status === "paid" || status === "cancelled" ? "Your paid Pro access remains active through its end date. Cancelling manual renewal does not refund completed purchases." :
+                    status === "pending" ? "A payment is still being confirmed. Use Recheck status above or reopen the same order rather than starting a new one." :
+                      status === "failed" ? "Your last payment did not complete. Use Recheck status above if you already paid, or try again on the right." :
+                        status === "refunded" ? "A refund is recorded in your purchase history. All existing business records remain safe." :
+                          "Manual renewal only — no auto-debit. Pro activates immediately once your payment is confirmed."}
               </p>
               {data.cancelledAt && <p className="mt-2 text-xs text-muted-foreground">Renewal cancelled {fmtDate(data.cancelledAt)}.</p>}
               {(status === "paid" || status === "cancelled") && !data.cancelledAt && (
                 <button type="button" onClick={cancel} disabled={cancelledBusy || cancelRenewal.isPending} className="mt-4 min-h-10 rounded-lg border border-border px-3 text-sm font-semibold hover:bg-secondary disabled:opacity-60" data-testid="button-cancel-pro-renewal">
-                  {cancelledBusy ? "Cancelling…" : "Cancel manual renewal"}
+                  {cancelledBusy ? (autoRefundEligiblePurchase ? "Cancelling & initiating refund…" : "Cancelling…") : autoRefundEligiblePurchase ? "Cancel & request full refund" : "Cancel manual renewal"}
                 </button>
               )}
               {status === "pending" && <button type="button" onClick={reconcileNow} disabled={reconciling} className="mt-4 min-h-10 rounded-lg border border-amber-300 px-3 text-sm font-semibold text-amber-950 hover:bg-amber-100 disabled:opacity-60" data-testid="button-resolve-pending">Resolve pending payment</button>}

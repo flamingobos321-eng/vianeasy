@@ -3,7 +3,7 @@ import Decimal from "decimal.js";
 import { z } from "zod";
 import { SUBSCRIPTION_LAUNCH } from "@workspace/api-zod/subscription-billing";
 import { BillingError } from "./billing-math";
-import type { GatewayEnvironment, PaymentProvider, ProviderOrder, ProviderPayment } from "./payment-provider";
+import type { GatewayEnvironment, PaymentProvider, ProviderOrder, ProviderPayment, ProviderRefund } from "./payment-provider";
 
 export const CASHFREE_API_VERSION = "2026-01-01";
 const id = z.union([z.string().regex(/^\d{1,40}$/), z.number().int().positive().max(Number.MAX_SAFE_INTEGER)]).transform(String);
@@ -21,6 +21,7 @@ const rawPayment = z.object({
 });
 const rawRefund = z.object({
   cf_refund_id: id, cf_payment_id: id, order_id: orderId,
+  refund_id: z.string().min(1).optional(),
   refund_amount: amount, refund_currency: z.literal("INR"),
   refund_status: z.enum(["SUCCESS", "PENDING", "PENDING_APPROVAL", "CANCELLED", "ONHOLD", "REJECTED"]),
 });
@@ -201,6 +202,40 @@ export function cashfreeProvider(config: CashfreeConfig = credentials(), http: t
           captured, created_at: Math.floor(timestamp / 1000), amount_refunded: refunded.get(payment.cf_payment_id) ?? 0,
         };
       });
+    },
+    createRefund: async (order, refundId, amountPaise, note): Promise<ProviderRefund> => {
+      orderId.parse(order);
+      if (!/^[A-Za-z0-9_-]{3,40}$/.test(refundId)) {
+        throw new BillingError("Invalid Cashfree refund reference.", 400);
+      }
+      if (!Number.isSafeInteger(amountPaise) || amountPaise <= 0) {
+        throw new BillingError("Refund amount must be positive.", 400);
+      }
+      const normalizeRefund = (value: unknown): ProviderRefund => {
+        const refund = rawRefund.parse(value);
+        if (refund.order_id !== order) throw new BillingError("Cashfree refund belongs to another order.", 409);
+        return {
+          id: refund.cf_refund_id,
+          refundId: refund.refund_id ?? refundId,
+          orderId: refund.order_id,
+          paymentId: refund.cf_payment_id,
+          amount: cashfreePaise(refund.refund_amount),
+          currency: refund.refund_currency,
+          status: refund.refund_status,
+        };
+      };
+      // Check existing refunds first so retries never trigger a duplicate refund.
+      const existingRaw = z.array(rawRefund).parse(await request(`/orders/${encodeURIComponent(order)}/refunds`));
+      const existing = existingRaw.find((r) => r.refund_id === refundId || r.refund_status === "SUCCESS" || r.refund_status === "PENDING" || r.refund_status === "PENDING_APPROVAL");
+      if (existing) {
+        return normalizeRefund(existing);
+      }
+      const created = await request(`/orders/${encodeURIComponent(order)}/refunds`, {
+        refund_amount: new Decimal(amountPaise).div(100).toNumber(),
+        refund_id: refundId,
+        refund_note: note.slice(0, 100),
+      }, refundId);
+      return normalizeRefund(created);
     },
   };
   return provider;

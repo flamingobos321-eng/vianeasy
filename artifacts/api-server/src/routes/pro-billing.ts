@@ -36,7 +36,13 @@ router.post("/subscription/reconcile", async (_req, res): Promise<void> => {
 });
 router.post("/subscription/cancel", async (_req, res): Promise<void> => {
   const id = businessId(res.locals);
-  await cancelRenewal(id);
+  let provider = null;
+  try {
+    provider = cashfreeProvider();
+  } catch {
+    provider = null;
+  }
+  await cancelRenewal(id, provider);
   res.json(await billingStatus(id));
 });
 export default router;
