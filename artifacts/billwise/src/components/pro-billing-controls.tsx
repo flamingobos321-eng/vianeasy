@@ -14,7 +14,8 @@ import {
 import type { ProCheckout, ProPurchase } from "@workspace/api-client-react";
 import { PRO_PRICING } from "@workspace/api-zod/plans";
 import { SUBSCRIPTION_TAX } from "@workspace/api-zod/subscription-billing";
-import { AlertTriangle, ArrowUpRight, Check, Clock3, CreditCard, RefreshCw, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Check, CheckCircle2, Clock3, CreditCard, RefreshCw, ShieldCheck } from "lucide-react";
+import { Link } from "wouter";
 import { STATES, fmtDate, inr } from "@/lib/format";
 import { runCashfreeCheckout, type CashfreeCheckout } from "@/lib/cashfree-checkout";
 import { cashfreeCheckoutStatusCopy } from "@/lib/cashfree-status-copy";
@@ -152,6 +153,8 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [reconciling, setReconciling] = useState(false);
   const [cancelledBusy, setCancelledBusy] = useState(false);
+  const [confirmedPurchase, setConfirmedPurchase] = useState<ProPurchase | null>(null);
+  const [showRenewalForm, setShowRenewalForm] = useState(false);
   const data = billing.data;
   const showModeBanner = !data || data.mode !== "production" || !data.checkoutAvailable;
   const checkoutNotice = data
@@ -254,13 +257,28 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
       await loadCashfree();
       if (!window.Cashfree) throw new Error("Cashfree checkout is unavailable. Retry the same order.");
       const cashfree = window.Cashfree({ mode: order.mode });
+      let refreshedPurchases: ProPurchase[] = [];
       const result = await runCashfreeCheckout(cashfree.checkout.bind(cashfree), order, async (purchaseId) => {
         await verifyPayment.mutateAsync({ data: { purchaseId } });
         await invalidateBilling();
-        await billing.refetch();
+        const refreshed = await billing.refetch();
+        refreshedPurchases = refreshed.data?.purchases ?? [];
       });
-      if (result?.error) setError("The payment could not be completed. We rechecked your status — you can retry the same order if it remains unpaid.");
-      else setNotice("Checkout closed and your payment status has been refreshed.");
+      const latestOrder = refreshedPurchases.find((p) => p.id === order.purchaseId);
+      if (latestOrder?.status === "paid") {
+        sessionStorage.removeItem(storageKey);
+        setAttempt(null);
+        setAccepted(false);
+        setConfirmedPurchase(latestOrder);
+        setShowRenewalForm(false);
+        setNotice("");
+      } else if (latestOrder?.status === "pending") {
+        setNotice("Payment is being confirmed with Cashfree. Click Recheck status in a few seconds — do not pay again.");
+      } else if (result?.error || latestOrder?.status === "failed") {
+        setError("The payment could not be completed. If money was deducted, click Recheck status before retrying.");
+      } else {
+        setNotice("Checkout closed and your payment status has been refreshed.");
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Checkout could not be started. Retry the same request; no duplicate order will be created.");
     } finally {
@@ -376,9 +394,66 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
           </div>
 
           <article className="rounded-xl border border-border bg-card p-4 sm:p-5">
+            {confirmedPurchase && !showRenewalForm ? (
+              <div className="space-y-4" role="status" data-testid="card-pro-payment-confirmed">
+                <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950">
+                  <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700" aria-hidden="true" />
+                  <div>
+                    <h3 className="text-base font-bold">Payment confirmed — VianEasy Pro is active</h3>
+                    <p className="mt-1 text-xs leading-relaxed text-emerald-900">
+                      Your <strong>Pro · {confirmedPurchase.cadence === "yearly" ? "Yearly" : "Monthly"}</strong> payment of{" "}
+                      <strong className="font-mono">{money(confirmedPurchase.totalPaise)}</strong> has been verified. No further payment is needed.
+                    </p>
+                  </div>
+                </div>
+                <div className="rounded-lg border border-border bg-[hsl(210_50%_98%)] p-3 text-xs space-y-1.5">
+                  {confirmedPurchase.serviceStart && confirmedPurchase.serviceEnd && (
+                    <div className="flex justify-between gap-3">
+                      <span className="text-muted-foreground">Active Pro period</span>
+                      <span className="font-medium">{fmtDate(confirmedPurchase.serviceStart)} to {fmtDate(confirmedPurchase.serviceEnd)}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between gap-3">
+                    <span className="text-muted-foreground">Amount paid (incl. GST)</span>
+                    <span className="font-mono font-semibold">{money(confirmedPurchase.totalPaise)}</span>
+                  </div>
+                  {confirmedPurchase.paymentId && (
+                    <div className="flex justify-between gap-3">
+                      <span className="text-muted-foreground">Payment reference</span>
+                      <span className="font-mono">{confirmedPurchase.paymentId}</span>
+                    </div>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Link
+                    href="/"
+                    className="inline-flex min-h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90"
+                    data-testid="button-pro-confirmed-dashboard"
+                  >
+                    Go to Dashboard
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById("subscription-invoices-heading")?.scrollIntoView({ behavior: "smooth" })}
+                    className="inline-flex min-h-10 items-center justify-center rounded-lg border border-border bg-card px-4 text-sm font-semibold hover:bg-secondary"
+                    data-testid="button-pro-confirmed-receipt"
+                  >
+                    View subscription receipt
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowRenewalForm(true)}
+                  className="text-xs font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                >
+                  Need to extend or buy another Pro period?
+                </button>
+              </div>
+            ) : (
+            <>
               <div className="mb-4 flex items-start gap-3">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-secondary text-primary"><CreditCard className="h-4 w-4" aria-hidden="true" /></span>
-                <div><h3 className="font-semibold">Renew Pro when you need it</h3><p className="mt-1 text-xs leading-relaxed text-muted-foreground">One business · One owner · Same features on both terms. Manual renewal only; choosing a term today never turns on auto-debit.</p></div>
+                <div><h3 className="font-semibold">{hasPaidAccess ? "Extend or renew Pro" : "Upgrade to Pro"}</h3><p className="mt-1 text-xs leading-relaxed text-muted-foreground">One business · One owner · Same features on both terms. Manual renewal only; choosing a term today never turns on auto-debit.</p></div>
               </div>
               <div className="mb-4 grid grid-cols-2 gap-2" role="group" aria-label="Choose Pro term">
                 {(["monthly", "yearly"] as const).map((term) => (
@@ -437,7 +512,7 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
               <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
                 <button type="button" onClick={runCheckout} disabled={!data.checkoutAvailable || !accepted || !buyer.name.trim() || !buyer.address.trim() || !buyer.stateCode || checkoutBusy || createCheckout.isPending || (!canStart && !canRetry)} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45" data-testid="button-buy-pro">
                   <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                  {checkoutBusy || createCheckout.isPending ? "Preparing secure checkout…" : canRetry ? "Retry payment" : data.mode === "production" ? "Continue to secure payment" : "Continue to test checkout"}
+                  {checkoutBusy || createCheckout.isPending ? "Preparing secure checkout…" : canRetry ? "Retry payment" : data.mode === "production" ? (hasPaidAccess ? "Extend / renew Pro" : "Continue to secure payment") : "Continue to test checkout"}
                 </button>
                 <span className="text-center text-[11px] text-muted-foreground sm:max-w-44 sm:text-left">
                   {hasPaidAccess ? "Switch at next paid period; no prorating." : "Existing business records remain safe."}
@@ -450,6 +525,8 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
                   sessionStorage.removeItem(storageKey); setAttempt(null); setAccepted(false);
                 }}>Clear saved checkout form</button>
               )}
+            </>
+            )}
             </article>
         </div>
       )}
