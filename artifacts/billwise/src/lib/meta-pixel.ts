@@ -109,11 +109,6 @@ export function trackMetaCompleteRegistration(uniqueUserKey: string): boolean {
   }
   const fbq = getFbq();
   if (!fbq) return false;
-  fbq("track", "CompleteRegistration", {
-    content_name: "VianEasy Free Account",
-    status: "completed",
-    currency: "INR",
-    value: 0,
-  });
+  fbq("track", "CompleteRegistration");
   return true;
 }
