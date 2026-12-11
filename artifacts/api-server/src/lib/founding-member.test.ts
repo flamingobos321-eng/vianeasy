@@ -4,7 +4,12 @@ import { randomUUID } from "node:crypto";
 import { sql } from "../db/connection";
 import { ensureAdminConfigSchema } from "../db/admin-config-schema";
 import { defaultPlatformConfig, updatePlatformConfig } from "./admin-config";
-import { getFoundingMemberStatus, getFoundingOfferAvailability, setFoundingRecognitionOptIn } from "./founding-member";
+import {
+  getFoundingMemberStatus,
+  getFoundingOfferAvailability,
+  listPublicFoundingSupporters,
+  setFoundingRecognitionOptIn,
+} from "./founding-member";
 import { resolvePricingTier } from "./pro-billing";
 
 test("Founding Member slot cap is enforced from real DB rows and no lifetime discount is granted after 12 months", async () => {
@@ -133,8 +138,54 @@ test("Founding Member slot cap is enforced from real DB rows and no lifetime dis
     const optedIn = await setFoundingRecognitionOptIn(foundingBizId, true, sql, new Date(nowIso), env);
     assert.equal(optedIn.publicRecognitionOptIn, true);
 
-    const optedOut = await setFoundingRecognitionOptIn(foundingBizId, false, sql, new Date(nowIso), env);
-    assert.equal(optedOut.publicRecognitionOptIn, false);
+    // Public list includes only verified opted-in Founding Members and returns only businessName.
+    const spoofedNonMemberId = randomUUID();
+    await sql("bw_businesses").insert({
+      id: spoofedNonMemberId,
+      owner_id: `fm-test-spoof-${spoofedNonMemberId}`,
+      data: JSON.stringify({
+        name: "Spoofed Non-Member",
+        stateCode: "27",
+        gstin: "27ABCDE1234F1Z5",
+        _foundingMember: { active: false, publicRecognitionOptIn: true },
+      }),
+      next_invoice: 1,
+      next_quotation: 1,
+      created_at: nowIso,
+    });
+    try {
+      const publicWhileOptedIn = await listPublicFoundingSupporters(sql, env);
+      const alphaEntry = publicWhileOptedIn.supporters.find((s) => s.businessName === "Founding Alpha");
+      assert.ok(alphaEntry, "Opted-in verified Founding Member should appear in public list");
+      assert.deepEqual(Object.keys(alphaEntry), ["businessName"]);
+      assert.equal(
+        publicWhileOptedIn.supporters.some((s) => s.businessName === "Veteran Gamma"),
+        false,
+        "Verified Founding Member with default opt-in OFF must not appear",
+      );
+      assert.equal(
+        publicWhileOptedIn.supporters.some((s) => s.businessName === "Candidate Beta"),
+        false,
+        "Non-Founding Member must not appear",
+      );
+      assert.equal(
+        publicWhileOptedIn.supporters.some((s) => s.businessName === "Spoofed Non-Member"),
+        false,
+        "Unverified business with publicRecognitionOptIn flag must not appear",
+      );
+
+      const optedOut = await setFoundingRecognitionOptIn(foundingBizId, false, sql, new Date(nowIso), env);
+      assert.equal(optedOut.publicRecognitionOptIn, false);
+
+      const publicAfterOptOut = await listPublicFoundingSupporters(sql, env);
+      assert.equal(
+        publicAfterOptOut.supporters.some((s) => s.businessName === "Founding Alpha"),
+        false,
+        "Founding Member who opted out must be removed from public list",
+      );
+    } finally {
+      await sql("bw_businesses").where("id", spoofedNonMemberId).delete();
+    }
 
     const auditRows = (await sql("bw_admin_audit_logs").where("actor_id", "founding_test_admin").select("id")) as { id: string }[];
     createdAuditIds.push(...auditRows.map((r) => r.id));

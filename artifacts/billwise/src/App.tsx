@@ -31,6 +31,7 @@ const SubscriptionInvoicePage = lazy(() => import("@/pages/subscription-invoice"
 const PublicView = lazy(() => import("@/pages/public-view"));
 const DemoPage = lazy(() => import("@/pages/demo"));
 const LegalPage = lazy(() => import("@/pages/legal"));
+const FoundingSupportersPage = lazy(() => import("@/pages/founding-supporters"));
 import { LegalLinks } from "@/components/legal-layout";
 import { legalPages, OPERATOR } from "@/lib/legal-content";
 import { captureReferralCodeFromUrl } from "@/lib/referral-storage";
@@ -62,6 +63,7 @@ function PageMetadata() {
       collections: "Collections", reports: "Reports", "gst-filing": "Reports", settings: "Business settings",
       plans: "Plans and usage", admin: "Admin subscriptions", onboarding: "Set up your business",
       "sign-in": "Sign in", "sign-up": "Create an account", view: "Shared document",
+      "founding-supporters": "Founding Supporters",
     };
     const section = location.split("/")[1] ?? "";
     const normalizedPath = location === "/" ? "/" : location.replace(/\/+$/, "");
@@ -84,12 +86,17 @@ function PageMetadata() {
         : labels[section]
           ? `${labels[section]} — VianEasy`
           : HOME_TITLE;
-    const description = legal?.description ?? seoPage?.description ?? HOME_DESCRIPTION;
+    const description =
+      legal?.description ??
+      seoPage?.description ??
+      (normalizedPath === "/founding-supporters"
+        ? "Verified VianEasy Founding Members who opted in to public supporter recognition."
+        : HOME_DESCRIPTION);
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
     document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
     document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", description);
     document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", document.title);
-    const isIndexable = !section || !!legal || !!seoPage;
+    const isIndexable = !section || !!legal || !!seoPage || normalizedPath === "/founding-supporters";
     document.querySelector('meta[name="robots"]')?.setAttribute("content", isIndexable ? "index, follow" : "noindex, nofollow");
     document.querySelector('meta[property="og:title"]')?.setAttribute("content", document.title);
     const canonicalUrl = isIndexable
@@ -318,6 +325,7 @@ function ClerkProviderWithRoutes() {
                 <Route path="/sign-in/*?" component={SignInPage} />
                 <Route path="/sign-up/*?" component={SignUpPage} />
                 <Route path="/demo" component={DemoPage} />
+                <Route path="/founding-supporters" component={FoundingSupportersPage} />
                 <Route path="/pricing">{() => <Redirect to="/" />}</Route>
                 <Route path="/terms">{() => <Redirect to="/terms-of-service" />}</Route>
                 <Route path="/privacy">{() => <Redirect to="/privacy-policy" />}</Route>

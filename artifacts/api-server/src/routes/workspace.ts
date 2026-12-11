@@ -1,7 +1,9 @@
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
 import {
-  CreateWorkspaceBody, CreateWorkspaceResponse, GetWorkspaceResponse, UpdateWorkspaceBody, UpdateWorkspaceResponse,
+  CreateWorkspaceBody, CreateWorkspaceResponse, GetNotificationPreferencesResponse,
+  GetWorkspaceResponse, UpdateNotificationPreferencesBody, UpdateNotificationPreferencesResponse,
+  UpdateWorkspaceBody, UpdateWorkspaceResponse,
   type BusinessInput,
 } from "@workspace/api-zod";
 import { sql } from "../db/connection";
@@ -10,6 +12,7 @@ import { addActivity, businessView, type BusinessRow } from "../lib/billing-stor
 import { resolveBusinessGstRegistrationType, validateBusinessGstRegistration } from "../lib/gst-document-validation";
 import { createProTrial } from "../lib/plan-entitlements";
 import { claimReferral } from "../lib/referrals";
+import { getEmailNotificationPreferences, setTrialReminderEmailPreference } from "../lib/trial-reminders";
 import { requireUser, requireBusiness, validateContact, type Context } from "./billing-context";
 
 const router = Router();
@@ -68,5 +71,15 @@ router.put("/workspace", requireBusiness, async (req, res): Promise<void> => {
     return businessView({ ...row, data });
   });
   res.json(UpdateWorkspaceResponse.parse(saved));
+});
+router.get("/workspace/notification-preferences", requireBusiness, async (_req, res): Promise<void> => {
+  const b = (res.locals.billing as Context).business!;
+  res.json(GetNotificationPreferencesResponse.parse(getEmailNotificationPreferences(JSON.parse(b.data))));
+});
+router.patch("/workspace/notification-preferences", requireBusiness, async (req, res): Promise<void> => {
+  const b = (res.locals.billing as Context).business!;
+  const input = UpdateNotificationPreferencesBody.parse(req.body);
+  const prefs = await setTrialReminderEmailPreference(b.id, input.trialReminderEmails, "settings");
+  res.json(UpdateNotificationPreferencesResponse.parse(prefs));
 });
 export default router;

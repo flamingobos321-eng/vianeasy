@@ -1,12 +1,24 @@
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { clerkClient } from "@clerk/express";
 import type { Knex } from "knex";
 import { sql } from "../db/connection";
+import { BillingError } from "./billing-math";
 import { logger } from "./logger";
 import { resolveEntitlement } from "./plan-entitlements";
-import { isResendConfigured, sendResendEmail, type EmailSender } from "./resend-email";
+import { getEmailSenderConfig, isResendConfigured, sendResendEmail, type EmailSender } from "./resend-email";
 
 export type TrialReminderKind = "trial_day_5" | "trial_day_7";
+
+export interface StoredEmailNotificationPreferences {
+  trialReminderEmails?: boolean;
+  updatedAt?: string;
+  unsubscribedVia?: "email_link" | "settings";
+}
+
+export interface EmailNotificationPreferences {
+  trialReminderEmails: boolean;
+  updatedAt: string | null;
+}
 
 export interface TrialReminderCandidate {
   businessId: string;
@@ -24,14 +36,22 @@ export interface TrialReminderRunSummary {
   eligibleCount: number;
   sentCount: number;
   skippedAlreadySent: number;
+  skippedOptedOut: number;
   skippedMissingEmail: number;
   failedCount: number;
   results: Array<{
     businessId: string;
     businessName: string;
     kind: TrialReminderKind;
+    trialEndsAt: string;
     recipientEmail: string | null;
-    outcome: "sent" | "dry_run" | "skipped_already_sent" | "skipped_missing_email" | "failed";
+    outcome:
+      | "sent"
+      | "dry_run"
+      | "skipped_already_sent"
+      | "skipped_opted_out"
+      | "skipped_missing_email"
+      | "failed";
     messageId?: string;
     error?: string;
   }>;
@@ -40,6 +60,115 @@ export interface TrialReminderRunSummary {
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_5_MAX_HOURS = 72; // Between 24h and 72h left in the 7-day trial (Day 5–6)
 const DAY_7_MAX_HOURS = 24; // Final 24h of the 7-day trial (Day 7)
+
+export function getEmailNotificationPreferences(businessData: unknown): EmailNotificationPreferences {
+  const record = businessData as { _notifications?: StoredEmailNotificationPreferences } | null | undefined;
+  const prefs = record?._notifications;
+  return {
+    trialReminderEmails: prefs?.trialReminderEmails !== false,
+    updatedAt: typeof prefs?.updatedAt === "string" && prefs.updatedAt ? prefs.updatedAt : null,
+  };
+}
+
+export async function setTrialReminderEmailPreference(
+  businessId: string,
+  enabled: boolean,
+  via: "settings" | "email_link",
+  db: Knex = sql,
+  now: Date = new Date(),
+): Promise<EmailNotificationPreferences> {
+  return db.transaction(async (trx) => {
+    const row = (await trx("bw_businesses").where("id", businessId).forUpdate().first()) as
+      | { id: string; data: string }
+      | undefined;
+    if (!row) throw new BillingError("Business not found.", 404);
+
+    const data = JSON.parse(row.data) as Record<string, unknown>;
+    const existing = (data._notifications as StoredEmailNotificationPreferences | undefined) ?? {};
+    const updatedAt = now.toISOString();
+    const nextPrefs: StoredEmailNotificationPreferences = {
+      ...existing,
+      trialReminderEmails: Boolean(enabled),
+      updatedAt,
+      unsubscribedVia: enabled ? undefined : via,
+    };
+    data._notifications = nextPrefs;
+
+    await trx("bw_businesses").where("id", businessId).update({ data: JSON.stringify(data) });
+    return {
+      trialReminderEmails: Boolean(enabled),
+      updatedAt,
+    };
+  });
+}
+
+function resolveUnsubscribeSecret(explicitSecret?: string): string | null {
+  const candidate =
+    explicitSecret?.trim() ||
+    process.env.EMAIL_UNSUBSCRIBE_SECRET?.trim() ||
+    process.env.SESSION_SECRET?.trim() ||
+    "";
+  return candidate.length > 0 ? candidate : null;
+}
+
+export function createTrialReminderUnsubscribeToken(businessId: string, secret?: string): string | null {
+  const signingSecret = resolveUnsubscribeSecret(secret);
+  if (!signingSecret || !businessId.trim()) return null;
+  const payload = Buffer.from(
+    JSON.stringify({ v: 1, b: businessId.trim(), k: "trial_reminders" }),
+    "utf8",
+  ).toString("base64url");
+  const sig = createHmac("sha256", signingSecret).update(payload).digest("base64url");
+  return `${payload}.${sig}`;
+}
+
+export function verifyTrialReminderUnsubscribeToken(
+  token: string,
+  secret?: string,
+): { businessId: string } | null {
+  const signingSecret = resolveUnsubscribeSecret(secret);
+  if (!signingSecret || typeof token !== "string") return null;
+  const parts = token.trim().split(".");
+  if (parts.length !== 2) return null;
+  const [payload, sig] = parts;
+  if (!payload || !sig) return null;
+
+  const expectedSig = createHmac("sha256", signingSecret).update(payload).digest("base64url");
+  const sigBuf = Buffer.from(sig, "utf8");
+  const expectedBuf = Buffer.from(expectedSig, "utf8");
+  if (sigBuf.length !== expectedBuf.length || !timingSafeEqual(sigBuf, expectedBuf)) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+      v?: unknown;
+      b?: unknown;
+      k?: unknown;
+    };
+    if (parsed.v !== 1 || parsed.k !== "trial_reminders" || typeof parsed.b !== "string" || !parsed.b.trim()) {
+      return null;
+    }
+    return { businessId: parsed.b.trim() };
+  } catch {
+    return null;
+  }
+}
+
+export function buildAppPublicBaseUrl(overrideBaseUrl?: string): string {
+  const raw = overrideBaseUrl?.trim() || process.env.APP_PUBLIC_URL?.trim() || "https://vianeasy.com";
+  return raw.replace(/\/+$/, "");
+}
+
+export function buildTrialReminderUnsubscribeUrl(
+  businessId: string,
+  options?: { appBaseUrl?: string; secret?: string },
+): string | null {
+  const token = createTrialReminderUnsubscribeToken(businessId, options?.secret);
+  if (!token) return null;
+  const baseUrl = buildAppPublicBaseUrl(options?.appBaseUrl);
+  return `${baseUrl}/api/email-preferences/unsubscribe?token=${encodeURIComponent(token)}`;
+}
 
 export function determineTrialReminderKind(
   businessData: unknown,
@@ -84,9 +213,13 @@ export function renderTrialReminderEmail(params: {
   businessName: string;
   trialEndsAt: string;
   plansUrl?: string;
-}): { subject: string; html: string; text: string } {
-  const plansUrl = params.plansUrl || process.env.APP_PUBLIC_URL?.replace(/\/$/, "") + "/plans" || "https://vianeasy.com/plans";
-  const resolvedPlansUrl = params.plansUrl || (process.env.APP_PUBLIC_URL ? `${process.env.APP_PUBLIC_URL.replace(/\/$/, "")}/plans` : "https://vianeasy.com/plans");
+  settingsUrl?: string;
+  unsubscribeUrl?: string | null;
+}): { subject: string; html: string; text: string; headers?: Record<string, string> } {
+  const baseUrl = buildAppPublicBaseUrl();
+  const resolvedPlansUrl = params.plansUrl?.trim() || `${baseUrl}/plans`;
+  const resolvedSettingsUrl = params.settingsUrl?.trim() || `${baseUrl}/settings`;
+  const resolvedUnsubscribeUrl = params.unsubscribeUrl?.trim() || null;
   const safeName = escapeHtml(params.businessName || "your business");
   const endDateLabel = formatTrialEndDate(params.trialEndsAt);
   const isFinalDay = params.kind === "trial_day_7";
@@ -102,6 +235,16 @@ export function renderTrialReminderEmail(params: {
   const leadParagraph = isFinalDay
     ? `Your 7-day Pro trial for ${params.businessName || "your business"} ends on ${endDateLabel}. If you want to keep 200 invoices & 200 quotations per month, Classic & Compact templates, and unbranded GST documents, you can upgrade to Pro anytime on your Plans page.`
     : `Your 7-day Pro trial for ${params.businessName || "your business"} ends on ${endDateLabel}. You still have 2 days to explore Classic & Compact templates, unbranded GST documents, and the 200-document monthly Pro allowance.`;
+
+  const footerPreferencesHtml = resolvedUnsubscribeUrl
+    ? `<div style="margin-top:8px;">
+        <a href="${escapeHtml(resolvedUnsubscribeUrl)}" style="color:#52667a;text-decoration:underline;">Unsubscribe from trial reminder emails</a>
+        &nbsp;·&nbsp;
+        <a href="${escapeHtml(resolvedSettingsUrl)}" style="color:#52667a;text-decoration:underline;">Manage notification settings</a>
+      </div>`
+    : `<div style="margin-top:8px;">
+        <a href="${escapeHtml(resolvedSettingsUrl)}" style="color:#52667a;text-decoration:underline;">Manage email notification preferences in Settings</a>
+      </div>`;
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -145,7 +288,8 @@ export function renderTrialReminderEmail(params: {
             </tr>
             <tr>
               <td style="border-top:1px solid #e6eff6;padding:16px 28px;font-size:12px;color:#6b7c8f;">
-                VianEasy is operated by VIAN TECHNOVATIONS LLP · Pune, Maharashtra
+                <div>VianEasy is operated by VIAN TECHNOVATIONS LLP · Pune, Maharashtra</div>
+                ${footerPreferencesHtml}
               </td>
             </tr>
           </table>
@@ -155,7 +299,7 @@ export function renderTrialReminderEmail(params: {
   </body>
 </html>`;
 
-  const text = [
+  const textLines = [
     headline,
     "",
     leadParagraph,
@@ -165,15 +309,27 @@ export function renderTrialReminderEmail(params: {
     "- Pro Annual: Rs 1,499/year + 18% GST (standard Rs 1,999/year)",
     "- 200 invoices & 200 quotations per month, Classic & Compact templates, no VianEasy branding",
     "",
-    `Review Pro Plans: ${resolvedPlansUrl || plansUrl}`,
+    `Review Pro Plans: ${resolvedPlansUrl}`,
     "",
     "No automatic charges: when your trial ends, your workspace moves automatically to the Free plan (10 invoices and 10 quotations per calendar month). All existing documents remain accessible.",
     "",
     "Need help? Reply to this email or contact hello@viantechnovations.com.",
     "VianEasy is operated by VIAN TECHNOVATIONS LLP, Pune, Maharashtra.",
-  ].join("\n");
+  ];
 
-  return { subject, html, text };
+  if (resolvedUnsubscribeUrl) {
+    textLines.push("", `Unsubscribe from trial reminders: ${resolvedUnsubscribeUrl}`);
+  }
+  textLines.push(`Manage notification preferences: ${resolvedSettingsUrl}`);
+
+  const headers = resolvedUnsubscribeUrl
+    ? {
+        "List-Unsubscribe": `<${resolvedUnsubscribeUrl}>`,
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+      }
+    : undefined;
+
+  return { subject, html, text: textLines.join("\n"), headers };
 }
 
 export type OwnerEmailResolver = (ownerId: string, businessData: Record<string, unknown>) => Promise<string | null>;
@@ -210,23 +366,31 @@ export async function processTrialReminderEmails(options?: {
   sendEmail?: EmailSender;
   resolveEmail?: OwnerEmailResolver;
   plansUrl?: string;
+  appBaseUrl?: string;
+  unsubscribeSecret?: string;
 }): Promise<TrialReminderRunSummary> {
   const db = options?.db ?? sql;
   const now = options?.now ?? new Date();
   const dryRun = Boolean(options?.dryRun);
   const sendEmail = options?.sendEmail ?? sendResendEmail;
   const resolveEmail = options?.resolveEmail ?? resolveOwnerEmail;
+  const baseUrl = buildAppPublicBaseUrl(options?.appBaseUrl);
 
   const hasReminderTable = await db.schema.hasTable("bw_trial_reminder_emails");
   if (!hasReminderTable) {
     throw new Error("bw_trial_reminder_emails table is missing; run db:setup or apply hostinger/schema.sql first.");
   }
 
+  const hasTrialEndsAtCol = await db.schema.hasColumn("bw_trial_reminder_emails", "trial_ends_at");
   const businesses = await db("bw_businesses").select("id", "owner_id", "data");
-  const existingRows = await db("bw_trial_reminder_emails").select("id", "business_id", "reminder_kind", "status");
+  const existingRows = hasTrialEndsAtCol
+    ? await db("bw_trial_reminder_emails").select("id", "business_id", "trial_ends_at", "reminder_kind", "status")
+    : await db("bw_trial_reminder_emails").select("id", "business_id", "reminder_kind", "status");
+
   const existingByKey = new Map<string, { id: string; status: string }>();
   for (const row of existingRows) {
-    existingByKey.set(`${row.business_id}:${row.reminder_kind}`, {
+    const trialEndsAt = hasTrialEndsAtCol ? String(row.trial_ends_at ?? "") : "";
+    existingByKey.set(`${row.business_id}:${trialEndsAt}:${row.reminder_kind}`, {
       id: String(row.id),
       status: String(row.status),
     });
@@ -239,6 +403,7 @@ export async function processTrialReminderEmails(options?: {
     eligibleCount: 0,
     sentCount: 0,
     skippedAlreadySent: 0,
+    skippedOptedOut: 0,
     skippedMissingEmail: 0,
     failedCount: 0,
     results: [],
@@ -259,7 +424,9 @@ export async function processTrialReminderEmails(options?: {
     const businessId = String(row.id);
     const ownerId = String(row.owner_id);
     const businessName = typeof parsed.name === "string" && parsed.name.trim() ? parsed.name.trim() : "your business";
-    const dedupeKey = `${businessId}:${match.kind}`;
+    const dedupeKey = hasTrialEndsAtCol
+      ? `${businessId}:${match.trialEndsAt}:${match.kind}`
+      : `${businessId}::${match.kind}`;
     const prior = existingByKey.get(dedupeKey);
 
     if (prior?.status === "sent") {
@@ -268,8 +435,23 @@ export async function processTrialReminderEmails(options?: {
         businessId,
         businessName,
         kind: match.kind,
+        trialEndsAt: match.trialEndsAt,
         recipientEmail: null,
         outcome: "skipped_already_sent",
+      });
+      continue;
+    }
+
+    const notificationPrefs = getEmailNotificationPreferences(parsed);
+    if (!notificationPrefs.trialReminderEmails) {
+      summary.skippedOptedOut++;
+      summary.results.push({
+        businessId,
+        businessName,
+        kind: match.kind,
+        trialEndsAt: match.trialEndsAt,
+        recipientEmail: null,
+        outcome: "skipped_opted_out",
       });
       continue;
     }
@@ -281,6 +463,7 @@ export async function processTrialReminderEmails(options?: {
         businessId,
         businessName,
         kind: match.kind,
+        trialEndsAt: match.trialEndsAt,
         recipientEmail: null,
         outcome: "skipped_missing_email",
       });
@@ -292,17 +475,24 @@ export async function processTrialReminderEmails(options?: {
         businessId,
         businessName,
         kind: match.kind,
+        trialEndsAt: match.trialEndsAt,
         recipientEmail,
         outcome: "dry_run",
       });
       continue;
     }
 
+    const unsubscribeUrl = buildTrialReminderUnsubscribeUrl(businessId, {
+      appBaseUrl: baseUrl,
+      secret: options?.unsubscribeSecret,
+    });
     const rendered = renderTrialReminderEmail({
       kind: match.kind,
       businessName,
       trialEndsAt: match.trialEndsAt,
-      plansUrl: options?.plansUrl,
+      plansUrl: options?.plansUrl ?? `${baseUrl}/plans`,
+      settingsUrl: `${baseUrl}/settings`,
+      unsubscribeUrl,
     });
 
     try {
@@ -311,7 +501,8 @@ export async function processTrialReminderEmails(options?: {
         subject: rendered.subject,
         html: rendered.html,
         text: rendered.text,
-        idempotencyKey: `vianeasy-${businessId}-${match.kind}`,
+        idempotencyKey: `vianeasy-${businessId}-${match.trialEndsAt}-${match.kind}`,
+        headers: rendered.headers,
       });
 
       const sentAt = now.toISOString();
@@ -326,7 +517,7 @@ export async function processTrialReminderEmails(options?: {
             sent_at: sentAt,
           });
       } else {
-        await db("bw_trial_reminder_emails").insert({
+        const record: Record<string, unknown> = {
           id: randomUUID(),
           business_id: businessId,
           reminder_kind: match.kind,
@@ -335,7 +526,11 @@ export async function processTrialReminderEmails(options?: {
           status: "sent",
           error_message: null,
           sent_at: sentAt,
-        });
+        };
+        if (hasTrialEndsAtCol) {
+          record.trial_ends_at = match.trialEndsAt;
+        }
+        await db("bw_trial_reminder_emails").insert(record);
       }
 
       existingByKey.set(dedupeKey, { id: prior?.id ?? "sent", status: "sent" });
@@ -344,6 +539,7 @@ export async function processTrialReminderEmails(options?: {
         businessId,
         businessName,
         kind: match.kind,
+        trialEndsAt: match.trialEndsAt,
         recipientEmail,
         outcome: "sent",
         messageId: sent.id,
@@ -361,7 +557,7 @@ export async function processTrialReminderEmails(options?: {
             sent_at: sentAt,
           });
       } else {
-        await db("bw_trial_reminder_emails").insert({
+        const record: Record<string, unknown> = {
           id: randomUUID(),
           business_id: businessId,
           reminder_kind: match.kind,
@@ -370,13 +566,18 @@ export async function processTrialReminderEmails(options?: {
           status: "failed",
           error_message: message.slice(0, 500),
           sent_at: sentAt,
-        });
+        };
+        if (hasTrialEndsAtCol) {
+          record.trial_ends_at = match.trialEndsAt;
+        }
+        await db("bw_trial_reminder_emails").insert(record);
       }
       summary.failedCount++;
       summary.results.push({
         businessId,
         businessName,
         kind: match.kind,
+        trialEndsAt: match.trialEndsAt,
         recipientEmail,
         outcome: "failed",
         error: message,
@@ -397,7 +598,18 @@ export function startTrialReminderScheduler(): void {
     return;
   }
   if (!isResendConfigured()) {
-    logger.info("RESEND_API_KEY not set; trial reminder email scheduler is standing by");
+    logger.info("Email transport not configured; trial reminder email scheduler is standing by");
+    return;
+  }
+
+  try {
+    const senderConfig = getEmailSenderConfig();
+    logger.info(
+      { transport: senderConfig.transport, from: senderConfig.from, replyTo: senderConfig.replyTo },
+      "Trial reminder email scheduler armed",
+    );
+  } catch (err) {
+    logger.error({ err }, "Invalid email sender configuration; trial reminder email scheduler is standing by");
     return;
   }
 
@@ -412,6 +624,7 @@ export function startTrialReminderScheduler(): void {
           eligibleCount: summary.eligibleCount,
           sentCount: summary.sentCount,
           skippedAlreadySent: summary.skippedAlreadySent,
+          skippedOptedOut: summary.skippedOptedOut,
           failedCount: summary.failedCount,
         },
         "Trial reminder email pass finished",

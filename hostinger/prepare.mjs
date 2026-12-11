@@ -25,6 +25,7 @@ await cp(path.join(root, "hostinger/cashfree-upgrade.sql"), path.join(out, "cash
 await cp(path.join(root, "hostinger/subscription-billing.sql"), path.join(out, "subscription-billing.sql"));
 await cp(path.join(root, "hostinger/admin-config.sql"), path.join(out, "admin-config.sql"));
 await cp(path.join(root, "hostinger/referrals.sql"), path.join(out, "referrals.sql"));
+await cp(path.join(root, "hostinger/trial-reminders.sql"), path.join(out, "trial-reminders.sql"));
 await cp(path.join(root, "hostinger/README.md"), path.join(out, "README.md"));
 const source = JSON.parse(await readFile(path.join(root, "artifacts/api-server/package.json"), "utf8"));
 const workspace = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
@@ -40,6 +41,7 @@ await writeFile(path.join(out, "package.json"), JSON.stringify({
   engines: { node: ">=22" }, scripts: {
     start: "node dist/index.mjs", backup: "node ops/backup.mjs", "cleanup:logos": "node ops/cleanup-logos.mjs",
     "pro:reconcile": "node dist/reconcile-pro.mjs", "pro:check": "node dist/check-cashfree.mjs",
+    "trials:remind": "node dist/send-trial-reminders.mjs",
   },
   dependencies: deps,
   // npm installs this standalone package without pnpm's workspace overrides.

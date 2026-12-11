@@ -136,7 +136,7 @@ if (process.env.NODE_ENV === "production" && existsSync(path.join(webRoot, "inde
       });
     }
   }
-  const KNOWN_SPA_ROUTE = /^\/(sign-in|sign-up|demo|pricing|terms|privacy|refund|view|onboarding|dashboard|customers|products|invoices|quotations|documents|collections|reports|gst-filing|settings|plans|admin)(\/|$)/;
+  const KNOWN_SPA_ROUTE = /^\/(sign-in|sign-up|demo|pricing|terms|privacy|refund|founding-supporters|view|onboarding|dashboard|customers|products|invoices|quotations|documents|collections|reports|gst-filing|settings|plans|admin)(\/|$)/;
   const HOMEPAGE_LINK_HEADER = '</llms.txt>; rel="describedby"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown", </sitemap.xml>; rel="sitemap"; type="application/xml"';
   const prefersMarkdown = (accept?: string): boolean => {
     if (!accept) return false;

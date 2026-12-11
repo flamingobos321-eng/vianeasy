@@ -11,11 +11,13 @@ import subscriptionInvoicesRouter from "./subscription-invoices";
 import proBillingRouter from "./pro-billing";
 import adminRouter from "./admin";
 import referralsRouter from "./referrals";
+import emailPreferencesRouter from "./email-preferences";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(demoRouter);
+router.use(emailPreferencesRouter);
 router.use(workspaceRouter);
 router.use(businessLogosRouter);
 router.use(customersRouter);

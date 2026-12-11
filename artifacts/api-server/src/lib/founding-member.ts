@@ -1,5 +1,9 @@
 import type { Knex } from "knex";
-import type { FoundingMemberStatus, FoundingOfferAvailability } from "@workspace/api-zod";
+import type {
+  FoundingMemberStatus,
+  FoundingOfferAvailability,
+  PublicFoundingSupporters,
+} from "@workspace/api-zod";
 import { sql } from "../db/connection";
 import { BillingError } from "./billing-math";
 import { getPlatformConfig } from "./admin-config";
@@ -162,4 +166,50 @@ export async function setFoundingRecognitionOptIn(
     await trx("bw_businesses").where("id", businessId).update({ data: updatedJson });
     return getFoundingMemberStatus({ id: business.id, data: updatedJson }, trx, env);
   });
+}
+
+/** Lists only business names for verified Founding Members who explicitly opted in to public recognition. */
+export async function listPublicFoundingSupporters(
+  db: Knex | Knex.Transaction = sql,
+  environment?: GatewayEnvironment,
+): Promise<PublicFoundingSupporters> {
+  const env = currentEnvironment(environment);
+  const paidFoundingIds = new Set<string>();
+
+  if (await db.schema.hasTable("bw_pro_orders")) {
+    const paidOrders = await db<ProOrderRow>("bw_pro_orders")
+      .where({ status: "paid", gateway_environment: env })
+      .select("business_id", "snapshot");
+    for (const order of paidOrders) {
+      if (isFoundingOrderSnapshot(order.snapshot)) {
+        paidFoundingIds.add(order.business_id);
+      }
+    }
+  }
+
+  const supporters: PublicFoundingSupporters["supporters"] = [];
+  if (await db.schema.hasTable("bw_businesses")) {
+    const businesses = (await db("bw_businesses").select("id", "data")) as { id: string; data: string }[];
+    for (const biz of businesses) {
+      try {
+        const parsed = JSON.parse(biz.data) as {
+          name?: unknown;
+          _foundingMember?: StoredFoundingMember;
+        };
+        const stored = parsed?._foundingMember;
+        const isVerifiedFoundingMember = Boolean(stored?.active || paidFoundingIds.has(biz.id));
+        if (!isVerifiedFoundingMember || stored?.publicRecognitionOptIn !== true) {
+          continue;
+        }
+        const businessName = typeof parsed?.name === "string" ? parsed.name.trim() : "";
+        if (!businessName) continue;
+        supporters.push({ businessName });
+      } catch {
+        // Ignore malformed business JSON safely.
+      }
+    }
+  }
+
+  supporters.sort((a, b) => a.businessName.localeCompare(b.businessName, "en", { sensitivity: "base" }));
+  return { supporters };
 }

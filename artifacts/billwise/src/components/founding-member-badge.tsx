@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import {
+  getGetPublicFoundingSupportersQueryKey,
   getGetSubscriptionQueryKey,
   useGetSubscription,
   useUpdateFoundingMemberPreferences,
@@ -106,6 +107,7 @@ export function FoundingMemberRecognitionPanel() {
                 {
                   onSuccess: () => {
                     qc.invalidateQueries({ queryKey: getGetSubscriptionQueryKey() });
+                    qc.invalidateQueries({ queryKey: getGetPublicFoundingSupportersQueryKey() });
                     toast({
                       title: checked ? "Supporter recognition enabled" : "Supporter recognition disabled",
                       description: checked
@@ -126,9 +128,18 @@ export function FoundingMemberRecognitionPanel() {
           <span>
             Early access: <strong className="text-foreground">{founding.earlyAccessEnabled ? "Enabled" : "Standard"}</strong>
           </span>
-          <a href={feedbackHref} className="font-medium text-primary hover:underline">
-            Send priority feedback ({founding.priorityFeedbackEmail})
-          </a>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link
+              href="/founding-supporters"
+              className="font-medium text-primary hover:underline"
+              data-testid="link-view-founding-supporters"
+            >
+              View Founding Supporters page
+            </Link>
+            <a href={feedbackHref} className="font-medium text-primary hover:underline">
+              Send priority feedback ({founding.priorityFeedbackEmail})
+            </a>
+          </div>
         </div>
       </div>
     </Panel>

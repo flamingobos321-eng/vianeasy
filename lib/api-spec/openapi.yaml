@@ -88,6 +88,28 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Business" }
+  /workspace/notification-preferences:
+    get:
+      operationId: getNotificationPreferences
+      responses:
+        "200":
+          description: Current email notification preferences for this business
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmailNotificationPreferences" }
+    patch:
+      operationId: updateNotificationPreferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EmailNotificationPreferencesInput" }
+      responses:
+        "200":
+          description: Updated email notification preferences for this business
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EmailNotificationPreferences" }
   /workspace/logo/upload:
     post:
       operationId: requestBusinessLogoUpload
@@ -622,6 +644,15 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/PublicDocument" }
+  /public/founding-supporters:
+    get:
+      operationId: getPublicFoundingSupporters
+      responses:
+        "200":
+          description: Public list of business names for verified Founding Members who opted in to supporter recognition
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicFoundingSupporters" }
 components:
   parameters:
     Id:
@@ -1169,6 +1200,18 @@ components:
       required: [publicRecognitionOptIn]
       properties:
         publicRecognitionOptIn: { type: boolean }
+    PublicFoundingSupporter:
+      type: object
+      required: [businessName]
+      properties:
+        businessName: { type: string }
+    PublicFoundingSupporters:
+      type: object
+      required: [supporters]
+      properties:
+        supporters:
+          type: array
+          items: { $ref: "#/components/schemas/PublicFoundingSupporter" }
     Subscription:
       type: object
       required: [plan, invoiceUsage, quotationUsage, limit, period, checkoutAvailable]
@@ -1399,3 +1442,14 @@ components:
         referrals:
           type: array
           items: { $ref: "#/components/schemas/ReferralRecordItem" }
+    EmailNotificationPreferences:
+      type: object
+      required: [trialReminderEmails, updatedAt]
+      properties:
+        trialReminderEmails: { type: boolean }
+        updatedAt: { type: ["string", "null"] }
+    EmailNotificationPreferencesInput:
+      type: object
+      required: [trialReminderEmails]
+      properties:
+        trialReminderEmails: { type: boolean }

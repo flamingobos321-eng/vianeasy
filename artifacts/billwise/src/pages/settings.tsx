@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useGetWorkspace, useUpdateWorkspace } from "@workspace/api-client-react";
 import { BusinessForm } from "@/components/business-form";
 import { BusinessLogo } from "@/components/business-logo";
+import { EmailNotificationsPanel } from "@/components/email-notifications-panel";
 import { FoundingMemberRecognitionPanel } from "@/components/founding-member-badge";
 import { PageHeader, Panel, LoadingRows, ErrorState } from "@/components/bits";
 import { errMsg, fmtDate } from "@/lib/format";
@@ -31,6 +32,7 @@ export default function SettingsPage() {
                 }); }} />
             )}
           </Panel>
+          <EmailNotificationsPanel />
           <FoundingMemberRecognitionPanel />
         </div>
         <aside className="space-y-3 text-sm text-muted-foreground">

@@ -959,6 +959,14 @@ export interface FoundingMemberPreferencesInput {
   publicRecognitionOptIn: boolean;
 }
 
+export interface PublicFoundingSupporter {
+  businessName: string;
+}
+
+export interface PublicFoundingSupporters {
+  supporters: PublicFoundingSupporter[];
+}
+
 export type SubscriptionEntitlementStatus = typeof SubscriptionEntitlementStatus[keyof typeof SubscriptionEntitlementStatus];
 
 
@@ -1307,6 +1315,16 @@ export interface ReferralSummary {
   stats: ReferralSummaryStats;
   referredBy: ReferralSummaryReferredBy;
   referrals: ReferralRecordItem[];
+}
+
+export interface EmailNotificationPreferences {
+  trialReminderEmails: boolean;
+  /** @nullable */
+  updatedAt: string | null;
+}
+
+export interface EmailNotificationPreferencesInput {
+  trialReminderEmails: boolean;
 }
 
 export type GetWorkspace200 = {

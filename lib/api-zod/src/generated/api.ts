@@ -660,6 +660,22 @@ export const UpdateWorkspaceResponse = zod.object({
 }))
 
 
+export const GetNotificationPreferencesResponse = zod.object({
+  "trialReminderEmails": zod.boolean(),
+  "updatedAt": zod.string().nullable()
+})
+
+
+export const UpdateNotificationPreferencesBody = zod.object({
+  "trialReminderEmails": zod.boolean()
+})
+
+export const UpdateNotificationPreferencesResponse = zod.object({
+  "trialReminderEmails": zod.boolean(),
+  "updatedAt": zod.string().nullable()
+})
+
+
 export const requestBusinessLogoUploadBodyNameMax = 200;
 
 export const requestBusinessLogoUploadBodySizeMax = 2097152;
@@ -4421,6 +4437,13 @@ export const GetPublicDocumentResponse = zod.object({
   "shippingAddress": zod.string().max(getPublicDocumentResponseCustomerShippingAddressMax).optional(),
   "shippingStateCode": zod.string().max(getPublicDocumentResponseCustomerShippingStateCodeMax).optional()
 })
+})
+
+
+export const GetPublicFoundingSupportersResponse = zod.object({
+  "supporters": zod.array(zod.object({
+  "businessName": zod.string()
+}))
 })
 
 

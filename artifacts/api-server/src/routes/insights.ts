@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   GetDashboardResponse, GetActivityResponse, GetReportsQueryParams, GetReportsResponse, GetSubscriptionResponse,
   GetGstReturnReportQueryParams, GetGstReturnReportResponse,
+  GetPublicFoundingSupportersResponse,
   UpdateFoundingMemberPreferencesBody, UpdateFoundingMemberPreferencesResponse,
 } from "@workspace/api-zod";
 import { sql } from "../db/connection";
@@ -12,9 +13,13 @@ import { requireUser, requireBusiness, businessId, type Context } from "./billin
 import { resolveEntitlement, usageWindow } from "../lib/plan-entitlements";
 import { buildGstReturnReport } from "../lib/gst-return-report";
 import { checkoutReadiness } from "../lib/cashfree";
-import { getFoundingMemberStatus, setFoundingRecognitionOptIn } from "../lib/founding-member";
+import { getFoundingMemberStatus, listPublicFoundingSupporters, setFoundingRecognitionOptIn } from "../lib/founding-member";
 
 const router = Router();
+router.get("/public/founding-supporters", async (_req, res): Promise<void> => {
+  const result = await listPublicFoundingSupporters();
+  res.json(GetPublicFoundingSupportersResponse.parse(result));
+});
 router.use(["/dashboard", "/activity", "/reports", "/subscription"], requireUser, requireBusiness);
 router.get("/dashboard", async (_req, res): Promise<void> => {
   const b = businessId(res.locals);

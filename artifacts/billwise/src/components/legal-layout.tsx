@@ -10,6 +10,7 @@ type LegalLink = {
 
 const legalLinks: LegalLink[] = [
   { href: "/about", label: "About" },
+  { href: "/founding-supporters", label: "Founding Supporters" },
   { href: "/privacy-policy", label: "Privacy Policy" },
   { href: "/terms-of-service", label: "Terms of Service" },
   { href: "/cancellation-refund-policy", label: "Cancellation & Refund Policy" },
