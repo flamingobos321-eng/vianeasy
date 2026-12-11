@@ -369,7 +369,7 @@ export async function cancelRenewal(
         502,
       );
     }
-    if (refund.status === "SUCCESS") {
+    if (refund.status === "SUCCESS" || refund.status === "PENDING" || refund.status === "PENDING_APPROVAL") {
       refundedAmountPaise = Math.min(eligible.total_paise, refund.amount);
     }
   }

@@ -304,7 +304,7 @@ function OwnerBillingControls({ storageKey }: { storageKey: string }) {
 
   const sameModeCaptured = purchases.filter((p) => p.mode === data?.mode && (p.status === "paid" || p.status === "refunded"));
   const autoRefundEligiblePurchase = (() => {
-    if (sameModeCaptured.length !== 1) return null;
+    if (data?.cancelledAt || sameModeCaptured.length !== 1) return null;
     const first = sameModeCaptured[0];
     if (first.status !== "paid" || first.refundedPaise > 0 || first.provider !== "cashfree") return null;
     const placedMs = Date.parse(first.createdAt);
