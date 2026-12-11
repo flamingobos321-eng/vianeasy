@@ -1,4 +1,4 @@
-import { useGetSubscription } from "@workspace/api-client-react";
+import { useGetProBilling, useGetSubscription } from "@workspace/api-client-react";
 import { BILLING_PLANS, PRO_TRIAL_DAYS } from "@workspace/api-zod/plans";
 import { PageHeader, Panel, LoadingRows, ErrorState } from "@/components/bits";
 import { Progress } from "@/components/ui/progress";
@@ -20,6 +20,9 @@ export default function PlansPage() {
       refetchOnWindowFocus: "always",
       refetchInterval: 60_000,
     },
+  });
+  const billing = useGetProBilling({
+    query: { refetchOnMount: "always", refetchOnWindowFocus: true, refetchInterval: 30_000 },
   });
   const subscription = sub.data;
   const entitlementStatus = subscription?.entitlementStatus ?? (subscription?.plan === "pro" ? "active" : "free");
@@ -117,6 +120,12 @@ export default function PlansPage() {
             currentPlan={subscription.plan}
             entitlementStatus={entitlementStatus}
             foundingAvailability={subscription.foundingMember?.availability}
+            checkoutStatus={{
+              mode: billing.data?.mode,
+              checkoutAvailable: billing.data?.checkoutAvailable,
+              isLoading: billing.isLoading,
+              isError: billing.isError,
+            }}
           />
         </>
       )}

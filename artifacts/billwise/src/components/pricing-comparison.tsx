@@ -4,12 +4,19 @@ import { SUBSCRIPTION_TAX } from "@workspace/api-zod/subscription-billing";
 import type { FoundingOfferAvailability } from "@workspace/api-client-react";
 import { ArrowRight, Check, Clock3, FileText, Sparkles } from "lucide-react";
 import { trackMetaSignUpClick } from "@/lib/meta-pixel";
+import { cashfreeCheckoutStatusCopy, type CashfreeCheckoutMode } from "@/lib/cashfree-status-copy";
 import "./pricing-comparison.css";
 
 type PricingComparisonProps = {
   currentPlan?: "free" | "pro";
   entitlementStatus?: "free" | "active" | "trialing" | "expired";
   foundingAvailability?: FoundingOfferAvailability;
+  checkoutStatus?: {
+    mode?: CashfreeCheckoutMode;
+    checkoutAvailable?: boolean;
+    isLoading: boolean;
+    isError: boolean;
+  };
 };
 
 const DISPLAY_PRICING = {
@@ -24,6 +31,7 @@ const DISPLAY_PRICING = {
     period: "year",
   },
   foundingAnnualSaving: 149 * 12 - 1499,
+  regularAnnualSaving: 199 * 12 - 1999,
   taxLabel: "+ applicable GST",
 } as const;
 
@@ -39,7 +47,7 @@ const commonFeatures = [
   "Print-ready PDFs and manual WhatsApp sharing",
 ];
 
-export default function PricingComparison({ currentPlan, entitlementStatus, foundingAvailability }: PricingComparisonProps) {
+export default function PricingComparison({ currentPlan, entitlementStatus, foundingAvailability, checkoutStatus }: PricingComparisonProps) {
   const [cadence, setCadence] = useState<"monthly" | "yearly">("monthly");
   const tier = DISPLAY_PRICING[cadence];
   const foundingOpen = foundingAvailability ? foundingAvailability.slotsOpen : true;
@@ -51,6 +59,15 @@ export default function PricingComparison({ currentPlan, entitlementStatus, foun
   const foundingTaxPaise = Math.round(foundingPrice * SUBSCRIPTION_TAX.rateBasisPoints / 100);
   const money = (paise: number) => (paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const freeTemplate = DOCUMENT_TEMPLATES.find((template) => template.id === BILLING_PLANS.free.templates[0]);
+  const checkoutNotice = checkoutStatus?.mode && checkoutStatus.checkoutAvailable !== undefined
+    ? cashfreeCheckoutStatusCopy(checkoutStatus.mode, checkoutStatus.checkoutAvailable)
+    : checkoutStatus?.isError
+      ? { title: "Billing status unavailable", message: "Could not load your billing status. Refresh before trying to pay." }
+      : checkoutStatus?.isLoading
+        ? { title: "Checking billing status", message: "Loading your subscription and checkout options." }
+        : checkoutStatus
+          ? { title: "Billing status unavailable", message: "Could not load your billing status. Refresh before trying to pay." }
+        : null;
 
   return (
     <section className="pricing-shell" aria-labelledby="pricing-title" data-testid="section-pricing">
@@ -64,7 +81,7 @@ export default function PricingComparison({ currentPlan, entitlementStatus, foun
           <div className="pricing-cadence" role="group" aria-label="Pro billing cadence">
             <button type="button" aria-pressed={cadence === "monthly"} onClick={() => setCadence("monthly")} data-testid="button-billing-monthly">Monthly</button>
             <button type="button" aria-pressed={cadence === "yearly"} onClick={() => setCadence("yearly")} data-testid="button-billing-yearly">
-              Annual <span className="cadence-save">Save ₹{inr(DISPLAY_PRICING.foundingAnnualSaving)}</span>
+              Annual <span className="cadence-save">Save ₹{inr(foundingOpen ? DISPLAY_PRICING.foundingAnnualSaving : DISPLAY_PRICING.regularAnnualSaving)}</span>
             </button>
           </div>
         </div>
@@ -189,11 +206,26 @@ export default function PricingComparison({ currentPlan, entitlementStatus, foun
           )}
           <div className="coming-soon-note" role="status" data-testid="status-pro-checkout-info">
             <Clock3 aria-hidden="true" />
-            <span><strong>Pro checkout is live via Cashfree.</strong> New businesses get one {PRO_TRIAL_DAYS}-day free Pro trial with no card required. Manual renewal only — no automatic charges; expired accounts return to Free.</span>
+            <span>
+              {checkoutNotice ? (
+                <><strong>{checkoutNotice.title}.</strong> {checkoutNotice.message} </>
+              ) : (
+                <>Sign in to see current Pro checkout availability on your Plans page. </>
+              )}
+              New businesses get one {PRO_TRIAL_DAYS}-day free Pro trial with no card required. Manual renewal only — no automatic charges; expired accounts return to Free.
+            </span>
           </div>
           <p className="pricing-price-note" data-testid="text-subscription-total">
-            Founding base ₹{money(foundingPrice * 100)} + GST 18% ₹{money(foundingTaxPaise)} = <strong>Total ₹{money(foundingPrice * 100 + foundingTaxPaise)}</strong>.
-            {" "}Standard renewal: ₹{money(regularPrice * 100)} + GST 18% ₹{money(regularTaxPaise)} = ₹{money(regularPrice * 100 + regularTaxPaise)}.
+            {foundingOpen ? (
+              <>
+                Founding base ₹{money(foundingPrice * 100)} + GST 18% ₹{money(foundingTaxPaise)} = <strong>Total ₹{money(foundingPrice * 100 + foundingTaxPaise)}</strong>.
+                {" "}Standard renewal: ₹{money(regularPrice * 100)} + GST 18% ₹{money(regularTaxPaise)} = ₹{money(regularPrice * 100 + regularTaxPaise)}.
+              </>
+            ) : (
+              <>
+                Standard base ₹{money(regularPrice * 100)} + GST 18% ₹{money(regularTaxPaise)} = <strong>Total ₹{money(regularPrice * 100 + regularTaxPaise)}</strong>.
+              </>
+            )}
             {" "}Final tax split depends on place of supply. Manual renewal only; first purchase has a 7-day refund window. Subscription invoices are separate from customer documents and will not use your invoice allowance.
           </p>
           {currentPlan === "pro" && <div className="current-plan-note" data-testid="status-current-pro">
