@@ -97,6 +97,83 @@
       fbq('track', 'PageView');
     </script>
     <!-- End Meta Pixel Code -->
+    <script>
+      (function () {
+        if (window.__vianeasyWebMcpRegistered) return;
+        if (typeof navigator === 'undefined' || !navigator.modelContext || typeof navigator.modelContext.registerTool !== 'function') return;
+        window.__vianeasyWebMcpRegistered = true;
+        var tools = [
+          {
+            name: 'get_vianeasy_plans',
+            description: 'Returns VianEasy Free plan allowances, 7-day new-workspace Pro trial details, and Standard vs Founding Member Pro pricing in INR.',
+            inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+            execute: function () {
+              return {
+                currency: 'INR',
+                freePlan: { priceMonthly: 0, invoicesPerMonth: 10, quotationsPerMonth: 10 },
+                trial: { durationDays: 7, scope: 'One-time Pro trial for newly created business workspaces with no card or auto-charge.' },
+                proStandard: { monthlyExclGst: 199, monthlyInclGst18: 234.82, yearlyExclGst: 1999, yearlyInclGst18: 2358.82 },
+                proFoundingMemberFirstYear: { monthlyExclGst: 149, monthlyInclGst18: 175.82, yearlyExclGst: 1499, yearlyInclGst18: 1768.82 }
+              };
+            }
+          },
+          {
+            name: 'calculate_gst_preview',
+            description: 'Calculates an Indian GST tax breakdown (CGST + SGST for intra-state, or IGST for inter-state) and invoice total in INR.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                taxableAmount: { type: 'number', description: 'Taxable base amount in INR before GST.', minimum: 0 },
+                gstRatePercent: { type: 'number', description: 'Total GST rate percentage (e.g. 0, 5, 12, 18, 28).', minimum: 0, maximum: 100 },
+                supplyType: { type: 'string', enum: ['intrastate', 'interstate'], description: 'Use intrastate for CGST + SGST or interstate for IGST.' }
+              },
+              required: ['taxableAmount', 'gstRatePercent', 'supplyType'],
+              additionalProperties: false
+            },
+            execute: function (args) {
+              args = args || {};
+              var taxable = Number(args.taxableAmount);
+              var rate = Number(args.gstRatePercent);
+              var supplyType = args.supplyType === 'interstate' ? 'interstate' : 'intrastate';
+              if (!isFinite(taxable) || taxable < 0 || !isFinite(rate) || rate < 0) {
+                return { error: 'taxableAmount and gstRatePercent must be non-negative numbers.' };
+              }
+              var r2 = function (n) { return Math.round(n * 100) / 100; };
+              var totalTax = r2((taxable * rate) / 100);
+              if (supplyType === 'interstate') {
+                return { currency: 'INR', supplyType: supplyType, taxableAmount: r2(taxable), gstRatePercent: rate, cgst: 0, sgst: 0, igst: totalTax, totalTax: totalTax, grandTotal: r2(taxable + totalTax) };
+              }
+              var half = r2(totalTax / 2);
+              return { currency: 'INR', supplyType: supplyType, taxableAmount: r2(taxable), gstRatePercent: rate, cgst: half, sgst: r2(totalTax - half), igst: 0, totalTax: totalTax, grandTotal: r2(taxable + totalTax) };
+            }
+          },
+          {
+            name: 'get_vianeasy_business_info',
+            description: 'Returns official operator, contact details, and public documentation URLs for VianEasy.',
+            inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+            execute: function () {
+              return {
+                brand: 'VianEasy',
+                tagline: 'GST Billing Made Simple.',
+                operator: 'VIAN TECHNOVATIONS LLP',
+                email: 'hello@viantechnovations.com',
+                telephone: '+91 94239 05540',
+                urls: {
+                  home: 'https://vianeasy.com/',
+                  about: 'https://vianeasy.com/about',
+                  contact: 'https://vianeasy.com/contact',
+                  demo: 'https://vianeasy.com/demo',
+                  llmsTxt: 'https://vianeasy.com/llms.txt'
+                }
+              };
+            }
+          }
+        ];
+        for (var i = 0; i < tools.length; i++) {
+          try { navigator.modelContext.registerTool(tools[i]); } catch (e) {}
+        }
+      })();
+    </script>
   </head>
   <body>
     <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1184505154046448&ev=PageView&noscript=1" alt="" /></noscript>

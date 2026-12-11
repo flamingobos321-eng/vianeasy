@@ -20,16 +20,24 @@ declare global {
   interface Navigator {
     modelContext?: ModelContextApi;
   }
+  interface Window {
+    __vianeasyWebMcpRegistered?: boolean;
+  }
 }
 
 let registered = false;
 
 export function registerWebMcpTools(): void {
   if (registered || typeof navigator === "undefined") return;
+  if (typeof window !== "undefined" && window.__vianeasyWebMcpRegistered) {
+    registered = true;
+    return;
+  }
   const modelContext = navigator.modelContext;
   if (!modelContext || typeof modelContext.registerTool !== "function") return;
 
   registered = true;
+  if (typeof window !== "undefined") window.__vianeasyWebMcpRegistered = true;
 
   const tools: WebMcpToolDefinition[] = [
     {
