@@ -4,6 +4,7 @@ import { ensureSubscriptionBillingSchema } from "./subscription-billing-schema";
 import { ensureProBillingSchema } from "./pro-billing-schema";
 import { ensureAdminConfigSchema } from "./admin-config-schema";
 import { ensureReferralSchema } from "./referral-schema";
+import { ensureTrialReminderSchema } from "./trial-reminder-schema";
 
 // Explicit operator command, never run automatically at application startup.
 async function migrate() {
@@ -88,6 +89,7 @@ async function migrate() {
   await ensureProBillingSchema(sql);
   await ensureAdminConfigSchema(sql);
   await ensureReferralSchema(sql);
+  await ensureTrialReminderSchema(sql);
 }
 
 migrate()

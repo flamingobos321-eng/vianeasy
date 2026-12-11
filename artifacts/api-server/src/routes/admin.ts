@@ -9,6 +9,7 @@ import { requireUser, type Context } from "./billing-context";
 import { isPlatformAdmin, requireAdmin } from "../lib/admin-auth";
 import { getPlatformConfig, listAdminAuditLogs, updatePlatformConfig } from "../lib/admin-config";
 import { computeAdminSubscriptionMetrics } from "../lib/admin-metrics";
+import { processTrialReminderEmails } from "../lib/trial-reminders";
 
 const router = Router();
 
@@ -30,6 +31,12 @@ router.put("/admin/subscriptions/config", requireUser, requireAdmin, async (req,
   const input = UpdateAdminSubscriptionConfigBody.parse(req.body);
   const record = await updatePlatformConfig(ctx.userId, input);
   res.json(UpdateAdminSubscriptionConfigResponse.parse(record));
+});
+
+router.post("/admin/trial-reminders/run", requireUser, requireAdmin, async (req, res): Promise<void> => {
+  const dryRun = Boolean((req.body as { dryRun?: unknown } | undefined)?.dryRun);
+  const summary = await processTrialReminderEmails({ dryRun });
+  res.json(summary);
 });
 
 export default router;
