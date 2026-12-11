@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { getListProductsQueryKey, useListProducts, useSetProductArchived, type Product } from "@workspace/api-client-react";
+import { getListProductsQueryKey, useGetWorkspace, useListProducts, useSetProductArchived, type Product } from "@workspace/api-client-react";
 import { Archive, PackageSearch, Plus, Search } from "lucide-react";
 import { PageHeader, Panel, LoadingRows, ErrorState, EmptyState } from "@/components/bits";
 import { ProductDialog } from "@/components/product-dialog";
@@ -19,6 +20,8 @@ export default function ProductsPage() {
   const [includeArchived, setIncludeArchived] = useState(false);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
+  const workspace = useGetWorkspace();
+  const hasPro = workspace.data?.business?.plan === "pro";
   useEffect(() => { const timer = setTimeout(() => setSearch(q.trim()), 250); return () => clearTimeout(timer); }, [q]);
   const params = { ...(search ? { search } : {}), ...(includeArchived ? { includeArchived: true } : {}) };
   const list = useListProducts(Object.keys(params).length ? params : undefined);
@@ -47,11 +50,16 @@ export default function ProductsPage() {
       <p className="mb-5 max-w-2xl text-sm text-muted-foreground">
         Save item details once, then use them on invoices and quotations. Each document keeps its own copy, so editing a saved item will not change earlier documents.
       </p>
+      {!hasPro && (
+        <p className="mb-5 -mt-3 max-w-2xl text-xs text-muted-foreground" data-testid="text-product-details-plan">
+          Pro can save reusable descriptions and up to eight custom specifications for each item. <Link href="/plans" className="font-medium text-primary hover:underline" data-testid="link-product-details-pro">See Pro</Link>
+        </p>
+      )}
       <Panel>
         <div className="flex flex-col gap-3 border-b px-4 py-3 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-            <Input data-testid="input-search-products" value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search name, HSN/SAC or unit" className="border-0 bg-transparent shadow-none focus-visible:ring-0" />
+            <Input data-testid="input-search-products" value={q} onChange={(event) => setQ(event.target.value)} placeholder="Search products and services" className="border-0 bg-transparent shadow-none focus-visible:ring-0" />
           </div>
           <label className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
             <Switch checked={includeArchived} onCheckedChange={setIncludeArchived} aria-label="Include archived products" data-testid="switch-include-archived-products" />
@@ -86,6 +94,8 @@ export default function ProductsPage() {
                           <div className="mt-0.5 text-xs text-muted-foreground capitalize">
                             {[product.kind, product.hsn ? `HSN/SAC ${product.hsn}` : null, product.unit].filter(Boolean).join(" · ")}
                           </div>
+                          {product.description && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{product.description}</p>}
+                          {!!product.specifications?.length && <p className="mt-1 text-[11px] text-muted-foreground">{product.specifications.map((specification) => `${specification.name}: ${specification.value}`).join(" · ")}</p>}
                         </div>
                         <div className="num shrink-0 text-right">
                           <div className="text-sm font-semibold text-foreground">{inr(product.rate)}</div>
@@ -120,6 +130,8 @@ export default function ProductsPage() {
                         <tr key={product.id} className="border-b border-dashed last:border-0 hover:bg-secondary/50" data-testid={`row-product-${product.id}`}>
                           <td className="py-3 pl-5">
                             <div className="font-medium">{product.name}</div>
+                            {product.description && <div className="mt-1 max-w-sm text-xs text-muted-foreground">{product.description}</div>}
+                            {!!product.specifications?.length && <div className="mt-1 max-w-sm text-[11px] text-muted-foreground">{product.specifications.map((specification) => `${specification.name}: ${specification.value}`).join(" · ")}</div>}
                             {product.archived && <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground"><Archive className="h-3 w-3" />Archived</span>}
                           </td>
                           <td className="py-3 capitalize text-muted-foreground">{product.kind}</td>
@@ -148,7 +160,7 @@ export default function ProductsPage() {
               </>
             )}
       </Panel>
-      <ProductDialog open={open} onOpenChange={setOpen} product={editing} />
+      <ProductDialog open={open} onOpenChange={setOpen} product={editing} hasPro={hasPro} />
     </>
   );
 }

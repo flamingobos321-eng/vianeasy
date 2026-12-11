@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { sql } from "../db/connection";
 import { cashfreeProvider } from "./cashfree";
 import { cancelRenewal, findAutoRefundEligiblePurchase, type ProOrder } from "./pro-billing";
+import { createProTrial, resolveEntitlement } from "./plan-entitlements";
 import type { PaymentProvider, ProviderRefund } from "./payment-provider";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -110,6 +111,7 @@ test("cancelRenewal automatically triggers Cashfree refund and revokes Pro entit
     data: JSON.stringify({
       name: "Refund Test Biz",
       _foundingMember: { active: true, earlyAccessEnabled: true, publicRecognitionOptIn: false },
+      _trial: createProTrial(start),
       _subscription: {
         plan: "pro",
         status: "active",
@@ -171,6 +173,7 @@ test("cancelRenewal automatically triggers Cashfree refund and revokes Pro entit
     assert.ok(bizData._billing?.cancelledAt);
     assert.equal(bizData._subscription.periods.length, 0);
     assert.equal(bizData._foundingMember.active, false);
+    assert.equal(resolveEntitlement(bizData, day2).plan, "free");
   } finally {
     await sql("bw_pro_orders").where({ business_id: bizId }).del();
     await sql("bw_businesses").where({ id: bizId }).del();

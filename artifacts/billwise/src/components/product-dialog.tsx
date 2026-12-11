@@ -1,27 +1,31 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useFieldArray, useForm } from "react-hook-form";
 import { type Product, type ProductInput, useCreateProduct, useUpdateProduct, getListProductsQueryKey } from "@workspace/api-client-react";
 import { CreateProductBody } from "@workspace/api-zod";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { GST_PRESETS } from "@/components/editor/line-items";
 import { errMsg } from "@/lib/format";
 import { useToast } from "@/hooks/use-toast";
 import { PRODUCT_TAX_PREFERENCES, type ProductTaxPreference } from "@/lib/product-tax";
+import { Plus, Trash2 } from "lucide-react";
 
 const blankProduct: ProductInput = {
-  name: "", kind: "goods", hsn: "", unit: "NOS", rate: 0, gstRate: 18,
+  name: "", description: "", specifications: [], kind: "goods", hsn: "", unit: "NOS", rate: 0, gstRate: 18,
   taxPreference: "taxable", intraGstRate: 18, interGstRate: 18,
 };
 
 function inputFromProduct(product: Product): ProductInput {
   return {
     name: product.name,
+    description: product.description ?? "",
+    specifications: product.specifications ?? [],
     kind: product.kind,
     hsn: product.hsn ?? "",
     unit: product.unit ?? "",
@@ -34,12 +38,13 @@ function inputFromProduct(product: Product): ProductInput {
 }
 
 export function ProductDialog({
-  open, onOpenChange, product, initialValues,
+  open, onOpenChange, product, initialValues, hasPro,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   product?: Product | null;
   initialValues?: ProductInput;
+  hasPro: boolean;
 }) {
   const qc = useQueryClient();
   const { toast } = useToast();
@@ -48,6 +53,7 @@ export function ProductDialog({
     resolver: zodResolver(CreateProductBody),
     defaultValues: blankProduct,
   });
+  const specificationFields = useFieldArray({ control: form.control, name: "specifications" });
   const create = useCreateProduct();
   const update = useUpdateProduct();
   const pending = create.isPending || update.isPending;
@@ -95,6 +101,60 @@ export function ProductDialog({
                 <FormMessage />
               </FormItem>
             )} />
+            {hasPro && (
+              <div className="space-y-4 rounded-lg border bg-muted/20 p-3" data-testid="panel-pro-product-details">
+                <div>
+                  <h3 className="text-sm font-semibold">Reusable item details</h3>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    These details are copied to new invoices and quotations. You can edit each document independently.
+                  </p>
+                </div>
+                <FormField control={form.control} name="description" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl>
+                      <Textarea {...field} value={field.value ?? ""} maxLength={1000} rows={3} placeholder="A short description for customers" data-testid="input-product-description" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <FormLabel>Specifications</FormLabel>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={specificationFields.fields.length >= 8}
+                      onClick={() => specificationFields.append({ name: "", value: "" })}
+                      data-testid="button-add-product-specification"
+                    >
+                      <Plus className="h-3.5 w-3.5" />Add specification
+                    </Button>
+                  </div>
+                  {specificationFields.fields.map((field, index) => (
+                    <div key={field.id} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto] items-start gap-2">
+                      <FormField control={form.control} name={`specifications.${index}.name`} render={({ field: nameField }) => (
+                        <FormItem>
+                          <FormControl><Input {...nameField} maxLength={32} aria-label={`Specification ${index + 1} name`} placeholder="Name · e.g. Material" data-testid={`input-product-specification-name-${index}`} /></FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )} />
+                      <FormField control={form.control} name={`specifications.${index}.value`} render={({ field: valueField }) => (
+                        <FormItem>
+                          <FormControl><Input {...valueField} maxLength={120} aria-label={`Specification ${index + 1} value`} placeholder="Value · e.g. Stainless steel" data-testid={`input-product-specification-value-${index}`} /></FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )} />
+                      <Button type="button" size="icon" variant="ghost" aria-label={`Remove specification ${index + 1}`} onClick={() => specificationFields.remove(index)} data-testid={`button-remove-product-specification-${index}`}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                  {specificationFields.fields.length === 0 && <p className="text-xs text-muted-foreground">Add details such as model, size, colour, or material.</p>}
+                </div>
+              </div>
+            )}
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField control={form.control} name="kind" render={({ field }) => (
                 <FormItem>

@@ -49,6 +49,13 @@ test("determineTrialReminderKind triggers day 5 (24-72h left) and day 7 (0-24h l
     determineTrialReminderKind(paidProData, new Date(start.getTime() + 156 * HOUR_MS)),
     null,
   );
+  assert.equal(
+    determineTrialReminderKind(
+      { ...trialData, _billing: { cancelledAt: new Date(start.getTime() + 24 * HOUR_MS).toISOString() } },
+      new Date(start.getTime() + 120 * HOUR_MS),
+    ),
+    null,
+  );
 });
 
 test("renderTrialReminderEmail escapes business names and includes accurate Founding Member and no-auto-charge copy", () => {

@@ -7,6 +7,14 @@ const lineItems = readFileSync(
   new URL("../src/components/editor/line-items.tsx", import.meta.url),
   "utf8",
 );
+const documentItems = readFileSync(
+  new URL("../src/components/document-items.tsx", import.meta.url),
+  "utf8",
+);
+const productDialog = readFileSync(
+  new URL("../src/components/product-dialog.tsx", import.meta.url),
+  "utf8",
+);
 
 describe("numeric form controls", () => {
   it("hides native number steppers while keeping numeric inputs", () => {
@@ -26,5 +34,14 @@ describe("numeric form controls", () => {
     assert.match(lineItems, /GST_PRESETS\.map/);
     assert.doesNotMatch(lineItems, /list="gst-rate-list"/);
     assert.doesNotMatch(lineItems, /datalist id="gst-rate-list"/);
+  });
+
+  it("exposes Pro product descriptions and specifications in document lines", () => {
+    assert.match(productDialog, /data-testid="input-product-description"/);
+    assert.match(productDialog, /data-testid="button-add-product-specification"/);
+    assert.match(lineItems, /data-testid=\{`input-item-description-\$\{i\}`\}/);
+    assert.match(lineItems, /data-testid=\{`input-item-specification-name-/);
+    assert.match(documentItems, /it\.description/);
+    assert.match(documentItems, /it\.specifications/);
   });
 });

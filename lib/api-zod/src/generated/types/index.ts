@@ -102,6 +102,7 @@ export * from './productArchiveInput';
 export * from './productInput';
 export * from './productInputKind';
 export * from './productInputTaxPreference';
+export * from './productSpecification';
 export * from './proPaymentVerification';
 export * from './proPurchase';
 export * from './proPurchaseCadence';

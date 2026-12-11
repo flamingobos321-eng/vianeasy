@@ -150,6 +150,7 @@ export default function DocumentEditor() {
       setTaxType(d.taxType); setTaxTouched(true); setInclusive(d.inclusive); setNotes(d.notes ?? "");
       setLines(d.items.map((it) => ({
         key: nextKey(), kind: (it.kind ?? "goods") as LineKind, name: it.name, hsn: it.hsn ?? "", unit: it.unit ?? "",
+         description: it.description ?? "", specifications: it.specifications ?? [],
         quantity: String(it.quantity), rate: String(it.rate), discountPercent: it.discountPercent ? String(it.discountPercent) : "", gstRate: String(it.gstRate),
         taxPreference: it.taxPreference ?? "taxable",
       })));
@@ -215,10 +216,16 @@ export default function DocumentEditor() {
 
   const items: LineInput[] = useMemo(() => lines.map((l) => ({
     kind: l.kind, name: l.name.trim(), hsn: l.hsn.trim(), unit: l.unit.trim(),
+    ...(biz?.plan === "pro" || isEdit ? {
+      ...(l.description.trim() ? { description: l.description.trim() } : {}),
+      ...(l.specifications.some((specification) => specification.name.trim() || specification.value.trim())
+        ? { specifications: l.specifications.filter((specification) => specification.name.trim() || specification.value.trim()) }
+        : {}),
+    } : {}),
     quantity: Number(l.quantity), rate: Number(l.rate), discountPercent: Number(l.discountPercent || 0),
     gstRate: noGst || l.taxPreference !== "taxable" ? 0 : Number(l.gstRate),
     taxPreference: l.taxPreference,
-  })), [lines, noGst]);
+  })), [biz?.plan, isEdit, lines, noGst]);
   const rcm = supply.reverseCharge && !noGst;
   const t = previewTotals(items, taxType, inclusive && !rcm, rcm);
   const docClassPreview = previewDocumentClass({ kind, taxType, items, business: biz, customer: cust });
@@ -258,6 +265,10 @@ export default function DocumentEditor() {
       if (!(it.rate >= 0) || lines[i].rate === "") bad("rate", "enter a rate.");
       const dp = it.discountPercent ?? 0;
       if (!(dp >= 0 && dp <= 100)) bad("disc", "discount must be 0 to 100%.");
+      if (biz?.plan === "pro" && lines[i].specifications.some((specification) =>
+        Boolean(specification.name.trim()) !== Boolean(specification.value.trim()))) {
+        bad("details", "each specification needs both a name and a value.");
+      }
       if (!noGst && (!(it.gstRate >= 0 && it.gstRate <= 100) || lines[i].gstRate === "")) bad("gst", "GST rate must be 0 to 100%.");
       if (it.hsn && !HSN_RE.test(it.hsn)) bad("hsn", "HSN/SAC must be 4, 6 or 8 digits.");
       else if (isGstInvoice && minHsn && (it.hsn?.length ?? 0) < minHsn) bad("hsn", `HSN/SAC of at least ${minHsn} digits is required.`);
@@ -390,6 +401,7 @@ export default function DocumentEditor() {
                 <LineRow key={l.key} line={l} index={i} noGst={noGst} canRemove={lines.length > 1} errorKeys={errorKeys}
                   products={products.data ?? []} productsLoading={products.isLoading} productsError={products.isError} retryProducts={() => products.refetch()}
                   onSelectProduct={(product: Product) => setLine(l.key, productLineDefaults(product, taxType))}
+                  hasPro={biz?.plan === "pro"}
                   onChange={(p) => setLine(l.key, { ...p, ...(p.gstRate !== undefined ? { gstRateOverridden: true } : {}) })} onRemove={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} />
               ))}
             </div>

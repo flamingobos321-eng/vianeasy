@@ -165,6 +165,19 @@ export type Customer = CustomerInput & {
   documentCount: number;
 };
 
+export interface ProductSpecification {
+  /**
+     * @minLength 1
+     * @maxLength 32
+     */
+  name: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  value: string;
+}
+
 export type ProductInputKind = typeof ProductInputKind[keyof typeof ProductInputKind];
 
 
@@ -189,6 +202,10 @@ export interface ProductInput {
      * @maxLength 180
      */
   name: string;
+  /** @maxLength 1000 */
+  description?: string;
+  /** @maxItems 8 */
+  specifications?: ProductSpecification[];
   kind: ProductInputKind;
   /**
      * @maxLength 8
@@ -256,6 +273,10 @@ export interface LineInput {
      * @maxLength 180
      */
   name: string;
+  /** @maxLength 1000 */
+  description?: string;
+  /** @maxItems 8 */
+  specifications?: ProductSpecification[];
   /** @maxLength 8 */
   hsn?: string;
   kind?: LineInputKind;

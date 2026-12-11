@@ -12,6 +12,14 @@ export const getDemoDashboardResponseRecentDocumentsItemOneDateRegExp = new RegE
 export const getDemoDashboardResponseRecentDocumentsItemOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const getDemoDashboardResponseRecentDocumentsItemOneItemsItemNameMax = 180;
 
+export const getDemoDashboardResponseRecentDocumentsItemOneItemsItemDescriptionMax = 1000;
+
+export const getDemoDashboardResponseRecentDocumentsItemOneItemsItemSpecificationsItemNameMax = 32;
+
+export const getDemoDashboardResponseRecentDocumentsItemOneItemsItemSpecificationsItemValueMax = 120;
+
+export const getDemoDashboardResponseRecentDocumentsItemOneItemsItemSpecificationsMax = 8;
+
 export const getDemoDashboardResponseRecentDocumentsItemOneItemsItemHsnMax = 8;
 
 export const getDemoDashboardResponseRecentDocumentsItemOneItemsItemUnitMax = 16;
@@ -94,6 +102,11 @@ export const GetDemoDashboardResponse = zod.object({
   "inclusive": zod.boolean(),
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(getDemoDashboardResponseRecentDocumentsItemOneItemsItemNameMax),
+  "description": zod.string().max(getDemoDashboardResponseRecentDocumentsItemOneItemsItemDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(getDemoDashboardResponseRecentDocumentsItemOneItemsItemSpecificationsItemNameMax),
+  "value": zod.string().min(1).max(getDemoDashboardResponseRecentDocumentsItemOneItemsItemSpecificationsItemValueMax)
+})).max(getDemoDashboardResponseRecentDocumentsItemOneItemsItemSpecificationsMax).optional(),
   "hsn": zod.string().max(getDemoDashboardResponseRecentDocumentsItemOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(getDemoDashboardResponseRecentDocumentsItemOneItemsItemUnitMax).optional(),
@@ -194,6 +207,14 @@ export const listDemoDocumentsResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}
 export const listDemoDocumentsResponseOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const listDemoDocumentsResponseOneItemsItemNameMax = 180;
 
+export const listDemoDocumentsResponseOneItemsItemDescriptionMax = 1000;
+
+export const listDemoDocumentsResponseOneItemsItemSpecificationsItemNameMax = 32;
+
+export const listDemoDocumentsResponseOneItemsItemSpecificationsItemValueMax = 120;
+
+export const listDemoDocumentsResponseOneItemsItemSpecificationsMax = 8;
+
 export const listDemoDocumentsResponseOneItemsItemHsnMax = 8;
 
 export const listDemoDocumentsResponseOneItemsItemUnitMax = 16;
@@ -249,6 +270,11 @@ export const ListDemoDocumentsResponseItem = zod.object({
   "inclusive": zod.boolean(),
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(listDemoDocumentsResponseOneItemsItemNameMax),
+  "description": zod.string().max(listDemoDocumentsResponseOneItemsItemDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(listDemoDocumentsResponseOneItemsItemSpecificationsItemNameMax),
+  "value": zod.string().min(1).max(listDemoDocumentsResponseOneItemsItemSpecificationsItemValueMax)
+})).max(listDemoDocumentsResponseOneItemsItemSpecificationsMax).optional(),
   "hsn": zod.string().max(listDemoDocumentsResponseOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(listDemoDocumentsResponseOneItemsItemUnitMax).optional(),
@@ -802,6 +828,14 @@ export const getDashboardResponseRecentDocumentsItemOneDateRegExp = new RegExp('
 export const getDashboardResponseRecentDocumentsItemOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const getDashboardResponseRecentDocumentsItemOneItemsItemNameMax = 180;
 
+export const getDashboardResponseRecentDocumentsItemOneItemsItemDescriptionMax = 1000;
+
+export const getDashboardResponseRecentDocumentsItemOneItemsItemSpecificationsItemNameMax = 32;
+
+export const getDashboardResponseRecentDocumentsItemOneItemsItemSpecificationsItemValueMax = 120;
+
+export const getDashboardResponseRecentDocumentsItemOneItemsItemSpecificationsMax = 8;
+
 export const getDashboardResponseRecentDocumentsItemOneItemsItemHsnMax = 8;
 
 export const getDashboardResponseRecentDocumentsItemOneItemsItemUnitMax = 16;
@@ -884,6 +918,11 @@ export const GetDashboardResponse = zod.object({
   "inclusive": zod.boolean(),
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(getDashboardResponseRecentDocumentsItemOneItemsItemNameMax),
+  "description": zod.string().max(getDashboardResponseRecentDocumentsItemOneItemsItemDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(getDashboardResponseRecentDocumentsItemOneItemsItemSpecificationsItemNameMax),
+  "value": zod.string().min(1).max(getDashboardResponseRecentDocumentsItemOneItemsItemSpecificationsItemValueMax)
+})).max(getDashboardResponseRecentDocumentsItemOneItemsItemSpecificationsMax).optional(),
   "hsn": zod.string().max(getDashboardResponseRecentDocumentsItemOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(getDashboardResponseRecentDocumentsItemOneItemsItemUnitMax).optional(),
@@ -1124,6 +1163,14 @@ export const ListProductsQueryParams = zod.object({
 
 export const listProductsResponseOneNameMax = 180;
 
+export const listProductsResponseOneDescriptionMax = 1000;
+
+export const listProductsResponseOneSpecificationsItemNameMax = 32;
+
+export const listProductsResponseOneSpecificationsItemValueMax = 120;
+
+export const listProductsResponseOneSpecificationsMax = 8;
+
 export const listProductsResponseOneHsnMax = 8;
 
 
@@ -1151,6 +1198,11 @@ export const listProductsResponseOneGstRateMultipleOf = 0.01;
 
 export const ListProductsResponseItem = zod.object({
   "name": zod.string().min(1).max(listProductsResponseOneNameMax),
+  "description": zod.string().max(listProductsResponseOneDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(listProductsResponseOneSpecificationsItemNameMax),
+  "value": zod.string().min(1).max(listProductsResponseOneSpecificationsItemValueMax)
+})).max(listProductsResponseOneSpecificationsMax).optional(),
   "kind": zod.enum(['goods', 'service']),
   "hsn": zod.string().max(listProductsResponseOneHsnMax).regex(listProductsResponseOneHsnRegExp).optional(),
   "unit": zod.string().max(listProductsResponseOneUnitMax).optional(),
@@ -1169,6 +1221,14 @@ export const ListProductsResponse = zod.array(ListProductsResponseItem)
 
 
 export const createProductBodyNameMax = 180;
+
+export const createProductBodyDescriptionMax = 1000;
+
+export const createProductBodySpecificationsItemNameMax = 32;
+
+export const createProductBodySpecificationsItemValueMax = 120;
+
+export const createProductBodySpecificationsMax = 8;
 
 export const createProductBodyHsnMax = 8;
 
@@ -1197,6 +1257,11 @@ export const createProductBodyGstRateMultipleOf = 0.01;
 
 export const CreateProductBody = zod.object({
   "name": zod.string().min(1).max(createProductBodyNameMax),
+  "description": zod.string().max(createProductBodyDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(createProductBodySpecificationsItemNameMax),
+  "value": zod.string().min(1).max(createProductBodySpecificationsItemValueMax)
+})).max(createProductBodySpecificationsMax).optional(),
   "kind": zod.enum(['goods', 'service']),
   "hsn": zod.string().max(createProductBodyHsnMax).regex(createProductBodyHsnRegExp).optional(),
   "unit": zod.string().max(createProductBodyUnitMax).optional(),
@@ -1208,6 +1273,14 @@ export const CreateProductBody = zod.object({
 })
 
 export const createProductResponseOneNameMax = 180;
+
+export const createProductResponseOneDescriptionMax = 1000;
+
+export const createProductResponseOneSpecificationsItemNameMax = 32;
+
+export const createProductResponseOneSpecificationsItemValueMax = 120;
+
+export const createProductResponseOneSpecificationsMax = 8;
 
 export const createProductResponseOneHsnMax = 8;
 
@@ -1236,6 +1309,11 @@ export const createProductResponseOneGstRateMultipleOf = 0.01;
 
 export const CreateProductResponse = zod.object({
   "name": zod.string().min(1).max(createProductResponseOneNameMax),
+  "description": zod.string().max(createProductResponseOneDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(createProductResponseOneSpecificationsItemNameMax),
+  "value": zod.string().min(1).max(createProductResponseOneSpecificationsItemValueMax)
+})).max(createProductResponseOneSpecificationsMax).optional(),
   "kind": zod.enum(['goods', 'service']),
   "hsn": zod.string().max(createProductResponseOneHsnMax).regex(createProductResponseOneHsnRegExp).optional(),
   "unit": zod.string().max(createProductResponseOneUnitMax).optional(),
@@ -1257,6 +1335,14 @@ export const UpdateProductParams = zod.object({
 })
 
 export const updateProductBodyNameMax = 180;
+
+export const updateProductBodyDescriptionMax = 1000;
+
+export const updateProductBodySpecificationsItemNameMax = 32;
+
+export const updateProductBodySpecificationsItemValueMax = 120;
+
+export const updateProductBodySpecificationsMax = 8;
 
 export const updateProductBodyHsnMax = 8;
 
@@ -1285,6 +1371,11 @@ export const updateProductBodyGstRateMultipleOf = 0.01;
 
 export const UpdateProductBody = zod.object({
   "name": zod.string().min(1).max(updateProductBodyNameMax),
+  "description": zod.string().max(updateProductBodyDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(updateProductBodySpecificationsItemNameMax),
+  "value": zod.string().min(1).max(updateProductBodySpecificationsItemValueMax)
+})).max(updateProductBodySpecificationsMax).optional(),
   "kind": zod.enum(['goods', 'service']),
   "hsn": zod.string().max(updateProductBodyHsnMax).regex(updateProductBodyHsnRegExp).optional(),
   "unit": zod.string().max(updateProductBodyUnitMax).optional(),
@@ -1296,6 +1387,14 @@ export const UpdateProductBody = zod.object({
 })
 
 export const updateProductResponseOneNameMax = 180;
+
+export const updateProductResponseOneDescriptionMax = 1000;
+
+export const updateProductResponseOneSpecificationsItemNameMax = 32;
+
+export const updateProductResponseOneSpecificationsItemValueMax = 120;
+
+export const updateProductResponseOneSpecificationsMax = 8;
 
 export const updateProductResponseOneHsnMax = 8;
 
@@ -1324,6 +1423,11 @@ export const updateProductResponseOneGstRateMultipleOf = 0.01;
 
 export const UpdateProductResponse = zod.object({
   "name": zod.string().min(1).max(updateProductResponseOneNameMax),
+  "description": zod.string().max(updateProductResponseOneDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(updateProductResponseOneSpecificationsItemNameMax),
+  "value": zod.string().min(1).max(updateProductResponseOneSpecificationsItemValueMax)
+})).max(updateProductResponseOneSpecificationsMax).optional(),
   "kind": zod.enum(['goods', 'service']),
   "hsn": zod.string().max(updateProductResponseOneHsnMax).regex(updateProductResponseOneHsnRegExp).optional(),
   "unit": zod.string().max(updateProductResponseOneUnitMax).optional(),
@@ -1349,6 +1453,14 @@ export const SetProductArchivedBody = zod.object({
 })
 
 export const setProductArchivedResponseOneNameMax = 180;
+
+export const setProductArchivedResponseOneDescriptionMax = 1000;
+
+export const setProductArchivedResponseOneSpecificationsItemNameMax = 32;
+
+export const setProductArchivedResponseOneSpecificationsItemValueMax = 120;
+
+export const setProductArchivedResponseOneSpecificationsMax = 8;
 
 export const setProductArchivedResponseOneHsnMax = 8;
 
@@ -1377,6 +1489,11 @@ export const setProductArchivedResponseOneGstRateMultipleOf = 0.01;
 
 export const SetProductArchivedResponse = zod.object({
   "name": zod.string().min(1).max(setProductArchivedResponseOneNameMax),
+  "description": zod.string().max(setProductArchivedResponseOneDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(setProductArchivedResponseOneSpecificationsItemNameMax),
+  "value": zod.string().min(1).max(setProductArchivedResponseOneSpecificationsItemValueMax)
+})).max(setProductArchivedResponseOneSpecificationsMax).optional(),
   "kind": zod.enum(['goods', 'service']),
   "hsn": zod.string().max(setProductArchivedResponseOneHsnMax).regex(setProductArchivedResponseOneHsnRegExp).optional(),
   "unit": zod.string().max(setProductArchivedResponseOneUnitMax).optional(),
@@ -1510,6 +1627,14 @@ export const getCustomerStatementResponseDocumentsItemOneDateRegExp = new RegExp
 export const getCustomerStatementResponseDocumentsItemOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const getCustomerStatementResponseDocumentsItemOneItemsItemNameMax = 180;
 
+export const getCustomerStatementResponseDocumentsItemOneItemsItemDescriptionMax = 1000;
+
+export const getCustomerStatementResponseDocumentsItemOneItemsItemSpecificationsItemNameMax = 32;
+
+export const getCustomerStatementResponseDocumentsItemOneItemsItemSpecificationsItemValueMax = 120;
+
+export const getCustomerStatementResponseDocumentsItemOneItemsItemSpecificationsMax = 8;
+
 export const getCustomerStatementResponseDocumentsItemOneItemsItemHsnMax = 8;
 
 export const getCustomerStatementResponseDocumentsItemOneItemsItemUnitMax = 16;
@@ -1586,6 +1711,11 @@ export const GetCustomerStatementResponse = zod.object({
   "inclusive": zod.boolean(),
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(getCustomerStatementResponseDocumentsItemOneItemsItemNameMax),
+  "description": zod.string().max(getCustomerStatementResponseDocumentsItemOneItemsItemDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(getCustomerStatementResponseDocumentsItemOneItemsItemSpecificationsItemNameMax),
+  "value": zod.string().min(1).max(getCustomerStatementResponseDocumentsItemOneItemsItemSpecificationsItemValueMax)
+})).max(getCustomerStatementResponseDocumentsItemOneItemsItemSpecificationsMax).optional(),
   "hsn": zod.string().max(getCustomerStatementResponseDocumentsItemOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(getCustomerStatementResponseDocumentsItemOneItemsItemUnitMax).optional(),
@@ -1671,6 +1801,14 @@ export const listDocumentsResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d
 export const listDocumentsResponseOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const listDocumentsResponseOneItemsItemNameMax = 180;
 
+export const listDocumentsResponseOneItemsItemDescriptionMax = 1000;
+
+export const listDocumentsResponseOneItemsItemSpecificationsItemNameMax = 32;
+
+export const listDocumentsResponseOneItemsItemSpecificationsItemValueMax = 120;
+
+export const listDocumentsResponseOneItemsItemSpecificationsMax = 8;
+
 export const listDocumentsResponseOneItemsItemHsnMax = 8;
 
 export const listDocumentsResponseOneItemsItemUnitMax = 16;
@@ -1726,6 +1864,11 @@ export const ListDocumentsResponseItem = zod.object({
   "inclusive": zod.boolean(),
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(listDocumentsResponseOneItemsItemNameMax),
+  "description": zod.string().max(listDocumentsResponseOneItemsItemDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(listDocumentsResponseOneItemsItemSpecificationsItemNameMax),
+  "value": zod.string().min(1).max(listDocumentsResponseOneItemsItemSpecificationsItemValueMax)
+})).max(listDocumentsResponseOneItemsItemSpecificationsMax).optional(),
   "hsn": zod.string().max(listDocumentsResponseOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(listDocumentsResponseOneItemsItemUnitMax).optional(),
@@ -1802,6 +1945,14 @@ export const createDocumentBodyDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$')
 export const createDocumentBodyDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const createDocumentBodyItemsItemNameMax = 180;
 
+export const createDocumentBodyItemsItemDescriptionMax = 1000;
+
+export const createDocumentBodyItemsItemSpecificationsItemNameMax = 32;
+
+export const createDocumentBodyItemsItemSpecificationsItemValueMax = 120;
+
+export const createDocumentBodyItemsItemSpecificationsMax = 8;
+
 export const createDocumentBodyItemsItemHsnMax = 8;
 
 export const createDocumentBodyItemsItemUnitMax = 16;
@@ -1852,6 +2003,11 @@ export const CreateDocumentBody = zod.object({
   "inclusive": zod.boolean(),
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(createDocumentBodyItemsItemNameMax),
+  "description": zod.string().max(createDocumentBodyItemsItemDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(createDocumentBodyItemsItemSpecificationsItemNameMax),
+  "value": zod.string().min(1).max(createDocumentBodyItemsItemSpecificationsItemValueMax)
+})).max(createDocumentBodyItemsItemSpecificationsMax).optional(),
   "hsn": zod.string().max(createDocumentBodyItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(createDocumentBodyItemsItemUnitMax).optional(),
@@ -1880,6 +2036,14 @@ export const CreateDocumentBody = zod.object({
 export const createDocumentResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const createDocumentResponseOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const createDocumentResponseOneItemsItemNameMax = 180;
+
+export const createDocumentResponseOneItemsItemDescriptionMax = 1000;
+
+export const createDocumentResponseOneItemsItemSpecificationsItemNameMax = 32;
+
+export const createDocumentResponseOneItemsItemSpecificationsItemValueMax = 120;
+
+export const createDocumentResponseOneItemsItemSpecificationsMax = 8;
 
 export const createDocumentResponseOneItemsItemHsnMax = 8;
 
@@ -1936,6 +2100,11 @@ export const CreateDocumentResponse = zod.object({
   "inclusive": zod.boolean(),
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(createDocumentResponseOneItemsItemNameMax),
+  "description": zod.string().max(createDocumentResponseOneItemsItemDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(createDocumentResponseOneItemsItemSpecificationsItemNameMax),
+  "value": zod.string().min(1).max(createDocumentResponseOneItemsItemSpecificationsItemValueMax)
+})).max(createDocumentResponseOneItemsItemSpecificationsMax).optional(),
   "hsn": zod.string().max(createDocumentResponseOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(createDocumentResponseOneItemsItemUnitMax).optional(),
@@ -2015,6 +2184,14 @@ export const getDocumentResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2
 export const getDocumentResponseOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const getDocumentResponseOneItemsItemNameMax = 180;
 
+export const getDocumentResponseOneItemsItemDescriptionMax = 1000;
+
+export const getDocumentResponseOneItemsItemSpecificationsItemNameMax = 32;
+
+export const getDocumentResponseOneItemsItemSpecificationsItemValueMax = 120;
+
+export const getDocumentResponseOneItemsItemSpecificationsMax = 8;
+
 export const getDocumentResponseOneItemsItemHsnMax = 8;
 
 export const getDocumentResponseOneItemsItemUnitMax = 16;
@@ -2070,6 +2247,11 @@ export const GetDocumentResponse = zod.object({
   "inclusive": zod.boolean(),
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(getDocumentResponseOneItemsItemNameMax),
+  "description": zod.string().max(getDocumentResponseOneItemsItemDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(getDocumentResponseOneItemsItemSpecificationsItemNameMax),
+  "value": zod.string().min(1).max(getDocumentResponseOneItemsItemSpecificationsItemValueMax)
+})).max(getDocumentResponseOneItemsItemSpecificationsMax).optional(),
   "hsn": zod.string().max(getDocumentResponseOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(getDocumentResponseOneItemsItemUnitMax).optional(),
@@ -2149,6 +2331,14 @@ export const updateDocumentBodyDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$')
 export const updateDocumentBodyDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const updateDocumentBodyItemsItemNameMax = 180;
 
+export const updateDocumentBodyItemsItemDescriptionMax = 1000;
+
+export const updateDocumentBodyItemsItemSpecificationsItemNameMax = 32;
+
+export const updateDocumentBodyItemsItemSpecificationsItemValueMax = 120;
+
+export const updateDocumentBodyItemsItemSpecificationsMax = 8;
+
 export const updateDocumentBodyItemsItemHsnMax = 8;
 
 export const updateDocumentBodyItemsItemUnitMax = 16;
@@ -2199,6 +2389,11 @@ export const UpdateDocumentBody = zod.object({
   "inclusive": zod.boolean(),
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(updateDocumentBodyItemsItemNameMax),
+  "description": zod.string().max(updateDocumentBodyItemsItemDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(updateDocumentBodyItemsItemSpecificationsItemNameMax),
+  "value": zod.string().min(1).max(updateDocumentBodyItemsItemSpecificationsItemValueMax)
+})).max(updateDocumentBodyItemsItemSpecificationsMax).optional(),
   "hsn": zod.string().max(updateDocumentBodyItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(updateDocumentBodyItemsItemUnitMax).optional(),
@@ -2227,6 +2422,14 @@ export const UpdateDocumentBody = zod.object({
 export const updateDocumentResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const updateDocumentResponseOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const updateDocumentResponseOneItemsItemNameMax = 180;
+
+export const updateDocumentResponseOneItemsItemDescriptionMax = 1000;
+
+export const updateDocumentResponseOneItemsItemSpecificationsItemNameMax = 32;
+
+export const updateDocumentResponseOneItemsItemSpecificationsItemValueMax = 120;
+
+export const updateDocumentResponseOneItemsItemSpecificationsMax = 8;
 
 export const updateDocumentResponseOneItemsItemHsnMax = 8;
 
@@ -2283,6 +2486,11 @@ export const UpdateDocumentResponse = zod.object({
   "inclusive": zod.boolean(),
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(updateDocumentResponseOneItemsItemNameMax),
+  "description": zod.string().max(updateDocumentResponseOneItemsItemDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(updateDocumentResponseOneItemsItemSpecificationsItemNameMax),
+  "value": zod.string().min(1).max(updateDocumentResponseOneItemsItemSpecificationsItemValueMax)
+})).max(updateDocumentResponseOneItemsItemSpecificationsMax).optional(),
   "hsn": zod.string().max(updateDocumentResponseOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(updateDocumentResponseOneItemsItemUnitMax).optional(),
@@ -2366,6 +2574,14 @@ export const documentActionResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\
 export const documentActionResponseOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const documentActionResponseOneItemsItemNameMax = 180;
 
+export const documentActionResponseOneItemsItemDescriptionMax = 1000;
+
+export const documentActionResponseOneItemsItemSpecificationsItemNameMax = 32;
+
+export const documentActionResponseOneItemsItemSpecificationsItemValueMax = 120;
+
+export const documentActionResponseOneItemsItemSpecificationsMax = 8;
+
 export const documentActionResponseOneItemsItemHsnMax = 8;
 
 export const documentActionResponseOneItemsItemUnitMax = 16;
@@ -2421,6 +2637,11 @@ export const DocumentActionResponse = zod.object({
   "inclusive": zod.boolean(),
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(documentActionResponseOneItemsItemNameMax),
+  "description": zod.string().max(documentActionResponseOneItemsItemDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(documentActionResponseOneItemsItemSpecificationsItemNameMax),
+  "value": zod.string().min(1).max(documentActionResponseOneItemsItemSpecificationsItemValueMax)
+})).max(documentActionResponseOneItemsItemSpecificationsMax).optional(),
   "hsn": zod.string().max(documentActionResponseOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(documentActionResponseOneItemsItemUnitMax).optional(),
@@ -2514,6 +2735,14 @@ export const recordPaymentResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d
 export const recordPaymentResponseOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const recordPaymentResponseOneItemsItemNameMax = 180;
 
+export const recordPaymentResponseOneItemsItemDescriptionMax = 1000;
+
+export const recordPaymentResponseOneItemsItemSpecificationsItemNameMax = 32;
+
+export const recordPaymentResponseOneItemsItemSpecificationsItemValueMax = 120;
+
+export const recordPaymentResponseOneItemsItemSpecificationsMax = 8;
+
 export const recordPaymentResponseOneItemsItemHsnMax = 8;
 
 export const recordPaymentResponseOneItemsItemUnitMax = 16;
@@ -2569,6 +2798,11 @@ export const RecordPaymentResponse = zod.object({
   "inclusive": zod.boolean(),
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(recordPaymentResponseOneItemsItemNameMax),
+  "description": zod.string().max(recordPaymentResponseOneItemsItemDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(recordPaymentResponseOneItemsItemSpecificationsItemNameMax),
+  "value": zod.string().min(1).max(recordPaymentResponseOneItemsItemSpecificationsItemValueMax)
+})).max(recordPaymentResponseOneItemsItemSpecificationsMax).optional(),
   "hsn": zod.string().max(recordPaymentResponseOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(recordPaymentResponseOneItemsItemUnitMax).optional(),
@@ -2651,6 +2885,14 @@ export const createCreditNoteBodyNotesMax = 2000;
 
 export const createCreditNoteBodyItemsItemNameMax = 180;
 
+export const createCreditNoteBodyItemsItemDescriptionMax = 1000;
+
+export const createCreditNoteBodyItemsItemSpecificationsItemNameMax = 32;
+
+export const createCreditNoteBodyItemsItemSpecificationsItemValueMax = 120;
+
+export const createCreditNoteBodyItemsItemSpecificationsMax = 8;
+
 export const createCreditNoteBodyItemsItemHsnMax = 8;
 
 export const createCreditNoteBodyItemsItemUnitMax = 16;
@@ -2677,6 +2919,11 @@ export const CreateCreditNoteBody = zod.object({
   "notes": zod.string().max(createCreditNoteBodyNotesMax).optional(),
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(createCreditNoteBodyItemsItemNameMax),
+  "description": zod.string().max(createCreditNoteBodyItemsItemDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(createCreditNoteBodyItemsItemSpecificationsItemNameMax),
+  "value": zod.string().min(1).max(createCreditNoteBodyItemsItemSpecificationsItemValueMax)
+})).max(createCreditNoteBodyItemsItemSpecificationsMax).optional(),
   "hsn": zod.string().max(createCreditNoteBodyItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(createCreditNoteBodyItemsItemUnitMax).optional(),
@@ -2691,6 +2938,14 @@ export const CreateCreditNoteBody = zod.object({
 export const createCreditNoteResponseOneDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const createCreditNoteResponseOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const createCreditNoteResponseOneItemsItemNameMax = 180;
+
+export const createCreditNoteResponseOneItemsItemDescriptionMax = 1000;
+
+export const createCreditNoteResponseOneItemsItemSpecificationsItemNameMax = 32;
+
+export const createCreditNoteResponseOneItemsItemSpecificationsItemValueMax = 120;
+
+export const createCreditNoteResponseOneItemsItemSpecificationsMax = 8;
 
 export const createCreditNoteResponseOneItemsItemHsnMax = 8;
 
@@ -2747,6 +3002,11 @@ export const CreateCreditNoteResponse = zod.object({
   "inclusive": zod.boolean(),
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(createCreditNoteResponseOneItemsItemNameMax),
+  "description": zod.string().max(createCreditNoteResponseOneItemsItemDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(createCreditNoteResponseOneItemsItemSpecificationsItemNameMax),
+  "value": zod.string().min(1).max(createCreditNoteResponseOneItemsItemSpecificationsItemValueMax)
+})).max(createCreditNoteResponseOneItemsItemSpecificationsMax).optional(),
   "hsn": zod.string().max(createCreditNoteResponseOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(createCreditNoteResponseOneItemsItemUnitMax).optional(),
@@ -2829,6 +3089,14 @@ export const getReportsResponseDocumentsItemOneDateRegExp = new RegExp('^\\d{4}-
 export const getReportsResponseDocumentsItemOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const getReportsResponseDocumentsItemOneItemsItemNameMax = 180;
 
+export const getReportsResponseDocumentsItemOneItemsItemDescriptionMax = 1000;
+
+export const getReportsResponseDocumentsItemOneItemsItemSpecificationsItemNameMax = 32;
+
+export const getReportsResponseDocumentsItemOneItemsItemSpecificationsItemValueMax = 120;
+
+export const getReportsResponseDocumentsItemOneItemsItemSpecificationsMax = 8;
+
 export const getReportsResponseDocumentsItemOneItemsItemHsnMax = 8;
 
 export const getReportsResponseDocumentsItemOneItemsItemUnitMax = 16;
@@ -2892,6 +3160,11 @@ export const GetReportsResponse = zod.object({
   "inclusive": zod.boolean(),
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(getReportsResponseDocumentsItemOneItemsItemNameMax),
+  "description": zod.string().max(getReportsResponseDocumentsItemOneItemsItemDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(getReportsResponseDocumentsItemOneItemsItemSpecificationsItemNameMax),
+  "value": zod.string().min(1).max(getReportsResponseDocumentsItemOneItemsItemSpecificationsItemValueMax)
+})).max(getReportsResponseDocumentsItemOneItemsItemSpecificationsMax).optional(),
   "hsn": zod.string().max(getReportsResponseDocumentsItemOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(getReportsResponseDocumentsItemOneItemsItemUnitMax).optional(),
@@ -3927,6 +4200,14 @@ export const getPublicDocumentResponseDocumentOneDateRegExp = new RegExp('^\\d{4
 export const getPublicDocumentResponseDocumentOneDueDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const getPublicDocumentResponseDocumentOneItemsItemNameMax = 180;
 
+export const getPublicDocumentResponseDocumentOneItemsItemDescriptionMax = 1000;
+
+export const getPublicDocumentResponseDocumentOneItemsItemSpecificationsItemNameMax = 32;
+
+export const getPublicDocumentResponseDocumentOneItemsItemSpecificationsItemValueMax = 120;
+
+export const getPublicDocumentResponseDocumentOneItemsItemSpecificationsMax = 8;
+
 export const getPublicDocumentResponseDocumentOneItemsItemHsnMax = 8;
 
 export const getPublicDocumentResponseDocumentOneItemsItemUnitMax = 16;
@@ -4032,6 +4313,11 @@ export const GetPublicDocumentResponse = zod.object({
   "inclusive": zod.boolean(),
   "items": zod.array(zod.object({
   "name": zod.string().min(1).max(getPublicDocumentResponseDocumentOneItemsItemNameMax),
+  "description": zod.string().max(getPublicDocumentResponseDocumentOneItemsItemDescriptionMax).optional(),
+  "specifications": zod.array(zod.object({
+  "name": zod.string().min(1).max(getPublicDocumentResponseDocumentOneItemsItemSpecificationsItemNameMax),
+  "value": zod.string().min(1).max(getPublicDocumentResponseDocumentOneItemsItemSpecificationsItemValueMax)
+})).max(getPublicDocumentResponseDocumentOneItemsItemSpecificationsMax).optional(),
   "hsn": zod.string().max(getPublicDocumentResponseDocumentOneItemsItemHsnMax).optional(),
   "kind": zod.enum(['goods', 'service', 'charge']).optional(),
   "unit": zod.string().max(getPublicDocumentResponseDocumentOneItemsItemUnitMax).optional(),

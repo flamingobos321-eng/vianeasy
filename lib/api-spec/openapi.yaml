@@ -720,11 +720,22 @@ components:
             invoiced: { type: number }
             paid: { type: number }
             documentCount: { type: integer }
+    ProductSpecification:
+      type: object
+      required: [name, value]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 32 }
+        value: { type: string, minLength: 1, maxLength: 120 }
     ProductInput:
       type: object
       required: [name, kind, rate, gstRate]
       properties:
         name: { type: string, minLength: 1, maxLength: 180 }
+        description: { type: string, maxLength: 1000 }
+        specifications:
+          type: array
+          maxItems: 8
+          items: { $ref: "#/components/schemas/ProductSpecification" }
         kind: { type: string, enum: [goods, service] }
         hsn: { type: string, maxLength: 8, pattern: '^(\d{4}|\d{6}|\d{8})?$' }
         unit: { type: string, maxLength: 16 }
@@ -757,6 +768,11 @@ components:
       required: [name, quantity, rate, gstRate]
       properties:
         name: { type: string, minLength: 1, maxLength: 180 }
+        description: { type: string, maxLength: 1000 }
+        specifications:
+          type: array
+          maxItems: 8
+          items: { $ref: "#/components/schemas/ProductSpecification" }
         hsn: { type: string, maxLength: 8 }
         kind: { type: string, enum: [goods, service, charge] }
         unit: { type: string, maxLength: 16 }

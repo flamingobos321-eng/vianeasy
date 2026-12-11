@@ -22,7 +22,8 @@ export function resolveEntitlement(data: unknown, now = new Date()) {
     status?: unknown; plan?: unknown; currentPeriodStart?: unknown; currentPeriodEnd?: unknown;
     periods?: { currentPeriodStart?: unknown; currentPeriodEnd?: unknown }[];
     environment?: unknown;
-  }; _trial?: { version?: unknown; startedAt?: unknown; endsAt?: unknown } } | null;
+  }; _trial?: { version?: unknown; startedAt?: unknown; endsAt?: unknown };
+    _billing?: { cancelledAt?: unknown } } | null;
   const sub = record?._subscription;
   // Trusted billing ledger can contain future renewals and refunded gaps.
   // Select an active segment, then extend through contiguous purchased periods.
@@ -46,7 +47,8 @@ export function resolveEntitlement(data: unknown, now = new Date()) {
   const trialEnd = utcInstant(trial?.endsAt);
   const validTrial = trial?.version === 1 && Number.isFinite(trialStart) &&
     Number.isFinite(trialEnd) && trialEnd - trialStart === TRIAL_MS;
-  const activeTrial = validTrial && trialStart <= now.getTime() && trialEnd > now.getTime();
+  const activeTrial = validTrial && !Boolean(record?._billing?.cancelledAt) &&
+    trialStart <= now.getTime() && trialEnd > now.getTime();
   const plan = activePaid || activeTrial ? "pro" : "free";
   const expired = (valid && end <= now.getTime()) || (validTrial && trialEnd <= now.getTime());
   const expiresAt = activePaid ? end : activeTrial ? trialEnd : valid ? end : validTrial ? trialEnd : NaN;

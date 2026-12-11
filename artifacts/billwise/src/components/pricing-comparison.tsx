@@ -173,6 +173,7 @@ export default function PricingComparison({ currentPlan, entitlementStatus, foun
           </div>
           <ul className="pricing-feature-list">
             <li><Check aria-hidden="true" />{DOCUMENT_TEMPLATES.map((template) => template.name).join(", ")} templates</li>
+            <li><Check aria-hidden="true" />Saved product descriptions and custom specifications</li>
             <li><Check aria-hidden="true" />No VianEasy branding on new documents</li>
             <li><Check aria-hidden="true" />Priority email help</li>
           </ul>

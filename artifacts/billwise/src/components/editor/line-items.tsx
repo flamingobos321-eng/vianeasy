@@ -1,9 +1,10 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Product, ProductInput } from "@workspace/api-client-react";
 import { ProductDialog } from "@/components/product-dialog";
 import { ProductPicker } from "@/components/editor/product-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { inr } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { PackagePlus, Trash2 } from "lucide-react";
@@ -11,10 +12,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { PRODUCT_TAX_PREFERENCES, type ProductTaxPreference } from "@/lib/product-tax";
 
 export type LineKind = "goods" | "service" | "charge";
+export type ItemSpecification = { name: string; value: string };
 export type Line = {
   key: number;
   kind: LineKind;
   name: string;
+  description: string;
+  specifications: ItemSpecification[];
   hsn: string;
   unit: string;
   quantity: string;
@@ -34,7 +38,7 @@ export const GST_PRESETS = ["0", "0.25", "3", "5", "12", "18", "28", "40"];
 let k = 0;
 export const nextKey = () => ++k;
 export const newLine = (kind: LineKind = "goods"): Line => ({
-  key: nextKey(), kind, name: kind === "charge" ? "Freight" : "", hsn: "", unit: kind === "goods" ? "NOS" : "",
+  key: nextKey(), kind, name: kind === "charge" ? "Freight" : "", description: "", specifications: [], hsn: "", unit: kind === "goods" ? "NOS" : "",
   quantity: "1", rate: "", discountPercent: "", gstRate: "18", taxPreference: "taxable",
 });
 
@@ -54,14 +58,22 @@ type Props = {
   productsError: boolean;
   retryProducts: () => void;
   onSelectProduct: (product: Product) => void;
+  hasPro: boolean;
   onChange: (patch: Partial<Line>) => void;
   onRemove: () => void;
 };
 
-export function LineRow({ line: l, index: i, noGst, canRemove, errorKeys, products, productsLoading, productsError, retryProducts, onSelectProduct, onChange, onRemove }: Props) {
+export function LineRow({ line: l, index: i, noGst, canRemove, errorKeys, products, productsLoading, productsError, retryProducts, onSelectProduct, hasPro, onChange, onRemove }: Props) {
   const [saveProductOpen, setSaveProductOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const specifications = l.specifications ?? [];
+  useEffect(() => {
+    if (l.description.trim() || specifications.length) setDetailsOpen(true);
+  }, [l.description, specifications.length]);
   const initialProduct = useMemo<ProductInput>(() => ({
     name: l.name,
+    description: hasPro ? l.description : "",
+    specifications: hasPro ? specifications : [],
     kind: l.kind === "service" ? "service" : "goods",
     hsn: l.hsn,
     unit: l.unit,
@@ -70,7 +82,7 @@ export function LineRow({ line: l, index: i, noGst, canRemove, errorKeys, produc
     taxPreference: l.taxPreference,
     intraGstRate: Number(l.intraGstRate ?? l.gstRate) || 0,
     interGstRate: Number(l.interGstRate ?? l.gstRate) || 0,
-  }), [l.name, l.kind, l.hsn, l.unit, l.rate, l.gstRate, l.taxPreference, l.intraGstRate, l.interGstRate]);
+  }), [hasPro, l.name, l.description, specifications, l.kind, l.hsn, l.unit, l.rate, l.gstRate, l.taxPreference, l.intraGstRate, l.interGstRate]);
   const isCharge = l.kind === "charge";
   const bad = (f: string) => errorKeys.has(`${i}:${f}`) && "border-destructive focus-visible:ring-destructive";
   return (
@@ -97,7 +109,63 @@ export function LineRow({ line: l, index: i, noGst, canRemove, errorKeys, produc
         <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs text-muted-foreground" onClick={() => setSaveProductOpen(true)} disabled={!l.name.trim()} data-testid={`button-save-line-as-product-${i}`}>
           <PackagePlus className="mr-1.5 h-3.5 w-3.5" />Save as product
         </Button>
+        {(hasPro || l.description.trim() || specifications.length > 0) && (
+          <Button type="button" size="sm" variant="ghost" className="h-7 px-2 text-xs text-muted-foreground" onClick={() => setDetailsOpen((open) => !open)} aria-expanded={detailsOpen} data-testid={`button-toggle-item-details-${i}`}>
+            {detailsOpen ? "Hide item details" : `Item details${l.description.trim() || specifications.length ? " · saved" : ""}`}
+          </Button>
+        )}
       </div>}
+      {!isCharge && detailsOpen && (hasPro || l.description.trim() || specifications.length > 0) && (
+        <div className="space-y-3 rounded-md border bg-background/70 p-3 pl-7" data-testid={`panel-item-details-${i}`}>
+          {!hasPro && <p className="text-xs text-muted-foreground">Saved Pro details are read-only on this plan.</p>}
+          <label className="block space-y-1">
+            <span className="text-xs font-medium">Description</span>
+            <Textarea
+              value={l.description}
+              maxLength={1000}
+              rows={2}
+              disabled={!hasPro}
+              onChange={(event) => onChange({ description: event.target.value })}
+              placeholder="Optional description for this document"
+              data-testid={`input-item-description-${i}`}
+            />
+          </label>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium">Specifications</span>
+              {hasPro && (
+                <Button type="button" size="sm" variant="outline" className="h-7" disabled={specifications.length >= 8} onClick={() => onChange({ specifications: [...specifications, { name: "", value: "" }] })} data-testid={`button-add-item-specification-${i}`}>
+                  <PackagePlus className="h-3.5 w-3.5" />Add detail
+                </Button>
+              )}
+            </div>
+            {specifications.map((specification, index) => (
+              <div key={`${i}-${index}`} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto] gap-2">
+                <Input
+                  value={specification.name}
+                  maxLength={32}
+                  disabled={!hasPro}
+                  aria-label={`Item ${i + 1} specification ${index + 1} name`}
+                  onChange={(event) => onChange({ specifications: specifications.map((item, itemIndex) => itemIndex === index ? { ...item, name: event.target.value } : item) })}
+                  placeholder="Name"
+                  data-testid={`input-item-specification-name-${i}-${index}`}
+                />
+                <Input
+                  value={specification.value}
+                  maxLength={120}
+                  disabled={!hasPro}
+                  aria-label={`Item ${i + 1} specification ${index + 1} value`}
+                  onChange={(event) => onChange({ specifications: specifications.map((item, itemIndex) => itemIndex === index ? { ...item, value: event.target.value } : item) })}
+                  placeholder="Value"
+                  data-testid={`input-item-specification-value-${i}-${index}`}
+                />
+                {hasPro && <Button type="button" size="icon" variant="ghost" aria-label={`Remove item ${i + 1} specification ${index + 1}`} onClick={() => onChange({ specifications: specifications.filter((_, itemIndex) => itemIndex !== index) })} data-testid={`button-remove-item-specification-${i}-${index}`}><Trash2 className="h-4 w-4" /></Button>}
+              </div>
+            ))}
+            {specifications.length === 0 && <p className="text-xs text-muted-foreground">Add model, size, colour, material, or other details.</p>}
+          </div>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-2 pl-7 sm:grid-cols-6">
         <Mini label={l.kind === "service" || isCharge ? "SAC / HSN" : "HSN"}>
           <Input className={cn("num h-8", bad("hsn"))} inputMode="numeric" placeholder="4/6/8 digits" value={l.hsn} maxLength={8} onChange={(e) => onChange({ hsn: e.target.value.replace(/\D/g, "") })} data-testid={`input-item-hsn-${i}`} />
@@ -144,7 +212,7 @@ export function LineRow({ line: l, index: i, noGst, canRemove, errorKeys, produc
       )}
       <div className="num pl-7 text-right text-sm sm:hidden">{inr(lineAmount(l))}</div>
     </div>
-    {!isCharge && <ProductDialog open={saveProductOpen} onOpenChange={setSaveProductOpen} initialValues={initialProduct} />}
+    {!isCharge && <ProductDialog open={saveProductOpen} onOpenChange={setSaveProductOpen} initialValues={initialProduct} hasPro={hasPro} />}
     </>
   );
 }

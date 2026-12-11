@@ -14,6 +14,21 @@ export type ProductRow = {
 };
 
 const HSN_RE = /^(\d{4}|\d{6}|\d{8})$/;
+type ProductSpecification = NonNullable<ProductInput["specifications"]>[number];
+
+export function hasProductDetails(input: Pick<ProductInput, "description" | "specifications">): boolean {
+  return Boolean(input.description?.trim() || input.specifications?.some((specification) =>
+    specification.name.trim() || specification.value.trim()));
+}
+
+export function assertProductDetailsPlan(
+  input: Pick<ProductInput, "description" | "specifications">,
+  plan: "free" | "pro",
+): void {
+  if (plan !== "pro" && hasProductDetails(input)) {
+    throw new BillingError("Product descriptions and specifications require an active Pro plan.", 403);
+  }
+}
 
 export function cleanProductInput(input: ProductInput): ProductInput {
   const name = input.name.trim();
@@ -21,12 +36,26 @@ export function cleanProductInput(input: ProductInput): ProductInput {
   const unit = input.unit?.trim().toUpperCase() ?? "";
   if (!name) throw new BillingError("Enter a product or service name.", 400);
   if (hsn && !HSN_RE.test(hsn)) throw new BillingError("HSN/SAC must be 4, 6 or 8 digits.", 400);
+  const description = input.description?.trim() ?? "";
+  if (description.length > 1000) throw new BillingError("Description must be 1,000 characters or fewer.", 400);
+  if ((input.specifications?.length ?? 0) > 8) throw new BillingError("Add no more than 8 specifications.", 400);
+  const specifications: ProductSpecification[] = [];
+  for (const specification of input.specifications ?? []) {
+    const specificationName = specification.name.trim();
+    const value = specification.value.trim();
+    if (!specificationName && !value) continue;
+    if (!specificationName || !value) throw new BillingError("Each specification needs both a name and a value.", 400);
+    if (specificationName.length > 32 || value.length > 120) {
+      throw new BillingError("Specification names must be 32 characters or fewer and values 120 characters or fewer.", 400);
+    }
+    specifications.push({ name: specificationName, value });
+  }
   const intraGstRate = input.intraGstRate ?? input.gstRate;
   const interGstRate = input.interGstRate ?? input.gstRate;
   const taxPreference = input.taxPreference ?? "taxable";
   return {
     name, kind: input.kind, hsn, unit, rate: input.rate, gstRate: input.gstRate,
-    taxPreference, intraGstRate, interGstRate,
+    taxPreference, intraGstRate, interGstRate, description, specifications,
   };
 }
 
@@ -51,6 +80,8 @@ function fromRow(row: ProductRow): Product {
     id: row.id,
     name: row.name,
     kind: data.kind,
+    description: data.description ?? "",
+    specifications: data.specifications ?? [],
     hsn: data.hsn ?? "",
     unit: data.unit ?? "",
     rate: data.rate,
@@ -80,7 +111,14 @@ export async function listProducts(
   const search = options.search?.trim().toLocaleLowerCase("en-IN");
   if (!search) return products;
   return products.filter((product) =>
-    [product.name, product.hsn, product.unit, product.kind]
+    [
+      product.name,
+      product.description,
+      ...(product.specifications ?? []).flatMap((specification) => [specification.name, specification.value]),
+      product.hsn,
+      product.unit,
+      product.kind,
+    ]
       .some((value) => value?.toLocaleLowerCase("en-IN").includes(search)),
   );
 }
@@ -102,8 +140,20 @@ export async function createProduct(businessId: string, source: ProductInput): P
   return fromRow(row);
 }
 
-export async function updateProduct(businessId: string, id: string, source: ProductInput): Promise<Product> {
+export async function updateProduct(
+  businessId: string,
+  id: string,
+  source: ProductInput,
+  options: { preserveProDetails?: boolean } = {},
+): Promise<Product> {
+  const existing = await sql<ProductRow>("bw_products").where({ id, business_id: businessId }).first();
+  if (!existing) throw new BillingError("Product or service not found.", 404);
   const input = cleanProductInput(source);
+  const saved = JSON.parse(existing.data) as Partial<ProductInput>;
+  if (options.preserveProDetails) {
+    input.description = saved.description ?? "";
+    input.specifications = saved.specifications ?? [];
+  }
   const now = new Date().toISOString();
   const changed = await sql<ProductRow>("bw_products").where({ id, business_id: businessId }).update({
     name: input.name, data: storedData(input), updated_at: now,

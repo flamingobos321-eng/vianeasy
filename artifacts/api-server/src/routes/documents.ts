@@ -9,6 +9,7 @@ import {
 } from "@workspace/api-zod";
 import { sql } from "../db/connection";
 import { BillingError, paise, rupees, today, validDate } from "../lib/billing-math";
+import { resolveEntitlement } from "../lib/plan-entitlements";
 import {
   addActivity, allDocuments, businessView, createCreditNote, createDocument, createInTransaction,
   creditedPaiseForInvoice, documentView, prepareDocument, requireDocument, unpack, type BusinessRow, type PaymentRow,
@@ -82,6 +83,21 @@ router.put("/documents/:id", async (req, res): Promise<void> => {
     if ((input.initialPayment ?? 0) !== 0) throw new BillingError("Use Record payment to add receipts to an existing invoice.");
     const credited = row.kind === "invoice" ? await creditedPaiseForInvoice(trx, b, id) : 0;
     if (credited > 0) throw new BillingError("Invoices with active credit notes cannot be edited.", 409);
+    const plan = resolveEntitlement(unpack(business!.data)).plan;
+    if (plan !== "pro") {
+      const originalItems = unpack<DocumentInput>(row.data).items;
+      const addsOrChangesDetails = input.items.some((item) => {
+        if (!item.description?.trim() && !item.specifications?.some((specification) => specification.name.trim() || specification.value.trim())) {
+          return false;
+        }
+        return !originalItems.some((original) =>
+          (original.description?.trim() ?? "") === (item.description?.trim() ?? "") &&
+          JSON.stringify(original.specifications ?? []) === JSON.stringify(item.specifications ?? []));
+      });
+      if (addsOrChangesDetails) {
+        throw new BillingError("New item descriptions and specifications require an active Pro plan.", 403);
+      }
+    }
     const { totals, customer, customerData, input: canonical } = await prepareDocument(trx, business!, input);
     if (paise(totals.total) < Number(row.paid_paise)) throw new BillingError("The total cannot be less than payments already recorded.");
     const snapshot = {

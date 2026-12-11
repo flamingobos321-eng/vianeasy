@@ -7,6 +7,7 @@
  */
 import type { LineInputKind } from './lineInputKind';
 import type { LineInputTaxPreference } from './lineInputTaxPreference';
+import type { ProductSpecification } from './productSpecification';
 
 export interface LineInput {
   /**
@@ -14,6 +15,10 @@ export interface LineInput {
      * @maxLength 180
      */
   name: string;
+  /** @maxLength 1000 */
+  description?: string;
+  /** @maxItems 8 */
+  specifications?: ProductSpecification[];
   /** @maxLength 8 */
   hsn?: string;
   kind?: LineInputKind;

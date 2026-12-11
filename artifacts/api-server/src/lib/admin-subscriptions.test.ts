@@ -78,6 +78,7 @@ test("admin subscription metrics calculate real counts, conversion rates, revenu
   const now = new Date("2026-12-10T12:00:00.000Z");
   const freeBizId = randomUUID();
   const trialBizId = randomUUID();
+  const cancelledTrialBizId = randomUUID();
   const monthlyProBizId = randomUUID();
   const yearlyProBizId = randomUUID();
   const orderMonthlyId = randomUUID();
@@ -103,6 +104,19 @@ test("admin subscription metrics calculate real counts, conversion rates, revenu
         id: trialBizId,
         owner_id: `admin-test-trial-${trialBizId}`,
         data: JSON.stringify({ name: "Trial Studio", stateCode: "27", _trial: trial }),
+        next_invoice: 1,
+        next_quotation: 1,
+        created_at: now.toISOString(),
+      },
+      {
+        id: cancelledTrialBizId,
+        owner_id: `admin-test-cancelled-trial-${cancelledTrialBizId}`,
+        data: JSON.stringify({
+          name: "Cancelled Trial Shop",
+          stateCode: "27",
+          _trial: trial,
+          _billing: { cancelledAt: now.toISOString() },
+        }),
         next_invoice: 1,
         next_quotation: 1,
         created_at: now.toISOString(),
@@ -186,8 +200,8 @@ test("admin subscription metrics calculate real counts, conversion rates, revenu
     ]);
 
     const after = await computeAdminSubscriptionMetrics(sql, now);
-    assert.equal(after.totalRegisteredBusinesses - before.totalRegisteredBusinesses, 4);
-    assert.equal(after.freeUsers - before.freeUsers, 1);
+    assert.equal(after.totalRegisteredBusinesses - before.totalRegisteredBusinesses, 5);
+    assert.equal(after.freeUsers - before.freeUsers, 2);
     assert.equal(after.trialUsers - before.trialUsers, 1);
     assert.equal(after.proSubscribers - before.proSubscribers, 2);
     assert.equal(after.foundingMembers - before.foundingMembers, 1);
@@ -201,11 +215,12 @@ test("admin subscription metrics calculate real counts, conversion rates, revenu
 
     const expiringIds = new Set(after.expiringSubscriptions.map((item) => item.businessId));
     assert.equal(expiringIds.has(trialBizId), true);
+    assert.equal(expiringIds.has(cancelledTrialBizId), false);
     assert.equal(expiringIds.has(monthlyProBizId), true);
     assert.equal(expiringIds.has(yearlyProBizId), false);
   } finally {
     await sql("bw_pro_orders").whereIn("id", [orderMonthlyId, orderYearlyId]).delete();
-    await sql("bw_businesses").whereIn("id", [freeBizId, trialBizId, monthlyProBizId, yearlyProBizId]).delete();
+    await sql("bw_businesses").whereIn("id", [freeBizId, trialBizId, cancelledTrialBizId, monthlyProBizId, yearlyProBizId]).delete();
     await sql.destroy();
   }
 });

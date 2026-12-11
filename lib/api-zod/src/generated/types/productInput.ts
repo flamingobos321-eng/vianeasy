@@ -7,6 +7,7 @@
  */
 import type { ProductInputKind } from './productInputKind';
 import type { ProductInputTaxPreference } from './productInputTaxPreference';
+import type { ProductSpecification } from './productSpecification';
 
 export interface ProductInput {
   /**
@@ -14,6 +15,10 @@ export interface ProductInput {
      * @maxLength 180
      */
   name: string;
+  /** @maxLength 1000 */
+  description?: string;
+  /** @maxItems 8 */
+  specifications?: ProductSpecification[];
   kind: ProductInputKind;
   /**
      * @maxLength 8

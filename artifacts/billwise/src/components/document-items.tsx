@@ -27,6 +27,14 @@ export function DocumentItems({ doc }: { doc: Document }) {
                 <td className="py-3 pr-1.5 text-xs text-muted-foreground print:py-1.5">{i + 1}</td>
                 <td className="max-w-[165px] break-words py-3 pr-1.5 print:py-1.5">
                   <div className="font-medium">{it.name}</div>
+                  {it.description && <div className="mt-0.5 whitespace-pre-line text-[10px] text-muted-foreground">{it.description}</div>}
+                  {!!it.specifications?.length && (
+                    <div className="mt-0.5 space-y-0.5 text-[10px] text-muted-foreground">
+                      {it.specifications.map((specification, index) => (
+                        <div key={`${specification.name}-${index}`}><span className="font-medium">{specification.name}:</span> {specification.value}</div>
+                      ))}
+                    </div>
+                  )}
                   <div className="mt-0.5 text-[10px] text-muted-foreground">HSN/SAC {it.hsn || "—"}</div>
                   {it.kind === "charge" && <div className="text-[10px] text-muted-foreground">Additional charge</div>}
                 </td>

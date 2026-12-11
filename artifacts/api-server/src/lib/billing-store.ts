@@ -126,8 +126,12 @@ export async function createInTransaction(trx: Knex.Transaction, business: Busin
   const locked = await trx<BusinessRow>("bw_businesses").where("id", business.id).forUpdate().first();
   if (!locked) throw new BillingError("Business not found.", 404);
   business = locked;
-  const { b, customer, totals, customerData, input } = await prepareDocument(trx, business, rawInput);
   const entitlement = resolveEntitlement(unpack(business.data));
+  if (entitlement.plan !== "pro" && rawInput.items.some((item) =>
+    item.description?.trim() || item.specifications?.some((specification) => specification.name.trim() || specification.value.trim()))) {
+    throw new BillingError("Item descriptions and specifications require an active Pro plan.", 403);
+  }
+  const { b, customer, totals, customerData, input } = await prepareDocument(trx, business, rawInput);
   const window = usageWindow();
   const usage = await trx("bw_documents").where({ business_id: b.id, kind: input.kind })
     .where("created_at", ">=", window.start).where("created_at", "<", window.end).count({ count: "*" }).first();
@@ -196,6 +200,8 @@ export async function createCreditNote(businessId: string, sourceInvoiceId: stri
       items: input.items.map((it) => ({
         kind: it.kind ?? "goods",
         name: it.name.trim(),
+        description: it.description?.trim() ?? "",
+        specifications: it.specifications ?? [],
         hsn: it.hsn?.trim() ?? "",
         unit: it.unit?.trim().toUpperCase() ?? "",
         quantity: it.quantity,

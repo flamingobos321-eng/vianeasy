@@ -7,6 +7,8 @@ export function productLineDefaults(product: Product, taxType: "same_state" | "i
     productId: product.id,
     kind: product.kind,
     name: product.name,
+    description: product.description ?? "",
+    specifications: product.specifications ?? [],
     hsn: product.hsn ?? "",
     unit: product.unit ?? "",
     rate: String(product.rate),

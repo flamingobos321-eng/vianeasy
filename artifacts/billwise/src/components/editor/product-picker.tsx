@@ -49,13 +49,18 @@ export function ProductPicker({
                 {products.map((product) => (
                   <CommandItem
                     key={product.id}
-                    value={[product.name, product.hsn, product.unit, product.kind, product.taxPreference].filter(Boolean).join(" ")}
+                    value={[
+                      product.name, product.description, product.hsn, product.unit, product.kind, product.taxPreference,
+                      ...(product.specifications ?? []).flatMap((specification) => [specification.name, specification.value]),
+                    ].filter(Boolean).join(" ")}
                     onSelect={() => { onSelect(product); setOpen(false); }}
                     data-testid={`option-pick-product-${lineIndex}-${product.id}`}
                   >
                     <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
                       <span className="min-w-0">
                         <span className="block truncate font-medium">{product.name}</span>
+                          {product.description && <span className="block truncate text-xs text-muted-foreground">{product.description}</span>}
+                          {!!product.specifications?.length && <span className="block truncate text-[11px] text-muted-foreground">{product.specifications.map((specification) => `${specification.name}: ${specification.value}`).join(" · ")}</span>}
                         <span className="block truncate text-xs text-muted-foreground">
                           {product.kind === "goods" ? "Goods" : "Service"}{product.hsn ? ` · ${product.hsn}` : ""}{product.unit ? ` · ${product.unit}` : ""} · {productTaxPreferenceLabel(product.taxPreference)} · Intra {product.intraGstRate ?? product.gstRate}% / Inter {product.interGstRate ?? product.gstRate}%
                         </span>

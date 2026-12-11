@@ -240,6 +240,17 @@ test("one seven-day trial has exact server boundaries and paid Pro takes precede
   assert.equal(resolveEntitlement({ plan: "free", createdAt: start.toISOString() }, start).plan, "free");
 });
 
+test("cancelled billing ends remaining trial access immediately", () => {
+  const start = new Date("2026-12-01T00:00:00.000Z");
+  const trial = createProTrial(start);
+  const cancelledAt = new Date(start.getTime() + 2 * 86400000);
+  const record = { _trial: trial, _billing: { cancelledAt: cancelledAt.toISOString() } };
+  const entitlement = resolveEntitlement(record, cancelledAt);
+  assert.equal(entitlement.plan, "free");
+  assert.equal(entitlement.entitlementStatus, "free");
+  assert.equal(entitlement.trialEndsAt, trial.endsAt);
+});
+
 test("only first workspace creation grants a trial; updates, reads and repeat creation cannot restart it", async () => {
   const identity: BusinessRow = { id: randomUUID(), owner_id: `trial-test-${randomUUID()}`, data: "{}", next_invoice: 1, next_quotation: 1, created_at: new Date().toISOString() };
   let row: BusinessRow | undefined;

@@ -15,6 +15,8 @@ type DraftLine = {
   id: number;
   kind: LineInput["kind"];
   name: string;
+  description: string;
+  specifications: NonNullable<LineInput["specifications"]>;
   hsn: string;
   unit: string;
   quantity: string;
@@ -60,6 +62,8 @@ export function CreditNoteDialog({
         id: idx + 1,
         kind: it.kind ?? "goods",
         name: it.name,
+        description: it.description ?? "",
+        specifications: it.specifications ?? [],
         hsn: it.hsn ?? "",
         unit: it.unit ?? "",
         quantity: String(it.quantity),
@@ -76,6 +80,8 @@ export function CreditNoteDialog({
       lines.map((l) => ({
         kind: l.kind,
         name: l.name.trim(),
+        ...(l.description.trim() ? { description: l.description.trim() } : {}),
+        ...(l.specifications.length ? { specifications: l.specifications } : {}),
         hsn: l.hsn.trim(),
         unit: l.unit.trim(),
         quantity: Number(l.quantity),
@@ -163,6 +169,8 @@ export function CreditNoteDialog({
                 <div key={l.id} className="grid gap-2 py-2.5 sm:grid-cols-[minmax(0,1fr)_84px_110px_32px] sm:items-center">
                   <div className="min-w-0">
                     <div className="truncate text-sm font-medium">{l.name}</div>
+                    {l.description && <div className="whitespace-pre-line text-xs text-muted-foreground">{l.description}</div>}
+                    {!!l.specifications.length && <div className="text-[11px] text-muted-foreground">{l.specifications.map((specification) => `${specification.name}: ${specification.value}`).join(" · ")}</div>}
                     <div className="text-[11px] text-muted-foreground">
                       {[l.hsn && `HSN ${l.hsn}`, productTaxPreferenceLabel(l.taxPreference), doc.taxType !== "no_gst" && l.taxPreference === "taxable" && `GST ${l.gstRate}%`, Number(l.discountPercent) > 0 && `Disc ${l.discountPercent}%`].filter(Boolean).join(" · ")}
                     </div>
