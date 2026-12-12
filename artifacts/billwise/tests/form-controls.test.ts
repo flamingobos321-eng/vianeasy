@@ -45,6 +45,8 @@ describe("numeric form controls", () => {
   it("exposes Pro product descriptions and specifications in document lines", () => {
     assert.match(productDialog, /data-testid="input-product-description"/);
     assert.match(productDialog, /data-testid="button-add-product-specification"/);
+    assert.match(productDialog, /role="group" aria-labelledby="product-specifications-label"/);
+    assert.doesNotMatch(productDialog, /<FormLabel>Specifications<\/FormLabel>/);
     assert.match(lineItems, /data-testid=\{`input-item-description-\$\{i\}`\}/);
     assert.match(lineItems, /data-testid=\{`input-item-specification-name-/);
     assert.match(documentItems, /it\.description/);

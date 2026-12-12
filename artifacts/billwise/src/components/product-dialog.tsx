@@ -118,9 +118,9 @@ export function ProductDialog({
                     <FormMessage />
                   </FormItem>
                 )} />
-                <div className="space-y-2">
+                <div className="space-y-2" role="group" aria-labelledby="product-specifications-label">
                   <div className="flex items-center justify-between gap-2">
-                    <FormLabel>Specifications</FormLabel>
+                    <span id="product-specifications-label" className="text-sm font-medium leading-none">Specifications</span>
                     <Button
                       type="button"
                       size="sm"
