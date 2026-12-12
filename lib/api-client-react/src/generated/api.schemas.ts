@@ -22,6 +22,14 @@ export const BusinessLogoUploadInputContentType = {
   'image/webp': 'image/webp',
 } as const;
 
+export type BusinessLogoUploadInputAssetType = typeof BusinessLogoUploadInputAssetType[keyof typeof BusinessLogoUploadInputAssetType];
+
+
+export const BusinessLogoUploadInputAssetType = {
+  logo: 'logo',
+  signature: 'signature',
+} as const;
+
 export interface BusinessLogoUploadInput {
   /**
      * @minLength 1
@@ -34,6 +42,7 @@ export interface BusinessLogoUploadInput {
      */
   size: number;
   contentType: BusinessLogoUploadInputContentType;
+  assetType?: BusinessLogoUploadInputAssetType;
 }
 
 export interface BusinessLogoUploadTicket {
@@ -41,9 +50,18 @@ export interface BusinessLogoUploadTicket {
   uploadUrl: string;
 }
 
+export type BusinessLogoSaveInputAssetType = typeof BusinessLogoSaveInputAssetType[keyof typeof BusinessLogoSaveInputAssetType];
+
+
+export const BusinessLogoSaveInputAssetType = {
+  logo: 'logo',
+  signature: 'signature',
+} as const;
+
 export interface BusinessLogoSaveInput {
   /** @pattern ^[a-f0-9]{32}$ */
   uploadId: string;
+  assetType?: BusinessLogoSaveInputAssetType;
 }
 
 export type BusinessInputGstRegistrationType = typeof BusinessInputGstRegistrationType[keyof typeof BusinessInputGstRegistrationType];
@@ -106,6 +124,9 @@ export type Business = BusinessInput & ({
   id: string;
   /** @nullable */
   logoUrl?: string | null;
+  /** @nullable */
+  signatureUrl?: string | null;
+  upiQrEnabled?: boolean;
   plan: BusinessPlan;
   createdAt: string;
 });
@@ -387,9 +408,155 @@ export interface DocumentInput {
   authorisedSignatory?: string;
   /** @maxLength 100 */
   signatoryDesignation?: string;
+  /** @maxLength 60 */
+  purchaseOrderNumber?: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  purchaseOrderDate?: string;
+  /** @maxLength 40 */
+  vehicleNumber?: string;
+  /** @maxLength 20 */
+  ewayBillNumber?: string;
+  /** @maxLength 36 */
+  bankAccountId?: string;
   /** @minimum 0 */
   initialPayment?: number;
   paymentMode?: DocumentInputPaymentMode;
+}
+
+export type DocumentDraftInputKind = typeof DocumentDraftInputKind[keyof typeof DocumentDraftInputKind];
+
+
+export const DocumentDraftInputKind = {
+  invoice: 'invoice',
+  quotation: 'quotation',
+} as const;
+
+export type DocumentDraftInputData = { [key: string]: unknown };
+
+export interface DocumentDraftInput {
+  kind: DocumentDraftInputKind;
+  data?: DocumentDraftInputData;
+}
+
+export type DocumentDraftKind = typeof DocumentDraftKind[keyof typeof DocumentDraftKind];
+
+
+export const DocumentDraftKind = {
+  invoice: 'invoice',
+  quotation: 'quotation',
+} as const;
+
+export type DocumentDraftData = { [key: string]: unknown };
+
+export interface DocumentDraft {
+  id: string;
+  kind: DocumentDraftKind;
+  data: DocumentDraftData;
+  updatedAt: string;
+}
+
+export interface BankAccountInput {
+  /** @maxLength 36 */
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 60
+     */
+  label: string;
+  /** @maxLength 120 */
+  accountHolder?: string;
+  /** @maxLength 120 */
+  bankName?: string;
+  /** @maxLength 40 */
+  accountNumber?: string;
+  /**
+     * @maxLength 11
+     * @pattern ^([A-Za-z]{4}0[A-Za-z0-9]{6})?$
+     */
+  ifsc?: string;
+  /** @maxLength 120 */
+  branch?: string;
+}
+
+export interface TermsPresetInput {
+  /** @maxLength 36 */
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 60
+     */
+  name: string;
+  /** @maxLength 1000 */
+  paymentTerms: string;
+  /** @maxLength 1000 */
+  deliveryTerms: string;
+}
+
+export interface NumberingSettings {
+  /**
+     * @minLength 1
+     * @maxLength 8
+     */
+  invoicePrefix: string;
+  /**
+     * @minLength 1
+     * @maxLength 8
+     */
+  quotationPrefix: string;
+  /**
+     * @minLength 1
+     * @maxLength 8
+     */
+  creditNotePrefix: string;
+  financialYear: boolean;
+  /**
+     * @minimum 1
+     * @maximum 999999
+     */
+  startNumber: number;
+}
+
+export interface WhatsappTemplates {
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  invoice: string;
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  reminder: string;
+}
+
+export interface DocumentPreferencesInput {
+  /** @maxItems 10 */
+  bankAccounts: BankAccountInput[];
+  /** @maxItems 10 */
+  termsPresets: TermsPresetInput[];
+  numbering: NumberingSettings;
+  whatsappTemplates: WhatsappTemplates;
+}
+
+export type DocumentPreferencesPlan = typeof DocumentPreferencesPlan[keyof typeof DocumentPreferencesPlan];
+
+
+export const DocumentPreferencesPlan = {
+  free: 'free',
+  pro: 'pro',
+} as const;
+
+export type DocumentPreferences = DocumentPreferencesInput & {
+  plan: DocumentPreferencesPlan;
+};
+
+export interface BankAccountSnapshot {
+  label: string;
+  accountHolder: string;
+  bankName: string;
+  accountNumber: string;
+  ifsc: string;
+  branch: string;
 }
 
 export interface LineCalculation {
@@ -530,6 +697,7 @@ export type Document = DocumentInput & ({
   paid: number;
   balance: number;
   credited?: number;
+  bankAccountSnapshot?: BankAccountSnapshot | null;
   /** @nullable */
   sourceDocumentId?: string | null;
   /** @nullable */
@@ -578,6 +746,35 @@ export interface Statement {
   balance: number;
 }
 
+export type OverdueAgingRowBucket = typeof OverdueAgingRowBucket[keyof typeof OverdueAgingRowBucket];
+
+
+export const OverdueAgingRowBucket = {
+  '1-30': '1-30',
+  '31-60': '31-60',
+  '61-90': '61-90',
+  '90+': '90+',
+} as const;
+
+export interface OverdueAgingRow {
+  bucket: OverdueAgingRowBucket;
+  invoiceCount: number;
+  outstanding: number;
+}
+
+export interface SalesByCustomerRow {
+  customerId: string;
+  customerName: string;
+  invoiceCount: number;
+  total: number;
+}
+
+export interface SalesByItemRow {
+  itemName: string;
+  quantity: number;
+  total: number;
+}
+
 export interface Report {
   month: string;
   invoiced: number;
@@ -588,6 +785,9 @@ export interface Report {
   overdue: number;
   documents: Document[];
   monthly: MonthlyPoint[];
+  overdueAging?: OverdueAgingRow[];
+  salesByCustomer?: SalesByCustomerRow[];
+  salesByItem?: SalesByItemRow[];
 }
 
 export interface GstReturnAmount {

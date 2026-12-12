@@ -191,6 +191,12 @@ export default function PricingComparison({ currentPlan, entitlementStatus, foun
           <ul className="pricing-feature-list">
             <li><Check aria-hidden="true" />{DOCUMENT_TEMPLATES.map((template) => template.name).join(", ")} templates</li>
             <li><Check aria-hidden="true" />Saved product descriptions and custom specifications</li>
+            <li><Check aria-hidden="true" />Save and resume invoice or quotation drafts</li>
+            <li><Check aria-hidden="true" />UPI QR with the exact outstanding balance</li>
+            <li><Check aria-hidden="true" />Financial-year numbering, bank accounts and reusable terms</li>
+            <li><Check aria-hidden="true" />Overdue, customer and item reports with CSV exports</li>
+            <li><Check aria-hidden="true" />Custom WhatsApp messages you review and send</li>
+            <li><Check aria-hidden="true" />Purchase order, vehicle/LR, manual e-way bill references and scanned stamp image</li>
             <li><Check aria-hidden="true" />No VianEasy branding on new documents</li>
             <li><Check aria-hidden="true" />Priority email help</li>
           </ul>

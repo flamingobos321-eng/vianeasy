@@ -3,7 +3,9 @@ import { Link, useLocation, useParams, useSearch } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useCreateDocument, useUpdateDocument, useGetDocument, useListCustomers, useListProducts, useGetWorkspace, getGetDocumentQueryKey,
+  useCreateDocumentDraft, useGetDocumentDraft, useUpdateDocumentDraft, useIssueDocumentDraft, useGetDocumentPreferences,
   type Customer, type DocumentInputTaxType, type DocumentInputPaymentMode, type DocumentInput, type LineInput, type Product,
+  type DocumentDraftData,
 } from "@workspace/api-client-react";
 import { PageHeader, Panel, LoadingRows, ErrorState, Field } from "@/components/bits";
 import { CustomerDialog } from "@/components/dialogs";
@@ -29,6 +31,7 @@ import { DocumentTemplatePicker } from "@/components/document-template-picker";
 import { UsageAlertBanner } from "@/components/usage-notifications";
 import type { DocumentTemplate } from "@workspace/api-zod/plans";
 import { productLineDefaults } from "@/lib/product-line";
+import { Textarea } from "@/components/ui/textarea";
 
 const HSN_RE = /^(\d{4}|\d{6}|\d{8})$/;
 const blankSupply: Supply = { placeOfSupply: "", deliveryDifferent: false, deliveryName: "", deliveryAddress: "", deliveryStateCode: "", reverseCharge: false, hsnRequirement: "four_digit" };
@@ -37,17 +40,23 @@ const blankTerms: Terms = { paymentTerms: "", deliveryTerms: "", authorisedSigna
 export default function DocumentEditor() {
   const params = useParams<{ id?: string }>();
   const id = params.id;
-  const isEdit = !!id;
+  const [location, nav] = useLocation();
+  const isDraft = !!id && location.startsWith("/drafts/");
+  const isEdit = !!id && !isDraft;
   const sp = new URLSearchParams(useSearch());
-  const [, nav] = useLocation();
   const qc = useQueryClient();
   const { toast } = useToast();
   const existing = useGetDocument(id ?? "", { query: { enabled: isEdit, queryKey: getGetDocumentQueryKey(id ?? "") } });
+  const draft = useGetDocumentDraft(id ?? "", { query: { enabled: isDraft } });
   const customers = useListCustomers();
   const products = useListProducts();
   const ws = useGetWorkspace();
+  const preferences = useGetDocumentPreferences();
   const create = useCreateDocument();
   const update = useUpdateDocument();
+  const createDraft = useCreateDocumentDraft();
+  const updateDraft = useUpdateDocumentDraft();
+  const issueDraft = useIssueDocumentDraft();
 
   const [kind, setKind] = useState<"invoice" | "quotation">(sp.get("kind") === "quotation" ? "quotation" : "invoice");
   const [customerId, setCustomerId] = useState(sp.get("customerId") ?? "");
@@ -67,6 +76,11 @@ export default function DocumentEditor() {
   const [terms, setTermsState] = useState<Terms>(blankTerms);
   const [initialPayment, setInitialPayment] = useState("0");
   const [paymentMode, setPaymentMode] = useState<DocumentInputPaymentMode>("upi");
+  const [purchaseOrderNumber, setPurchaseOrderNumber] = useState("");
+  const [purchaseOrderDate, setPurchaseOrderDate] = useState("");
+  const [vehicleNumber, setVehicleNumber] = useState("");
+  const [ewayBillNumber, setEwayBillNumber] = useState("");
+  const [bankAccountId, setBankAccountId] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
   const [errorKeys, setErrorKeys] = useState<Set<string>>(new Set());
   const [newCust, setNewCust] = useState(false);
@@ -163,10 +177,46 @@ export default function DocumentEditor() {
       setDeliveryTouched(true);
       setTemplate(d.presentation?.template ?? "standard");
       setTermsState({ paymentTerms: d.paymentTerms ?? "", deliveryTerms: d.deliveryTerms ?? "", authorisedSignatory: d.authorisedSignatory ?? "", signatoryDesignation: d.signatoryDesignation ?? "" });
+       setPurchaseOrderNumber(d.purchaseOrderNumber ?? "");
+       setPurchaseOrderDate(d.purchaseOrderDate ?? "");
+       setVehicleNumber(d.vehicleNumber ?? "");
+       setEwayBillNumber(d.ewayBillNumber ?? "");
+       setBankAccountId(d.bankAccountId ?? "");
     }
   }, [existing.data]);
 
+  useEffect(() => {
+    const saved = draft.data?.data;
+    if (!saved || init.current === `draft:${id}`) return;
+    init.current = `draft:${id}`;
+    const value = saved as Record<string, unknown>;
+    if (value.kind === "invoice" || value.kind === "quotation") setKind(value.kind);
+    if (typeof value.customerId === "string") setCustomerId(value.customerId);
+    if (typeof value.date === "string") setDate(value.date);
+    if (typeof value.dueDate === "string") setDueDate(value.dueDate);
+    if (typeof value.paymentTerm === "string") setPaymentTerm(value.paymentTerm as PaymentTermChoice);
+    if (typeof value.termTouched === "boolean") setTermTouched(value.termTouched);
+    if (typeof value.taxType === "string") setTaxType(value.taxType as DocumentInputTaxType);
+    if (typeof value.taxTouched === "boolean") setTaxTouched(value.taxTouched);
+    if (typeof value.inclusive === "boolean") setInclusive(value.inclusive);
+    if (Array.isArray(value.lines) && value.lines.length) setLines(value.lines as Line[]);
+    if (typeof value.notes === "string") setNotes(value.notes);
+    if (typeof value.template === "string") setTemplate(value.template as DocumentTemplate);
+    if (value.supply && typeof value.supply === "object") setSupplyState(value.supply as Supply);
+    if (typeof value.posTouched === "boolean") setPosTouched(value.posTouched);
+    if (typeof value.deliveryTouched === "boolean") setDeliveryTouched(value.deliveryTouched);
+    if (value.terms && typeof value.terms === "object") setTermsState(value.terms as Terms);
+    if (typeof value.initialPayment === "string") setInitialPayment(value.initialPayment);
+    if (typeof value.paymentMode === "string") setPaymentMode(value.paymentMode as DocumentInputPaymentMode);
+    if (typeof value.purchaseOrderNumber === "string") setPurchaseOrderNumber(value.purchaseOrderNumber);
+    if (typeof value.purchaseOrderDate === "string") setPurchaseOrderDate(value.purchaseOrderDate);
+    if (typeof value.vehicleNumber === "string") setVehicleNumber(value.vehicleNumber);
+    if (typeof value.ewayBillNumber === "string") setEwayBillNumber(value.ewayBillNumber);
+    if (typeof value.bankAccountId === "string") setBankAccountId(value.bankAccountId);
+  }, [draft.data, id]);
+
   const biz = ws.data?.business;
+  const hasProTools = biz?.plan === "pro";
   const bizState = biz?.stateCode;
   const bizGstin = biz?.gstin;
   const bizReg = resolveBusinessGstRegistrationType(biz);
@@ -216,7 +266,7 @@ export default function DocumentEditor() {
 
   const items: LineInput[] = useMemo(() => lines.map((l) => ({
     kind: l.kind, name: l.name.trim(), hsn: l.hsn.trim(), unit: l.unit.trim(),
-    ...(biz?.plan === "pro" || isEdit ? {
+    ...(biz?.plan === "pro" || isEdit || isDraft ? {
       ...(l.description.trim() ? { description: l.description.trim() } : {}),
       ...(l.specifications.some((specification) => specification.name.trim() || specification.value.trim())
         ? { specifications: l.specifications.filter((specification) => specification.name.trim() || specification.value.trim()) }
@@ -288,17 +338,48 @@ export default function DocumentEditor() {
       paymentTerms: terms.paymentTerms.trim(), deliveryTerms: terms.deliveryTerms.trim(),
       authorisedSignatory: terms.authorisedSignatory.trim(), signatoryDesignation: terms.signatoryDesignation.trim(),
       initialPayment: ip, ...(ip > 0 ? { paymentMode } : {}),
+      ...(biz?.plan === "pro" || isEdit || isDraft ? {
+        ...(purchaseOrderNumber.trim() ? { purchaseOrderNumber: purchaseOrderNumber.trim() } : {}),
+        ...(purchaseOrderDate ? { purchaseOrderDate } : {}),
+        ...(vehicleNumber.trim() ? { vehicleNumber: vehicleNumber.trim() } : {}),
+        ...(ewayBillNumber.trim() ? { ewayBillNumber: ewayBillNumber.trim() } : {}),
+        ...(bankAccountId ? { bankAccountId } : {}),
+      } : {}),
     };
     const opts = {
       onSuccess: (d: { id: string; number: string }) => { qc.invalidateQueries(); toast({ title: isEdit ? "Saved" : `${d.number} created` }); nav(`/documents/${d.id}`); },
       onError: (err: unknown) => setErrors([errMsg(err)]),
     };
-    if (isEdit) update.mutate({ id: id!, data }, opts); else create.mutate({ data }, opts);
+    if (isDraft) {
+      issueDraft.mutate({ id: id!, data }, opts);
+    } else if (isEdit) update.mutate({ id: id!, data }, opts);
+    else create.mutate({ data }, opts);
   }
 
+  function saveDraft() {
+    const draftData: DocumentDraftData = {
+      kind, customerId, date, paymentTerm, termTouched, dueDate, taxType, taxTouched,
+      inclusive, lines, notes, template, supply, posTouched, deliveryTouched, terms,
+      initialPayment, paymentMode, purchaseOrderNumber, purchaseOrderDate, vehicleNumber,
+      ewayBillNumber, bankAccountId,
+    };
+    setErrors([]);
+    const body = { kind, data: draftData };
+    const onSuccess = (saved: { id: string }) => {
+      qc.invalidateQueries();
+      toast({ title: "Draft saved", description: "No invoice or quotation number has been assigned yet." });
+      if (!isDraft) nav(`/drafts/${saved.id}/edit`);
+    };
+    const onError = (err: unknown) => setErrors([errMsg(err)]);
+    if (isDraft) updateDraft.mutate({ id: id!, data: body }, { onSuccess, onError });
+    else createDraft.mutate({ data: body }, { onSuccess, onError });
+  }
+
+  if (isDraft && draft.isLoading) return <Panel><LoadingRows rows={8} /></Panel>;
+  if (isDraft && (draft.isError || !draft.data)) return <Panel><ErrorState message={errMsg(draft.error)} onRetry={() => draft.refetch()} /></Panel>;
   if (isEdit && existing.isLoading) return <Panel><LoadingRows rows={8} /></Panel>;
   if (isEdit && existing.isError) return <Panel><ErrorState message={errMsg(existing.error)} onRetry={() => existing.refetch()} /></Panel>;
-  const pending = create.isPending || update.isPending;
+  const pending = create.isPending || update.isPending || createDraft.isPending || updateDraft.isPending || issueDraft.isPending;
   const label = kind === "quotation" ? "quotation" : "invoice";
   const Row = ({ k, v, id: tid }: { k: string; v: number; id?: string }) => (
     <div className="flex justify-between"><dt className="font-sans text-muted-foreground">{k}</dt><dd data-testid={tid}>{inr(v)}</dd></div>
@@ -309,8 +390,8 @@ export default function DocumentEditor() {
     <>
       <UqcDatalist />
       <DocumentTemplatePicker value={template} onChange={setTemplate} locked={isEdit} />
-      <Link href={isEdit ? `/documents/${id}` : kind === "quotation" ? "/quotations" : "/invoices"} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Back</Link>
-      <PageHeader eyebrow={isEdit ? existing.data?.number : "Draft"} title={isEdit ? `Edit ${label}` : `New ${label}`}>
+      <Link href={isDraft ? "/drafts" : isEdit ? `/documents/${id}` : kind === "quotation" ? "/quotations" : "/invoices"} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Back</Link>
+      <PageHeader eyebrow={isDraft ? "Saved draft" : isEdit ? existing.data?.number : "New document"} title={isDraft ? `Resume ${label}` : isEdit ? `Edit ${label}` : `New ${label}`}>
         {!isEdit && (
           <div className="flex rounded-md border bg-muted p-1">
             {(["invoice", "quotation"] as const).map((x) => (
@@ -320,7 +401,13 @@ export default function DocumentEditor() {
         )}
       </PageHeader>
 
-      {!isEdit && <UsageAlertBanner kind={kind} businessId={biz?.id} className="mb-4" />}
+      {!isEdit && !isDraft && <UsageAlertBanner kind={kind} businessId={biz?.id} className="mb-4" />}
+      {isDraft && !hasProTools && <div className="mb-4 rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">
+        Your Pro access has ended. You can issue this draft on Free if you remove any Pro-only product details and options, or upgrade to keep using Pro tools. The saved draft is not deleted.
+      </div>}
+      {isDraft && <div className="mb-4 rounded-md border border-primary/20 bg-primary/5 p-3 text-sm">
+        This is a saved draft. It has no final document number and does not count toward invoice or quotation reports until issued.
+      </div>}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
@@ -393,6 +480,29 @@ export default function DocumentEditor() {
             )}
           </Panel>
 
+          {(hasProTools || isEdit || isDraft) && (
+            <Panel title="Business references and bank account">
+              <div className="grid gap-4 p-5 sm:grid-cols-2">
+                <Field label="Purchase order number"><Input maxLength={60} value={purchaseOrderNumber} onChange={(e) => setPurchaseOrderNumber(e.target.value)} data-testid="input-purchase-order-number" /></Field>
+                <Field label="Purchase order date"><Input type="date" value={purchaseOrderDate} onChange={(e) => setPurchaseOrderDate(e.target.value)} data-testid="input-purchase-order-date" /></Field>
+                <Field label="Vehicle / LR number"><Input maxLength={60} value={vehicleNumber} onChange={(e) => setVehicleNumber(e.target.value)} data-testid="input-vehicle-number" /></Field>
+                <Field label="E-way bill reference"><Input maxLength={60} value={ewayBillNumber} onChange={(e) => setEwayBillNumber(e.target.value)} data-testid="input-eway-bill-reference" /></Field>
+                <Field label="Bank account for this document">
+                  <Select value={bankAccountId || "__default__"} onValueChange={(value) => setBankAccountId(value === "__default__" ? "" : value)}>
+                    <SelectTrigger data-testid="select-document-bank-account"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__default__">Use business default</SelectItem>
+                      {(preferences.data?.bankAccounts ?? []).map((account) => (
+                        <SelectItem key={account.id} value={account.id}>{account.label}{account.bankName ? ` · ${account.bankName}` : ""}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+                <p className="self-end text-xs text-muted-foreground">E-way bill references are entered manually. VianEasy does not generate or verify e-way bills.</p>
+              </div>
+            </Panel>
+          )}
+
           <Panel title="Items" action={
             <label className="flex items-center gap-2 text-xs"><Switch checked={inclusive && !rcm} onCheckedChange={setInclusive} data-testid="switch-inclusive" disabled={noGst || rcm} />Rates include GST</label>
           }>
@@ -401,7 +511,7 @@ export default function DocumentEditor() {
                 <LineRow key={l.key} line={l} index={i} noGst={noGst} canRemove={lines.length > 1} errorKeys={errorKeys}
                   products={products.data ?? []} productsLoading={products.isLoading} productsError={products.isError} retryProducts={() => products.refetch()}
                   onSelectProduct={(product: Product) => setLine(l.key, productLineDefaults(product, taxType))}
-                  hasPro={biz?.plan === "pro"}
+                  hasPro={biz?.plan === "pro" || isDraft}
                   onChange={(p) => setLine(l.key, { ...p, ...(p.gstRate !== undefined ? { gstRateOverridden: true } : {}) })} onRemove={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} />
               ))}
             </div>
@@ -415,6 +525,24 @@ export default function DocumentEditor() {
             onPosChange={(v) => { setPosTouched(true); setSupply({ placeOfSupply: v }); }}
             buyerRegistered={buyerRegistered} noGst={noGst} isInvoice={kind === "invoice"} />
 
+          {hasProTools && (preferences.data?.termsPresets.length ?? 0) > 0 && (
+            <Panel title="Reusable terms">
+              <div className="p-5">
+                <Field label="Apply saved terms">
+                  <Select value="__manual__" onValueChange={(value) => {
+                    const preset = preferences.data?.termsPresets.find((item) => item.id === value);
+                    if (preset) setTerms({ paymentTerms: preset.paymentTerms, deliveryTerms: preset.deliveryTerms });
+                  }}>
+                    <SelectTrigger data-testid="select-terms-preset"><SelectValue placeholder="Choose a preset" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__manual__">Keep current wording</SelectItem>
+                      {preferences.data?.termsPresets.map((preset) => <SelectItem key={preset.id} value={preset.id}>{preset.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </Field>
+              </div>
+            </Panel>
+          )}
           <TermsPanel v={terms} set={setTerms} notes={notes} setNotes={setNotes} />
         </div>
 
@@ -465,7 +593,10 @@ export default function DocumentEditor() {
               {errors.map((e) => <li key={e}>{e}</li>)}
             </ul>
           )}
-          <Button className="w-full" size="lg" onClick={save} disabled={pending} data-testid="button-save-document">{pending ? "Saving..." : isEdit ? "Save changes" : `Create ${label}`}</Button>
+          {!isEdit && hasProTools && <Button className="w-full" variant="outline" onClick={saveDraft} disabled={pending} data-testid="button-save-draft">{pending ? "Saving…" : isDraft ? "Save draft changes" : "Save as draft"}</Button>}
+          <Button className="w-full" size="lg" onClick={save} disabled={pending} data-testid={isDraft ? "button-issue-draft" : "button-save-document"}>
+            {pending ? "Saving…" : isDraft ? `Issue ${label}` : isEdit ? "Save changes" : `Create ${label}`}
+          </Button>
         </aside>
       </div>
       <CustomerDialog

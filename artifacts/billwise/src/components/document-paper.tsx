@@ -7,6 +7,7 @@ import { StatusPill } from "@/components/bits";
 import { CompanyBankDetails } from "./company-bank-details";
 import { DocumentAttribution } from "./document-attribution";
 import styles from "./document-templates.module.css";
+import { QRCodeSVG } from "qrcode.react";
 
 type BizLike = Partial<Business> & { name: string };
 
@@ -17,6 +18,8 @@ export function DocumentPaper({ doc, business, customer }: { doc: Document; busi
   const upiLink = business?.upiId && !isQuote && !isCreditNote && doc.balance > 0
     ? `upi://pay?pa=${encodeURIComponent(business.upiId)}&pn=${encodeURIComponent(business.name)}&am=${doc.balance.toFixed(2)}&cu=INR&tn=${encodeURIComponent(doc.number)}`
     : null;
+  const canShowPaymentQr = business?.upiQrEnabled === true ||
+    (business?.upiQrEnabled == null && business?.plan === "pro");
   return (
     <article className={`${styles.sheet} print-sheet relative mx-auto w-full min-w-0 max-w-[820px] overflow-hidden rounded-lg border bg-card text-card-foreground shadow-[0_30px_60px_-40px_hsl(228_40%_14%/.5)]`} data-template={doc.presentation?.template ?? "standard"} data-testid="doc-paper">
       <div data-document-accent className="h-1.5 bg-[linear-gradient(90deg,hsl(var(--primary))_0_70%,hsl(var(--accent))_70%)]" />
@@ -45,6 +48,12 @@ export function DocumentPaper({ doc, business, customer }: { doc: Document; busi
           <div className="num mt-1 text-2xl font-semibold print:text-xl" data-testid="text-doc-number">{doc.number}</div>
           <div className="mt-2 text-sm print:mt-1 print:text-xs"><span className="text-muted-foreground">Date</span> {fmtDate(doc.date)}</div>
           {!isCreditNote && <div className="text-sm print:text-xs"><span className="text-muted-foreground">{isQuote ? "Valid till" : "Due"}</span> {fmtDate(doc.dueDate)}</div>}
+          {(doc.purchaseOrderNumber || doc.purchaseOrderDate || doc.vehicleNumber || doc.ewayBillNumber) && <div className="mt-2 space-y-0.5 text-xs print:mt-1">
+            {doc.purchaseOrderNumber && <div><span className="text-muted-foreground">PO number</span> {doc.purchaseOrderNumber}</div>}
+            {doc.purchaseOrderDate && <div><span className="text-muted-foreground">PO date</span> {fmtDate(doc.purchaseOrderDate)}</div>}
+            {doc.vehicleNumber && <div><span className="text-muted-foreground">Vehicle / LR</span> {doc.vehicleNumber}</div>}
+            {doc.ewayBillNumber && <div><span className="text-muted-foreground">E-way bill ref.</span> {doc.ewayBillNumber}</div>}
+          </div>}
           {isCreditNote && doc.sourceDocumentNumber && <div className="text-sm print:text-xs" data-testid="text-source-invoice"><span className="text-muted-foreground">Against invoice</span> <span className="num font-medium">{doc.sourceDocumentNumber}</span></div>}
           {isCreditNote && doc.creditReason && <div className="text-xs text-muted-foreground">Reason: {doc.creditReason}</div>}
           <div className="mt-2 sm:flex sm:justify-end print:mt-1 print:flex print:justify-end"><StatusPill status={doc.status} /></div>
@@ -66,13 +75,18 @@ export function DocumentPaper({ doc, business, customer }: { doc: Document; busi
       <DocumentItems doc={doc} />
       <div data-document-section className="grid gap-5 p-4 sm:grid-cols-[1fr_300px] sm:gap-6 sm:p-10 print:grid-cols-[1fr_260px] print:gap-4 print:px-6 print:py-4">
         <div className="space-y-3 text-sm">
-          <CompanyBankDetails business={business} />
+          <CompanyBankDetails business={business} bankAccountSnapshot={doc.bankAccountSnapshot} />
           <div className="text-xs text-muted-foreground">{doc.taxType === "same_state" ? `CGST + ${doc.stateTaxLabel ?? "SGST"}` : TAX_LABEL[doc.taxType]} · rates {doc.inclusive ? "inclusive" : "exclusive"} of GST</div>
           {doc.notes && <div><div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">Notes</div><p className="whitespace-pre-line">{doc.notes}</p></div>}
           {upiLink && (
-            <div className="rounded-md border bg-background/60 p-3 text-xs">
-              Pay by UPI to <span className="num font-semibold">{business?.upiId}</span>
-              <a href={upiLink} className="no-print ml-2 font-semibold text-accent underline underline-offset-2" data-testid="link-upi-pay">Open UPI app</a>
+            <div className="flex flex-wrap items-center gap-3 rounded-md border bg-background/60 p-3 text-xs" data-testid="upi-payment-block">
+              {canShowPaymentQr && <QRCodeSVG value={upiLink} size={112} level="M" includeMargin aria-label={`UPI payment QR for ${inr(doc.balance)}`} data-testid="qr-upi-payment" />}
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">Pay {inr(doc.balance)} by UPI</p>
+                <p className="mt-1">To <span className="num font-semibold">{business?.upiId}</span></p>
+                <a href={upiLink} className="no-print mt-1 inline-block font-semibold text-accent underline underline-offset-2" data-testid="link-upi-pay">Open UPI app</a>
+                <p className="mt-1 text-[10px] text-muted-foreground">Payment is not confirmed automatically. Record it after you verify receipt.</p>
+              </div>
             </div>
           )}
           {doc.payments.length > 0 && !isQuote && !isCreditNote && (
@@ -99,7 +113,7 @@ export function DocumentPaper({ doc, business, customer }: { doc: Document; busi
         </dl>
       </div>
       <div className="print:break-inside-avoid">
-        <DocumentTerms doc={doc} businessName={business?.name} />
+        <DocumentTerms doc={doc} businessName={business?.name} signatureUrl={business?.signatureUrl ? `${basePath}${business.signatureUrl}` : null} />
         {(doc.presentation?.showAttribution || !doc.presentation || isQuote || isCreditNote) && <footer className="flex flex-wrap items-end justify-between gap-4 border-t px-6 py-3 text-[10px] text-muted-foreground sm:px-10 print:break-before-avoid print:px-6 print:py-2">
           <div className="space-y-0.5">
             {!doc.presentation && <span>Prepared with VianEasy</span>}

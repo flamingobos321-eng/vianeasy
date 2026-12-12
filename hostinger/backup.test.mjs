@@ -19,7 +19,7 @@ const mysql = require("mysql2/promise");
 const sharp = require("sharp");
 const root = fileURLToPath(new URL("../", import.meta.url));
 
-test("encrypted MySQL + saved-logo recovery into isolated empty targets", { timeout: 120_000 }, async (t) => {
+test("encrypted MySQL, drafts and business-image recovery into isolated empty targets", { timeout: 120_000 }, async (t) => {
   await mkdir(path.join(root, "generated-artifacts"), { recursive: true });
   const dir = await mkdtemp(path.join(root, "generated-artifacts/backup-test-"));
   const socket = path.join(dir, "db.sock");
@@ -53,7 +53,7 @@ test("encrypted MySQL + saved-logo recovery into isolated empty targets", { time
       try { await conn.query(schema); } finally { await conn.end(); }
       return name;
     };
-    await t.test("existing MySQL installation accepts the additive product migration", async () => {
+    await t.test("existing MySQL installation accepts additive product and draft migrations", async () => {
       const name = `migration_${targetNumber++}`;
       await admin.query(`CREATE DATABASE \`${name}\``);
       const conn = await mysql.createConnection({ socketPath: socket, user: "root", database: name, multipleStatements: true });
@@ -71,9 +71,14 @@ test("encrypted MySQL + saved-logo recovery into isolated empty targets", { time
         const migration = await readFile(new URL("./product-catalog.sql", import.meta.url), "utf8");
         await conn.query(migration);
         await conn.query(migration);
+        const draftMigration = await readFile(new URL("./pro-productivity-suite.sql", import.meta.url), "utf8");
+        await conn.query(draftMigration);
+        await conn.query(draftMigration);
         const [productTables] = await conn.query("SHOW TABLES LIKE 'bw_products'");
+        const [draftTables] = await conn.query("SHOW TABLES LIKE 'bw_document_drafts'");
         const [[existingBusiness]] = await conn.query("SELECT COUNT(*) AS count FROM bw_businesses WHERE id='existing-business'");
         assert.equal(productTables.length, 1, "the migration creates the new catalog table");
+        assert.equal(draftTables.length, 1, "the migration creates the saved-drafts table");
         assert.equal(Number(existingBusiness.count), 1, "the migration preserves existing business data");
       } finally { await conn.end(); }
     });
@@ -89,9 +94,12 @@ test("encrypted MySQL + saved-logo recovery into isolated empty targets", { time
     const newPath = `/objects/logos/${businessId}/${"b".repeat(32)}.webp`;
     const oldUrl = `/api/business-logos/${businessId}/${"a".repeat(32)}`;
     const newUrl = `/api/business-logos/${businessId}/${"b".repeat(32)}`;
+    const signaturePath = `/objects/signatures/${businessId}/${"c".repeat(32)}.webp`;
+    const signatureUrl = `/api/business-logos/${businessId}/${"c".repeat(32)}`;
     const oldImage = await sharp({ create: { width: 100, height: 40, channels: 4, background: "#123456" } }).webp().toBuffer();
     const newImage = await sharp({ create: { width: 100, height: 40, channels: 4, background: "#987654" } }).webp().toBuffer();
-    for (const [objectPath, bytes] of [[oldPath, oldImage], [newPath, newImage]]) {
+    const signatureImage = await sharp({ create: { width: 100, height: 40, channels: 4, background: "#654321" } }).webp().toBuffer();
+    for (const [objectPath, bytes] of [[oldPath, oldImage], [newPath, newImage], [signaturePath, signatureImage]]) {
       const file = path.join(env.LOGO_STORAGE_DIR, objectPath.slice("/objects/".length));
       await mkdir(path.dirname(file), { recursive: true });
       await writeFile(file, bytes);
@@ -101,8 +109,8 @@ test("encrypted MySQL + saved-logo recovery into isolated empty targets", { time
     await writeFile(path.join(env.LOGO_STORAGE_DIR, "uploads/raw"), "raw upload not for backup");
     await writeFile(path.join(env.LOGO_STORAGE_DIR, ".env"), "fixture-secret-not-for-backup");
     const businessData = {
-      name: "Recovery fixture", stateCode: "29", logoUrl: newUrl,
-      _logoAssets: { ["a".repeat(32)]: oldPath, ["b".repeat(32)]: newPath },
+      name: "Recovery fixture", stateCode: "29", logoUrl: newUrl, signatureUrl,
+      _logoAssets: { ["a".repeat(32)]: oldPath, ["b".repeat(32)]: newPath, ["c".repeat(32)]: signaturePath },
       _logoUpload: { path: "/objects/uploads/expired", id: "expired" }, _logoUploadRequestedAt: 1,
     };
     const source = await connect(env);
@@ -116,10 +124,15 @@ test("encrypted MySQL + saved-logo recovery into isolated empty targets", { time
       data: JSON.stringify({ kind: "goods", hsn: "1234", unit: "NOS", rate: 12.5, gstRate: 18 }),
       archived_at: null, created_at: "2026-12-07T00:00:00.000Z", updated_at: "2026-12-07T00:00:00.000Z",
     });
+    await source.query("INSERT INTO bw_document_drafts SET ?", {
+      id: "draft", business_id: businessId, kind: "invoice",
+      data: JSON.stringify({ customerId: "customer", date: "2026-12-07" }),
+      created_at: "2026-12-07T00:00:00.000Z", updated_at: "2026-12-07T00:00:00.000Z",
+    });
     await source.query("INSERT INTO bw_documents SET ?", {
       id: "invoice", business_id: businessId, customer_id: "customer", kind: "invoice",
       number: "INV-1", date: "2026-12-07", due_date: "2026-12-07", total_paise: "9007199254740993",
-      token: "fixture-share-token", data: JSON.stringify({ _business: { name: "Issued branding", logoUrl: oldUrl } }),
+      token: "fixture-share-token", data: JSON.stringify({ _business: { name: "Issued branding", logoUrl: oldUrl, signatureUrl } }),
       created_at: "2026-12-07T00:00:00.000Z",
     });
     await source.query("INSERT INTO bw_payments SET ?", {
@@ -131,8 +144,8 @@ test("encrypted MySQL + saved-logo recovery into isolated empty targets", { time
     });
     await source.end();
     const result = await backup(env, connect);
-    assert.equal(result.rows, 6);
-    assert.equal(result.files, 2);
+    assert.equal(result.rows, 7);
+    assert.equal(result.files, 3);
     const archive = await readFile(result.file);
     assert.equal(archive.subarray(0, 4).toString(), "BWB2");
     assert.equal(archive.includes(oldImage), false);
@@ -170,19 +183,22 @@ test("encrypted MySQL + saved-logo recovery into isolated empty targets", { time
     await t.test("restored invoice resolves its original logo, not the replacement", async () => {
       const recovered = await target();
       await mkdir(recovered.LOGO_STORAGE_DIR, { mode: 0o700 });
-      assert.deepEqual(await restore(result.file, recovered, connect), { rows: 6, files: 2 });
+      assert.deepEqual(await restore(result.file, recovered, connect), { rows: 7, files: 3 });
       const conn = await connect(recovered);
       try {
         const [[invoice]] = await conn.query("SELECT * FROM bw_documents");
         const [[business]] = await conn.query("SELECT * FROM bw_businesses");
         const [[product]] = await conn.query("SELECT * FROM bw_products");
+        const [[draft]] = await conn.query("SELECT * FROM bw_document_drafts");
         assert.equal(invoice.total_paise, "9007199254740993");
         assert.equal(product.name, "Fixture product");
         assert.equal(JSON.parse(product.data).gstRate, 18);
+        assert.equal(JSON.parse(draft.data).customerId, "customer");
         const snapshotUrl = JSON.parse(invoice.data)._business.logoUrl;
         const branding = JSON.parse(business.data);
         assert.equal(snapshotUrl, oldUrl);
         assert.equal(branding.logoUrl, newUrl);
+        assert.equal(branding.signatureUrl, signatureUrl);
         assert.notEqual(snapshotUrl, branding.logoUrl);
         const objectPath = branding._logoAssets[snapshotUrl.split("/").at(-1)];
         process.env.LOGO_STORAGE_DRIVER = "filesystem";
@@ -190,6 +206,7 @@ test("encrypted MySQL + saved-logo recovery into isolated empty targets", { time
         // The same adapter used by GET /api/business-logos/:business/:logo.
         assert.deepEqual(await readLogoObject(objectPath), oldImage);
         assert.deepEqual(await readLogoObject(newPath), newImage);
+        assert.deepEqual(await readLogoObject(signaturePath), signatureImage);
         assert.equal((await stat(path.join(recovered.LOGO_STORAGE_DIR, objectPath.slice(9)))).mode & 0o777, 0o600);
         assert.equal((await stat(recovered.LOGO_STORAGE_DIR)).mode & 0o777, 0o700);
         assert.equal(JSON.stringify(branding).includes(oldImage.toString("base64")), false);
@@ -241,7 +258,7 @@ test("encrypted MySQL + saved-logo recovery into isolated empty targets", { time
       await assert.rejects(restore(result.file, filesTarget, connect), /empty LOGO_STORAGE_DIR/);
       assert.equal(await readFile(path.join(filesTarget.LOGO_STORAGE_DIR, "keep"), "utf8"), "existing file");
     });
-    await t.test("legacy database-only archives restore only when no logos are referenced", async () => {
+    await t.test("legacy database-only archives restore only when no images are referenced", async () => {
       const legacy = archiveRecords.filter((r) => r.table);
       const metadata = { version: 1, tables, createdAt: "2026-12-07" };
       const file = await writeArchive("legacy-with-logos.bwb", [metadata, ...legacy], "BWB1");
@@ -253,11 +270,15 @@ test("encrypted MySQL + saved-logo recovery into isolated empty targets", { time
         const data = JSON.parse(r.row.data);
         delete data._logoAssets;
         delete data.logoUrl;
-        if (data._business) delete data._business.logoUrl;
+        delete data.signatureUrl;
+        if (data._business) {
+          delete data._business.logoUrl;
+          delete data._business.signatureUrl;
+        }
         return { ...r, row: { ...r.row, data: JSON.stringify(data) } };
       });
       const cleanFile = await writeArchive("legacy-clean.bwb", [metadata, ...clean], "BWB1");
-      assert.deepEqual(await restore(cleanFile, await target(), connect), { rows: 6, files: 0 });
+      assert.deepEqual(await restore(cleanFile, await target(), connect), { rows: 7, files: 0 });
     });
     await t.test("PostgreSQL and cloud storage are rejected before any connection", async () => {
       const forbiddenConnect = () => { throw new Error("Must not connect"); };

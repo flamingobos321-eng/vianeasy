@@ -7,6 +7,9 @@
  */
 import type { Document } from './document';
 import type { MonthlyPoint } from './monthlyPoint';
+import type { OverdueAgingRow } from './overdueAgingRow';
+import type { SalesByCustomerRow } from './salesByCustomerRow';
+import type { SalesByItemRow } from './salesByItemRow';
 
 export interface Report {
   month: string;
@@ -18,4 +21,7 @@ export interface Report {
   overdue: number;
   documents: Document[];
   monthly: MonthlyPoint[];
+  overdueAging?: OverdueAgingRow[];
+  salesByCustomer?: SalesByCustomerRow[];
+  salesByItem?: SalesByItemRow[];
 }

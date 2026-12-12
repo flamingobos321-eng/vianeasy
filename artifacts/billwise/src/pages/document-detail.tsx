@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  useGetDocument, useGetPublicDocument, useDocumentAction, useGetWorkspace, useListCustomers, useListDocuments,
+  useGetDocument, useGetPublicDocument, useDocumentAction, useGetWorkspace, useListCustomers, useListDocuments, useGetDocumentPreferences,
   type DocumentActionInputAction,
 } from "@workspace/api-client-react";
 import { Panel, LoadingRows, ErrorState, StatusPill } from "@/components/bits";
@@ -11,7 +11,7 @@ import { PaymentDialog } from "@/components/dialogs";
 import { CreditNoteDialog } from "@/components/credit-note-dialog";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { errMsg, fmtDate, inr, MODE_LABEL, publicUrl, whatsappLink } from "@/lib/format";
+import { errMsg, fmtDate, inr, MODE_LABEL, publicUrl, whatsappLink, whatsappTemplateLink } from "@/lib/format";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, ArrowRightLeft, Ban, Copy, FileMinus2, IndianRupee, Link2, MessageCircle, Pencil, Printer, Send } from "lucide-react";
 
@@ -23,6 +23,7 @@ export default function DocumentDetail() {
   const doc = useGetDocument(id);
   const snapshot = useGetPublicDocument(doc.data?.token ?? "", { query: { enabled: !!doc.data?.token } });
   const ws = useGetWorkspace();
+  const preferences = useGetDocumentPreferences();
   const customers = useListCustomers();
   const creditNotesList = useListDocuments({ kind: "credit_note" });
   const action = useDocumentAction();
@@ -42,6 +43,16 @@ export default function DocumentDetail() {
   const cancelled = d.status === "cancelled";
   const linkedCreditNotes = isInv ? (creditNotesList.data ?? []).filter((cn) => cn.sourceDocumentId === d.id) : [];
   const remainingCreditable = isInv ? Math.max(0, Number((d.total - (d.credited ?? 0)).toFixed(2))) : 0;
+  const invoiceMessage = preferences.data?.plan === "pro"
+    ? preferences.data.whatsappTemplates.invoice : undefined;
+  const reminderMessage = preferences.data?.plan === "pro"
+    ? preferences.data.whatsappTemplates.reminder : undefined;
+  const invoiceWhatsapp = isInv && invoiceMessage
+    ? whatsappTemplateLink(invoiceMessage, d, customer?.name ?? d.customerName, d.total, customer?.phone, business?.name)
+    : whatsappLink(d, customer?.phone, business?.name);
+  const reminderWhatsapp = reminderMessage
+    ? whatsappTemplateLink(reminderMessage, d, customer?.name ?? d.customerName, d.balance, customer?.phone, business?.name)
+    : whatsappTemplateLink("Hello {customer}, a payment of {amount} is due for invoice {invoice}. {link}", d, customer?.name ?? d.customerName, d.balance, customer?.phone, business?.name);
 
   function run(a: DocumentActionInputAction) {
     setBusy(a);
@@ -80,7 +91,8 @@ export default function DocumentDetail() {
           {isInv && !cancelled && d.balance > 0 && <Button onClick={() => setPay(true)} data-testid="button-record-payment"><IndianRupee className="h-4 w-4" />Record payment</Button>}
           {isInv && !cancelled && remainingCreditable > 0 && d.paid > 0 && <Button variant="outline" onClick={() => setIssueCn(true)} data-testid="button-issue-credit-note"><FileMinus2 className="h-4 w-4" />Issue credit note</Button>}
           {isQuote && !cancelled && !d.convertedId && <Button onClick={() => run("convert")} disabled={!!busy} data-testid="button-convert"><ArrowRightLeft className="h-4 w-4" />{busy === "convert" ? "Converting…" : "Convert to invoice"}</Button>}
-          <Button variant="outline" asChild><a href={whatsappLink(d, customer?.phone, business?.name)} target="_blank" rel="noreferrer" data-testid="link-whatsapp"><MessageCircle className="h-4 w-4" />WhatsApp</a></Button>
+          <Button variant="outline" asChild><a href={invoiceWhatsapp} target="_blank" rel="noreferrer" data-testid="link-whatsapp"><MessageCircle className="h-4 w-4" />WhatsApp</a></Button>
+          {isInv && !cancelled && d.balance > 0 && <Button variant="outline" asChild><a href={reminderWhatsapp} target="_blank" rel="noreferrer" data-testid="link-whatsapp-reminder"><MessageCircle className="h-4 w-4" />Payment reminder</a></Button>}
           <Button variant="outline" onClick={copyLink} data-testid="button-copy-link"><Link2 className="h-4 w-4" />Copy link</Button>
           <Button variant="outline" disabled={!snapshot.data} onClick={() => window.print()} data-testid="button-print"><Printer className="h-4 w-4" />Print / PDF</Button>
         </div>

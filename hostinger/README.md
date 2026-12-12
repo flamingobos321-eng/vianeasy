@@ -27,9 +27,9 @@ with equivalent build commands. The prepared directory has no workspace dependen
 - Node.js 22 or newer.
 - Set `NODE_ENV=production`, `DB_CLIENT=mysql2`, `STATIC_DIR=public`.
 - Set `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`.
-- For company logos on Hostinger, set `LOGO_STORAGE_DRIVER=filesystem` and set
+- For company logos and stamp/signature images on Hostinger, set `LOGO_STORAGE_DRIVER=filesystem` and set
   `LOGO_STORAGE_DIR` to a private absolute directory on persistent storage, outside
-  every web root. The app serves only validated, re-encoded logo images through
+  every web root. The app serves only validated, re-encoded business images through
   its API. Do not put uploaded files in the release directory or delete them on
   redeployment. Development uses Replit App Storage instead.
 - Configure `CLERK_SECRET_KEY` and `CLERK_PUBLISHABLE_KEY` for a production Clerk
@@ -51,6 +51,10 @@ deploying the version that uses saved products. It only creates the new catalog
 table if it is missing and does not change existing invoices or quotations.
 Existing installations also need `subscription-billing.sql` for subscription
 records when that feature is deployed.
+For Pro document drafts, apply `pro-productivity-suite.sql` once before deploying
+the version that saves unfinished invoices and quotations. It only adds the
+draft table; saved bank details, terms, numbering and message settings use the
+existing business JSON column.
 
 ## Daily backups — external MySQL only
 
@@ -65,8 +69,8 @@ They connect only to the explicitly configured external MySQL deployment.
    32-byte key. Keep a secure copy separate from the backups: lost key means
    unrecoverable backups.
 3. Set `LOGO_STORAGE_DRIVER=filesystem` and `LOGO_STORAGE_DIR` to the application's
-   private persistent logo directory. It must already exist, even for a business
-   with no logos; create it with owner-only permissions if necessary. Keep
+   private persistent business-image directory for logos and stamp/signature images.
+   It must already exist, even for a business with no images; create it with owner-only permissions if necessary. Keep
    `BACKUP_DIR` separate from it (neither directory may contain the other).
    Storage paths must not contain symlinks. The generic web-root names above
    are rejected, but you must also avoid any custom document-root directories.
@@ -75,22 +79,22 @@ They connect only to the explicitly configured external MySQL deployment.
    Hosting cron jobs may not inherit the web app's environment. If a private
    environment file is needed, use Node's `--env-file=/private/path/billwise.env`;
    restrict file permissions and never put it under a web root.
-4. Each `.bwb` now contains both the MySQL records **and all saved logo versions**,
-   including logos retained for previously issued invoices/quotations after branding
-   is replaced or removed. Unfinished raw uploads, their temporary tickets,
+ 4. Each `.bwb` now contains both the MySQL records **and all saved logo and
+    stamp/signature image versions**, including versions retained for previously
+    issued invoices/quotations after business branding changes. Unfinished raw uploads, their temporary tickets,
    unrelated files, environment files and encryption keys are not included.
-   Missing/unreadable saved logos fail the backup; it never silently publishes a
+    Missing/unreadable saved images fail the backup; it never silently publishes a
    database-only archive. Backups use gzip followed by AES-256-GCM authenticated
    encryption, private directories (`0700`) and files (`0600`). The most recent
    14 completed archives are retained; partial files are not considered backups.
    Check cron exit status and alert on failure or a missing daily archive.
 5. The script reads InnoDB tables in a repeatable-read consistent transaction, then
-   copies the immutable logo versions referenced by those records. Stop any manual
-   file cleanup during backup; never delete historical logo versions. Run only one
+    copies the immutable business-image versions referenced by those records. Stop any manual
+    file cleanup during backup; never delete historical image versions. Run only one
    backup job at a time. Allow free space for the archive.
 6. **Copy completed encrypted `.bwb` files off the hosting account every day**,
    after a successful job, using an authenticated transfer to a separate account
-   or storage provider. Never copy `.partial` files or unencrypted logo directories
+    or storage provider. Never copy `.partial` files or unencrypted image directories
    to public storage. Check transfer success and compare SHA-256 checksums after
    transfer; use destination versioning/retention or immutable storage where
    available, with credentials that cannot delete older recovery points. Keep a
@@ -98,9 +102,9 @@ They connect only to the explicitly configured external MySQL deployment.
    Store the encryption key in a separate password manager/secret vault, not
    alongside the archives. Losing the hosting account must not lose either the
    only archive copy or the only key copy. Periodically restore an **off-host**
-   copy into an isolated target to confirm both data and logos are recoverable.
+    copy into an isolated target to confirm business records, drafts and images are recoverable.
 
-### Restore both data and logo files
+### Restore data, drafts and business images
 
 1. Keep the application and all writers/cleanup jobs stopped during restore.
    Use a separate **empty** external MySQL/MariaDB database with `schema.sql`
@@ -112,7 +116,7 @@ They connect only to the explicitly configured external MySQL deployment.
    allow creation of an adjacent private staging directory. Do not point at the
    live logo directory. The script refuses non-empty databases and logo targets.
 3. Run `node ops/restore.mjs /private/path/billwise-....bwb`. Allow enough disk space
-   for staged logo files. Files are staged with private permissions and records
+    for staged image files. Files are staged with private permissions and records
    are inserted in a transaction. Authentication, record counts, allowed paths,
    duplicate files, snapshot references and file completeness are checked before
    publishing files and committing records. Malformed/tampered archives and wrong
@@ -124,13 +128,13 @@ They connect only to the explicitly configured external MySQL deployment.
    For a retry, create a fresh empty database and a new logo directory rather than
    merging into a partially restored target. Do not delete the only recovery copy.
 5. Point an isolated app instance at **both** restored targets. Compare the reported
-   row/file counts; open an invoice whose logo was subsequently replaced or removed
-   and confirm it displays its issued logo, while new documents use current branding.
+    row/file counts; open an invoice whose logo or stamp was subsequently changed
+    and confirm it displays the saved version, while new documents use current branding.
    Check private share links and print/PDF output. Only then switch production to
    both recovered targets and re-enable backup/transfer jobs.
 
-Older `BWB1` database-only archives restore only if they contain no saved-logo
-references; they cannot recover images and are rejected when logos are needed.
+Older `BWB1` database-only archives restore only if they contain no saved-image
+references; they cannot recover images and are rejected when images are needed.
 Keep old independent file backups for those archives; do not treat them as complete
 recovery points. New `BWB2` archives are not readable by the older restore script:
 use the backup and restore tools from the same current bundle.
@@ -167,15 +171,15 @@ Only raw staging files matching `uploads/<business-id>/<upload-id>` older than
 in-flight uploads. This reclaims replaced, cancelled, invalid and abandoned
 uploads even when no database ticket remains. Symlinked storage directories are
 refused and symlink files are never followed. Keep storage owner-writable only.
-Saved images under `logos/` are never scanned or pruned, including every current
-logo and historical invoice/quotation version. Pause cron during restore.
+Saved images under `logos/` and `signatures/` are never scanned or pruned, including
+every current image and historical invoice/quotation version. Pause cron during restore.
 
 Replit App Storage instead uses an automatic startup/hourly sweep inside the
 existing API process, restricted to its private `uploads/logo-staging/` prefix,
 with the same 24-hour retention and generation-conditional deletes. New upload
 URLs use that prefix. Legacy unscoped cloud uploads cannot safely be identified
-as logos once their tickets have already been lost; they are deliberately not
-mass-deleted. Do not apply bucket-wide expiration to `logos/` or generic uploads.
+as business images once their tickets have already been lost; they are deliberately not
+mass-deleted. Do not apply bucket-wide expiration to `logos/`, `signatures/` or generic uploads.
 
 ## Subscription payments
 

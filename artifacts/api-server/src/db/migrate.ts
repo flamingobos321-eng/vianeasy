@@ -63,6 +63,17 @@ async function migrate() {
       t.index(["business_id", "created_at"]);
     });
   }
+  if (!(await sql.schema.hasTable("bw_document_drafts"))) {
+    await sql.schema.createTable("bw_document_drafts", (t) => {
+      t.string("id", 36).primary();
+      t.string("business_id", 36).notNullable().references("id").inTable("bw_businesses");
+      t.string("kind", 15).notNullable();
+      t.text("data", "medium").notNullable();
+      t.string("created_at", 30).notNullable();
+      t.string("updated_at", 30).notNullable();
+      t.index(["business_id", "updated_at"]);
+    });
+  }
   if (!(await sql.schema.hasTable("bw_payments"))) {
     await sql.schema.createTable("bw_payments", (t) => {
       t.string("id", 36).primary();

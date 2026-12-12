@@ -32,6 +32,7 @@ export default function DocumentsList({ kind }: { kind: ListDocumentsKind }) {
   return (
     <>
       <PageHeader eyebrow={isInv ? "Sales register" : "Proposals"} title={isInv ? "Invoices" : "Quotations"}>
+        {isInv && <Link href="/drafts" className="inline-flex items-center rounded-md border px-3 py-2 text-sm font-medium hover:bg-secondary" data-testid="link-saved-drafts">Saved drafts</Link>}
         <Link href={`/documents/new?kind=${kind}`} className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-px" data-testid={`link-new-${kind}`}><Plus className="h-4 w-4" />New {isInv ? "invoice" : "quotation"}</Link>
       </PageHeader>
       {(kind === "invoice" || kind === "quotation") && (

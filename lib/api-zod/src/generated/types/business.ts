@@ -12,6 +12,9 @@ export type Business = BusinessInput & ({
   id: string;
   /** @nullable */
   logoUrl?: string | null;
+  /** @nullable */
+  signatureUrl?: string | null;
+  upiQrEnabled?: boolean;
   plan: BusinessPlan;
   createdAt: string;
 });

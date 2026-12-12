@@ -5,6 +5,7 @@
  * Billwise private business billing API. All money is INR, rounded to paise.
  * OpenAPI spec version: 1.0.0
  */
+import type { BankAccountSnapshot } from './bankAccountSnapshot';
 import type { DocumentDocumentClass } from './documentDocumentClass';
 import type { DocumentInput } from './documentInput';
 import type { DocumentPresentation } from './documentPresentation';
@@ -32,6 +33,7 @@ export type Document = DocumentInput & ({
   paid: number;
   balance: number;
   credited?: number;
+  bankAccountSnapshot?: BankAccountSnapshot | null;
   /** @nullable */
   sourceDocumentId?: string | null;
   /** @nullable */

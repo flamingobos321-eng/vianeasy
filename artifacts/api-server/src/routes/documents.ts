@@ -5,11 +5,15 @@ import {
   ListDocumentsQueryParams, ListDocumentsResponse, UpdateDocumentBody, UpdateDocumentParams, UpdateDocumentResponse,
   RecordPaymentBody, RecordPaymentParams, RecordPaymentResponse, DocumentActionParams, DocumentActionBody, DocumentActionResponse,
   CreateCreditNoteParams, CreateCreditNoteBody, CreateCreditNoteResponse,
+  CreateDocumentDraftBody, CreateDocumentDraftResponse, GetDocumentDraftParams, GetDocumentDraftResponse,
+  ListDocumentDraftsResponse, UpdateDocumentDraftParams, UpdateDocumentDraftBody, UpdateDocumentDraftResponse,
+  DeleteDocumentDraftParams, DeleteDocumentDraftResponse, IssueDocumentDraftParams, IssueDocumentDraftBody, IssueDocumentDraftResponse,
   GetPublicDocumentParams, GetPublicDocumentResponse, type DocumentInput,
 } from "@workspace/api-zod";
 import { sql } from "../db/connection";
 import { BillingError, paise, rupees, today, validDate } from "../lib/billing-math";
 import { resolveEntitlement } from "../lib/plan-entitlements";
+import { resolveBankAccountSnapshot } from "../lib/document-numbering";
 import {
   addActivity, allDocuments, businessView, createCreditNote, createDocument, createInTransaction,
   creditedPaiseForInvoice, documentView, prepareDocument, requireDocument, unpack, type BusinessRow, type PaymentRow,
@@ -17,6 +21,12 @@ import {
 import { businessId, requireUser, requireBusiness } from "./billing-context";
 
 const router = Router();
+type DraftRow = { id: string; business_id: string; kind: "invoice" | "quotation"; data: string; created_at: string; updated_at: string };
+function requireProForDrafts(business: BusinessRow | undefined) {
+  if (!business || resolveEntitlement(unpack(business.data)).plan !== "pro") {
+    throw new BillingError("Saved drafts require an active Pro plan.", 403);
+  }
+}
 // Token links are intentionally public, unguessable, and excluded from request logs.
 router.get("/public/documents/:token", async (req, res): Promise<void> => {
   const { token } = GetPublicDocumentParams.parse(req.params);
@@ -43,6 +53,71 @@ router.get("/public/documents/:token", async (req, res): Promise<void> => {
 });
 
 router.use("/documents", requireUser, requireBusiness);
+router.use("/drafts", requireUser, requireBusiness);
+router.get("/drafts", async (_req, res): Promise<void> => {
+  const b = businessId(res.locals);
+  const rows = await sql<DraftRow>("bw_document_drafts").where({ business_id: b }).orderBy("updated_at", "desc");
+  res.json(ListDocumentDraftsResponse.parse(rows.map((row) => ({
+    id: row.id, kind: row.kind, data: unpack<Record<string, unknown>>(row.data), updatedAt: row.updated_at,
+  }))));
+});
+router.post("/drafts", async (req, res): Promise<void> => {
+  const input = CreateDocumentDraftBody.parse(req.body);
+  const b = businessId(res.locals);
+  const business = (res.locals.billing as { business?: BusinessRow }).business;
+  requireProForDrafts(business);
+  const id = randomUUID();
+  const now = new Date().toISOString();
+  const data = JSON.stringify(input.data ?? {});
+  if (Buffer.byteLength(data) > 200_000) throw new BillingError("This draft is too large to save.", 413);
+  await sql("bw_document_drafts").insert({ id, business_id: b, kind: input.kind, data, created_at: now, updated_at: now });
+  res.status(201).json(CreateDocumentDraftResponse.parse({ id, kind: input.kind, data: JSON.parse(data), updatedAt: now }));
+});
+router.get("/drafts/:id", async (req, res): Promise<void> => {
+  const { id } = GetDocumentDraftParams.parse(req.params);
+  const b = businessId(res.locals);
+  const row = await sql<DraftRow>("bw_document_drafts").where({ id, business_id: b }).first();
+  if (!row) throw new BillingError("Draft not found.", 404);
+  res.json(GetDocumentDraftResponse.parse({ id, kind: row.kind, data: unpack(row.data), updatedAt: row.updated_at }));
+});
+router.put("/drafts/:id", async (req, res): Promise<void> => {
+  const { id } = UpdateDocumentDraftParams.parse(req.params);
+  const input = UpdateDocumentDraftBody.parse(req.body);
+  const b = businessId(res.locals);
+  const business = (res.locals.billing as { business?: BusinessRow }).business;
+  requireProForDrafts(business);
+  const data = JSON.stringify(input.data ?? {});
+  if (Buffer.byteLength(data) > 200_000) throw new BillingError("This draft is too large to save.", 413);
+  const updatedAt = new Date().toISOString();
+  const count = await sql<DraftRow>("bw_document_drafts").where({ id, business_id: b })
+    .update({ kind: input.kind, data, updated_at: updatedAt });
+  if (!count) throw new BillingError("Draft not found.", 404);
+  res.json(UpdateDocumentDraftResponse.parse({ id, kind: input.kind, data: JSON.parse(data), updatedAt }));
+});
+router.delete("/drafts/:id", async (req, res): Promise<void> => {
+  const { id } = DeleteDocumentDraftParams.parse(req.params);
+  const b = businessId(res.locals);
+  const deleted = await sql<DraftRow>("bw_document_drafts").where({ id, business_id: b }).delete();
+  if (!deleted) throw new BillingError("Draft not found.", 404);
+  res.json(DeleteDocumentDraftResponse.parse({ success: true }));
+});
+router.post("/drafts/:id/issue", async (req, res): Promise<void> => {
+  const { id } = IssueDocumentDraftParams.parse(req.params);
+  const input = IssueDocumentDraftBody.parse(req.body) as DocumentInput;
+  const b = businessId(res.locals);
+  const result = await sql.transaction(async (trx) => {
+    const business = await trx<BusinessRow>("bw_businesses").where("id", b).forUpdate().first();
+    if (!business) throw new BillingError("Business not found.", 404);
+    const draft = await trx<DraftRow>("bw_document_drafts").where({ id, business_id: b }).forUpdate().first();
+    if (!draft) throw new BillingError("Draft not found.", 404);
+    if (draft.kind !== input.kind) throw new BillingError("Draft type cannot be changed.");
+    const document = await createInTransaction(trx, business, input);
+    await trx("bw_document_drafts").where({ id, business_id: b }).delete();
+    return document;
+  });
+  const payments = await sql<PaymentRow>("bw_payments").where({ document_id: result.id, business_id: b });
+  res.status(201).json(IssueDocumentDraftResponse.parse(documentView(result, payments)));
+});
 router.get("/documents", async (req, res): Promise<void> => {
   const q = ListDocumentsQueryParams.parse(req.query);
   let docs = await allDocuments(businessId(res.locals));
@@ -84,8 +159,12 @@ router.put("/documents/:id", async (req, res): Promise<void> => {
     const credited = row.kind === "invoice" ? await creditedPaiseForInvoice(trx, b, id) : 0;
     if (credited > 0) throw new BillingError("Invoices with active credit notes cannot be edited.", 409);
     const plan = resolveEntitlement(unpack(business!.data)).plan;
+    const original = unpack<DocumentInput & {
+      bankAccountSnapshot?: unknown;
+      _business?: { plan?: string; signatureUrl?: string | null; upiQrEnabled?: boolean };
+    }>(row.data);
     if (plan !== "pro") {
-      const originalItems = unpack<DocumentInput>(row.data).items;
+      const originalItems = original.items;
       const addsOrChangesDetails = input.items.some((item) => {
         if (!item.description?.trim() && !item.specifications?.some((specification) => specification.name.trim() || specification.value.trim())) {
           return false;
@@ -94,18 +173,32 @@ router.put("/documents/:id", async (req, res): Promise<void> => {
           (original.description?.trim() ?? "") === (item.description?.trim() ?? "") &&
           JSON.stringify(original.specifications ?? []) === JSON.stringify(item.specifications ?? []));
       });
-      if (addsOrChangesDetails) {
-        throw new BillingError("New item descriptions and specifications require an active Pro plan.", 403);
+      const referenceFields = ["purchaseOrderNumber", "purchaseOrderDate", "vehicleNumber", "ewayBillNumber"] as const;
+      const addsOrChangesReferences = referenceFields.some((field) =>
+        (input[field] ?? "") !== (original[field] ?? ""));
+      const changesBank = (input.bankAccountId ?? "") !== (original.bankAccountId ?? "");
+      if (addsOrChangesDetails || addsOrChangesReferences || changesBank) {
+        throw new BillingError("New product details and advanced document options require an active Pro plan.", 403);
       }
     }
     const { totals, customer, customerData, input: canonical } = await prepareDocument(trx, business!, input);
     if (paise(totals.total) < Number(row.paid_paise)) throw new BillingError("The total cannot be less than payments already recorded.");
+    const businessData = unpack<Record<string, unknown>>(business!.data);
     const snapshot = {
       ...canonical, initialPayment: 0, customerName: customer.name, ...totals,
+      bankAccountSnapshot: canonical.bankAccountId
+        ? resolveBankAccountSnapshot(businessData, canonical.bankAccountId)
+        : null,
       // Presentation is fixed at issuance, including absence on legacy records.
       template: unpack<DocumentInput>(row.data).template,
       presentation: documentView(row).presentation,
-      _customer: customerData, _business: businessView(business!),
+      _customer: customerData,
+      _business: {
+        ...businessView(business!),
+        signatureUrl: plan === "pro" && typeof businessData.signatureUrl === "string"
+          ? businessData.signatureUrl : original._business?.signatureUrl ?? null,
+        upiQrEnabled: plan === "pro" || (original._business?.upiQrEnabled ?? original._business?.plan === "pro"),
+      },
     };
     await trx("bw_documents").where({ id, business_id: b }).update({
       customer_id: input.customerId, date: input.date, due_date: input.dueDate,

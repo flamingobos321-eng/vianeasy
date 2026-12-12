@@ -38,7 +38,7 @@ export async function backup(env = process.env, connect = connectMysql) {
   try {
     await connection.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ");
     await connection.query("START TRANSACTION WITH CONSISTENT SNAPSHOT");
-    await write({ version: 2, createdAt: new Date().toISOString(), tables, files: "saved-logos" });
+    await write({ version: 2, createdAt: new Date().toISOString(), tables, files: "saved-business-images" });
     const assets = new Map(), urls = new Set();
     let count = 0;
     for (const table of tables) {
@@ -90,5 +90,5 @@ export async function backup(env = process.env, connect = connectMysql) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const result = await backup();
-  process.stdout.write(`Encrypted MySQL and logo backup completed: ${result.rows} records, ${result.files} saved logos.\n`);
+  process.stdout.write(`Encrypted MySQL and business-image backup completed: ${result.rows} records, ${result.files} saved images.\n`);
 }

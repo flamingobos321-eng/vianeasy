@@ -5,8 +5,10 @@
  * Billwise private business billing API. All money is INR, rounded to paise.
  * OpenAPI spec version: 1.0.0
  */
+import type { BusinessLogoSaveInputAssetType } from './businessLogoSaveInputAssetType';
 
 export interface BusinessLogoSaveInput {
   /** @pattern ^[a-f0-9]{32}$ */
   uploadId: string;
+  assetType?: BusinessLogoSaveInputAssetType;
 }

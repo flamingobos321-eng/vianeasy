@@ -97,6 +97,28 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/EmailNotificationPreferences" }
+  /workspace/document-preferences:
+    get:
+      operationId: getDocumentPreferences
+      responses:
+        "200":
+          description: Saved document presets and numbering options
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentPreferences" }
+    put:
+      operationId: updateDocumentPreferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DocumentPreferencesInput" }
+      responses:
+        "200":
+          description: Updated document preferences
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentPreferences" }
     patch:
       operationId: updateNotificationPreferences
       requestBody:
@@ -143,6 +165,15 @@ paths:
       responses:
         "200":
           description: Logo removed for future documents; existing document branding is retained
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Business" }
+  /workspace/signature:
+    delete:
+      operationId: removeBusinessSignature
+      responses:
+        "200":
+          description: Signature/stamp removed for future documents
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Business" }
@@ -354,6 +385,78 @@ paths:
       responses:
         "201":
           description: Document saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Document" }
+  /drafts:
+    get:
+      operationId: listDocumentDrafts
+      responses:
+        "200":
+          description: Saved invoice and quotation drafts
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/DocumentDraft" }
+    post:
+      operationId: createDocumentDraft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DocumentDraftInput" }
+      responses:
+        "201":
+          description: Draft saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentDraft" }
+  /drafts/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    get:
+      operationId: getDocumentDraft
+      responses:
+        "200":
+          description: Saved draft
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentDraft" }
+    put:
+      operationId: updateDocumentDraft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DocumentDraftInput" }
+      responses:
+        "200":
+          description: Draft updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DocumentDraft" }
+    delete:
+      operationId: deleteDocumentDraft
+      responses:
+        "200":
+          description: Draft deleted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Success" }
+  /drafts/{id}/issue:
+    parameters:
+      - { $ref: "#/components/parameters/Id" }
+    post:
+      operationId: issueDocumentDraft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DocumentInput" }
+      responses:
+        "201":
+          description: Issued document
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Document" }
@@ -678,6 +781,7 @@ components:
         name: { type: string, minLength: 1, maxLength: 200 }
         size: { type: integer, minimum: 1, maximum: 2097152 }
         contentType: { type: string, enum: [image/png, image/jpeg, image/webp] }
+        assetType: { type: string, enum: [logo, signature], default: logo }
     BusinessLogoUploadTicket:
       type: object
       required: [uploadId, uploadUrl]
@@ -689,6 +793,7 @@ components:
       required: [uploadId]
       properties:
         uploadId: { type: string, pattern: '^[a-f0-9]{32}$' }
+        assetType: { type: string, enum: [logo, signature], default: logo }
     BusinessInput:
       type: object
       required: [name, stateCode]
@@ -719,6 +824,10 @@ components:
             logoUrl:
               type: string
               nullable: true
+            signatureUrl:
+              type: string
+              nullable: true
+            upiQrEnabled: { type: boolean }
             plan: { type: string, enum: [free, pro] }
             createdAt: { type: string }
     CustomerInput:
@@ -842,8 +951,92 @@ components:
         deliveryTerms: { type: string, maxLength: 1000 }
         authorisedSignatory: { type: string, maxLength: 100 }
         signatoryDesignation: { type: string, maxLength: 100 }
+        purchaseOrderNumber: { type: string, maxLength: 60 }
+        purchaseOrderDate: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+        vehicleNumber: { type: string, maxLength: 40 }
+        ewayBillNumber: { type: string, maxLength: 20 }
+        bankAccountId: { type: string, maxLength: 36 }
         initialPayment: { type: number, minimum: 0 }
         paymentMode: { type: string, enum: [cash, upi, bank, other] }
+    DocumentDraftInput:
+      type: object
+      required: [kind]
+      properties:
+        kind: { type: string, enum: [invoice, quotation] }
+        data: { type: object, additionalProperties: true }
+    DocumentDraft:
+      type: object
+      required: [id, kind, data, updatedAt]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [invoice, quotation] }
+        data: { type: object, additionalProperties: true }
+        updatedAt: { type: string }
+    BankAccountInput:
+      type: object
+      required: [id, label]
+      properties:
+        id: { type: string, maxLength: 36 }
+        label: { type: string, minLength: 1, maxLength: 60 }
+        accountHolder: { type: string, maxLength: 120 }
+        bankName: { type: string, maxLength: 120 }
+        accountNumber: { type: string, maxLength: 40 }
+        ifsc: { type: string, maxLength: 11, pattern: '^([A-Za-z]{4}0[A-Za-z0-9]{6})?$' }
+        branch: { type: string, maxLength: 120 }
+    TermsPresetInput:
+      type: object
+      required: [id, name, paymentTerms, deliveryTerms]
+      properties:
+        id: { type: string, maxLength: 36 }
+        name: { type: string, minLength: 1, maxLength: 60 }
+        paymentTerms: { type: string, maxLength: 1000 }
+        deliveryTerms: { type: string, maxLength: 1000 }
+    NumberingSettings:
+      type: object
+      required: [invoicePrefix, quotationPrefix, creditNotePrefix, financialYear, startNumber]
+      properties:
+        invoicePrefix: { type: string, minLength: 1, maxLength: 8 }
+        quotationPrefix: { type: string, minLength: 1, maxLength: 8 }
+        creditNotePrefix: { type: string, minLength: 1, maxLength: 8 }
+        financialYear: { type: boolean }
+        startNumber: { type: integer, minimum: 1, maximum: 999999 }
+    WhatsappTemplates:
+      type: object
+      required: [invoice, reminder]
+      properties:
+        invoice: { type: string, minLength: 1, maxLength: 1000 }
+        reminder: { type: string, minLength: 1, maxLength: 1000 }
+    DocumentPreferencesInput:
+      type: object
+      required: [bankAccounts, termsPresets, numbering, whatsappTemplates]
+      properties:
+        bankAccounts:
+          type: array
+          maxItems: 10
+          items: { $ref: "#/components/schemas/BankAccountInput" }
+        termsPresets:
+          type: array
+          maxItems: 10
+          items: { $ref: "#/components/schemas/TermsPresetInput" }
+        numbering: { $ref: "#/components/schemas/NumberingSettings" }
+        whatsappTemplates: { $ref: "#/components/schemas/WhatsappTemplates" }
+    DocumentPreferences:
+      allOf:
+        - { $ref: "#/components/schemas/DocumentPreferencesInput" }
+        - type: object
+          required: [plan]
+          properties:
+            plan: { type: string, enum: [free, pro] }
+    BankAccountSnapshot:
+      type: object
+      required: [label, accountHolder, bankName, accountNumber, ifsc, branch]
+      properties:
+        label: { type: string }
+        accountHolder: { type: string }
+        bankName: { type: string }
+        accountNumber: { type: string }
+        ifsc: { type: string }
+        branch: { type: string }
     LineCalculation:
       type: object
       required: [grossAmount, discountAmount, taxableAmount, cgst, sgst, igst, total]
@@ -915,6 +1108,10 @@ components:
             paid: { type: number }
             balance: { type: number }
             credited: { type: number }
+            bankAccountSnapshot:
+              anyOf:
+                - { $ref: "#/components/schemas/BankAccountSnapshot" }
+                - { type: "null" }
             sourceDocumentId: { type: ["string", "null"] }
             sourceDocumentNumber: { type: ["string", "null"] }
             creditReason: { type: string }
@@ -995,6 +1192,37 @@ components:
         monthly:
           type: array
           items: { $ref: "#/components/schemas/MonthlyPoint" }
+        overdueAging:
+          type: array
+          items: { $ref: "#/components/schemas/OverdueAgingRow" }
+        salesByCustomer:
+          type: array
+          items: { $ref: "#/components/schemas/SalesByCustomerRow" }
+        salesByItem:
+          type: array
+          items: { $ref: "#/components/schemas/SalesByItemRow" }
+    OverdueAgingRow:
+      type: object
+      required: [bucket, invoiceCount, outstanding]
+      properties:
+        bucket: { type: string, enum: [1-30, 31-60, 61-90, 90+] }
+        invoiceCount: { type: integer }
+        outstanding: { type: number }
+    SalesByCustomerRow:
+      type: object
+      required: [customerId, customerName, invoiceCount, total]
+      properties:
+        customerId: { type: string }
+        customerName: { type: string }
+        invoiceCount: { type: integer }
+        total: { type: number }
+    SalesByItemRow:
+      type: object
+      required: [itemName, quantity, total]
+      properties:
+        itemName: { type: string }
+        quantity: { type: number }
+        total: { type: number }
 # refused_by: statement_fold · collision: none (1 contested hunk(s), neither side deleted the other's lines)
     GstReturnAmount:
       type: object

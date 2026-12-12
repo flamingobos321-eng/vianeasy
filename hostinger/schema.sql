@@ -1,7 +1,8 @@
 -- Run once on a NEW empty MySQL 8 / MariaDB database. No destructive SQL.
 -- Existing installations: also apply hostinger/subscription-billing.sql,
 -- hostinger/product-catalog.sql, hostinger/pro-billing.sql, hostinger/admin-config.sql,
--- hostinger/referrals.sql, and hostinger/trial-reminders.sql.
+-- hostinger/referrals.sql, hostinger/trial-reminders.sql, and
+-- hostinger/pro-productivity-suite.sql.
 CREATE TABLE IF NOT EXISTS bw_businesses (
   id VARCHAR(36) PRIMARY KEY, owner_id VARCHAR(191) NOT NULL UNIQUE,
   data TEXT NOT NULL, next_invoice INT NOT NULL DEFAULT 1,
@@ -35,6 +36,13 @@ CREATE TABLE IF NOT EXISTS bw_documents (
   INDEX bw_documents_date (business_id, date),
   INDEX bw_documents_customer (business_id, customer_id),
   INDEX bw_documents_created (business_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS bw_document_drafts (
+  id VARCHAR(36) PRIMARY KEY, business_id VARCHAR(36) NOT NULL,
+  kind VARCHAR(15) NOT NULL, data MEDIUMTEXT NOT NULL,
+  created_at VARCHAR(30) NOT NULL, updated_at VARCHAR(30) NOT NULL,
+  FOREIGN KEY (business_id) REFERENCES bw_businesses(id),
+  INDEX bw_document_drafts_business_updated (business_id, updated_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS bw_payments (
   id VARCHAR(36) PRIMARY KEY, business_id VARCHAR(36) NOT NULL,

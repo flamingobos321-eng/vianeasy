@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { useClerk, useUser } from "@clerk/react";
 import { useGetAdminAccess } from "@workspace/api-client-react";
-import { LayoutGrid, FileText, FileSignature, Users, HandCoins, BarChart3, Settings, Gem, LogOut, Plus, Eye, PackageSearch, ShieldCheck, Menu, X } from "lucide-react";
+import { LayoutGrid, FileText, FileSignature, FileClock, Users, HandCoins, BarChart3, Settings, Gem, LogOut, Plus, Eye, PackageSearch, ShieldCheck, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { basePath } from "@/lib/format";
 import { Logo } from "@/components/bits";
@@ -12,6 +12,7 @@ import { OPERATOR } from "@/lib/legal-content";
 export const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
   { href: "/invoices", label: "Invoices", icon: FileText },
+  { href: "/drafts", label: "Drafts", icon: FileClock },
   { href: "/quotations", label: "Quotations", icon: FileSignature },
   { href: "/products", label: "Products", icon: PackageSearch },
   { href: "/customers", label: "Customers", icon: Users },

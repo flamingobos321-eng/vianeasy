@@ -5,7 +5,7 @@ import { createReadStream } from "node:fs";
 import { pipeline } from "node:stream/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { configuration, connectMysql, safeDirectory, tables, records, collectReferences, verifyReferences, logoRelativePath, MAX_LOGO_BYTES } from "./backup-common.mjs";
+import { configuration, connectMysql, safeDirectory, tables, legacyTables, records, collectReferences, verifyReferences, logoRelativePath, MAX_LOGO_BYTES } from "./backup-common.mjs";
 
 export async function restore(filename, env = process.env, connect = connectMysql) {
   const { key, logoDir } = configuration(env, true);
@@ -38,14 +38,16 @@ export async function restore(filename, env = process.env, connect = connectMysq
     await connection.beginTransaction();
     const decipher = createDecipheriv("aes-256-gcm", key, header.subarray(4));
     decipher.setAuthTag(tag);
-    let count = 0, metadataSeen = false, ended = false, filePhase = false;
+    let count = 0, metadataSeen = false, ended = false, filePhase = false, archiveTables = [];
     const assets = new Map(), urls = new Set(), files = new Set();
     await pipeline(
       createReadStream(filename, { start: 16, end: size - 17 }), decipher, createGunzip(),
       async (source) => {
         for await (const record of records(source)) {
           if (!metadataSeen) {
-            if (record.version !== (format === "BWB2" ? 2 : 1) || JSON.stringify(record.tables) !== JSON.stringify(tables)) throw new Error("Invalid backup metadata.");
+            const supportedTableLists = [tables, legacyTables].some((list) => JSON.stringify(list) === JSON.stringify(record.tables));
+            if (record.version !== (format === "BWB2" ? 2 : 1) || !supportedTableLists) throw new Error("Invalid backup metadata.");
+            archiveTables = record.tables;
             metadataSeen = true;
             continue;
           }
@@ -57,15 +59,15 @@ export async function restore(filename, env = process.env, connect = connectMysq
             filePhase = true;
             const relative = logoRelativePath(record.file);
             if (!assets.has(record.file) || files.has(record.file)) throw new Error("Unexpected or duplicate logo file.");
-            if (typeof record.data !== "string" || record.data.length > Math.ceil(MAX_LOGO_BYTES / 3) * 4) throw new Error("Invalid logo data.");
+            if (typeof record.data !== "string" || record.data.length > Math.ceil(MAX_LOGO_BYTES / 3) * 4) throw new Error("Invalid business image data.");
             const bytes = Buffer.from(record.data, "base64");
-            if (!bytes.length || bytes.length > MAX_LOGO_BYTES || bytes.toString("base64") !== record.data) throw new Error("Invalid logo data.");
+            if (!bytes.length || bytes.length > MAX_LOGO_BYTES || bytes.toString("base64") !== record.data) throw new Error("Invalid business image data.");
             const file = path.join(stage, relative);
             await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
             await writeFile(file, bytes, { flag: "wx", mode: 0o600 });
             files.add(record.file);
           } else {
-            if (filePhase || !tables.includes(record.table) || !record.row || typeof record.row !== "object" || Array.isArray(record.row)) throw new Error("Invalid backup record.");
+            if (filePhase || !archiveTables.includes(record.table) || !record.row || typeof record.row !== "object" || Array.isArray(record.row)) throw new Error("Invalid backup record.");
             collectReferences(record.table, record.row, assets, urls);
             // mysql2 escapes keys and values; table is from an explicit allowlist.
             await connection.query(`INSERT INTO \`${record.table}\` SET ?`, record.row);
@@ -77,7 +79,7 @@ export async function restore(filename, env = process.env, connect = connectMysq
     // Pipeline completion includes GCM authentication, not merely end-of-lines.
     if (!metadataSeen || (format === "BWB2" && !ended)) throw new Error("Backup metadata or footer missing.");
     verifyReferences(assets, urls);
-    if (assets.size !== files.size) throw new Error("Saved logo files are missing. Legacy database-only backups cannot recover logos.");
+    if (assets.size !== files.size) throw new Error("Saved business-image files are missing. Legacy database-only backups cannot recover images.");
     if (existed) await rmdir(logoDir); // refuses if another process added files
     await rename(stage, logoDir);
     published = true;
@@ -97,5 +99,5 @@ export async function restore(filename, env = process.env, connect = connectMysq
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const result = await restore(process.argv[2]);
-  process.stdout.write(`Restored ${result.rows} records and ${result.files} saved logos. Verify invoices before switching production.\n`);
+  process.stdout.write(`Restored ${result.rows} records and ${result.files} saved images. Verify invoices before switching production.\n`);
 }

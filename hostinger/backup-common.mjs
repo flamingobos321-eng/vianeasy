@@ -3,7 +3,8 @@ import { lstat, mkdir, open } from "node:fs/promises";
 import { constants } from "node:fs";
 import { StringDecoder } from "node:string_decoder";
 
-export const tables = ["bw_businesses", "bw_customers", "bw_products", "bw_documents", "bw_payments", "bw_activity"];
+export const legacyTables = ["bw_businesses", "bw_customers", "bw_products", "bw_documents", "bw_payments", "bw_activity"];
+export const tables = ["bw_businesses", "bw_customers", "bw_products", "bw_documents", "bw_document_drafts", "bw_payments", "bw_activity"];
 export const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 export const MAX_LINE_BYTES = 4 * 1024 * 1024;
 
@@ -49,8 +50,8 @@ export async function safeDirectory(dir, create = false) {
 }
 
 export function logoRelativePath(objectPath) {
-  if (typeof objectPath !== "string" || !/^\/objects\/logos\/[a-f0-9-]+\/[a-f0-9]+\.webp$/.test(objectPath)) {
-    throw new Error("Invalid saved logo path.");
+  if (typeof objectPath !== "string" || !/^\/objects\/(?:logos|signatures)\/[a-f0-9-]+\/[a-f0-9]+\.webp$/.test(objectPath)) {
+    throw new Error("Invalid saved business image path.");
   }
   return objectPath.slice("/objects/".length);
 }
@@ -61,7 +62,7 @@ export async function readSavedLogo(dir, objectPath) {
   const handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW);
   try {
     const info = await handle.stat();
-    if (!info.isFile() || info.size === 0 || info.size > MAX_LOGO_BYTES) throw new Error("Invalid saved logo size or file type.");
+    if (!info.isFile() || info.size === 0 || info.size > MAX_LOGO_BYTES) throw new Error("Invalid saved business image size or file type.");
     const data = await handle.readFile();
     if (data.length !== info.size) throw new Error("Saved logo changed while being backed up.");
     return data;
@@ -76,14 +77,20 @@ export function collectReferences(table, row, assets, urls) {
   const data = typeof row.data === "string" ? JSON.parse(row.data) : row.data;
   if (!data || typeof data !== "object") throw new Error("Invalid business/document data.");
   if (table === "bw_businesses") {
-    if (data._logoAssets != null && (typeof data._logoAssets !== "object" || Array.isArray(data._logoAssets))) throw new Error("Invalid logo asset map.");
+    if (data._logoAssets != null && (typeof data._logoAssets !== "object" || Array.isArray(data._logoAssets))) throw new Error("Invalid business image asset map.");
     for (const [id, objectPath] of Object.entries(data._logoAssets ?? {})) {
       logoRelativePath(objectPath);
-      if (!/^[a-f0-9]+$/.test(id) || objectPath !== `/objects/logos/${row.id}/${id}.webp`) throw new Error("Logo asset does not match its business.");
+      if (!/^[a-f0-9]+$/.test(id) || ![`/objects/logos/${row.id}/${id}.webp`, `/objects/signatures/${row.id}/${id}.webp`].includes(objectPath)) {
+        throw new Error("Business image asset does not match its business.");
+      }
       assets.set(objectPath, `/api/business-logos/${row.id}/${id}`);
     }
     if (data.logoUrl) urls.add(data.logoUrl);
-  } else if (data._business?.logoUrl) urls.add(data._business.logoUrl);
+    if (data.signatureUrl) urls.add(data.signatureUrl);
+  } else {
+    if (data._business?.logoUrl) urls.add(data._business.logoUrl);
+    if (data._business?.signatureUrl) urls.add(data._business.signatureUrl);
+  }
 }
 
 export function verifyReferences(assets, urls) {

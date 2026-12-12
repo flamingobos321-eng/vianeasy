@@ -119,6 +119,29 @@ export function whatsappLink(doc: Pick<Document, "token" | "number" | "total" | 
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
 
+export function whatsappTemplateLink(
+  template: string,
+  doc: Pick<Document, "token" | "number" | "total" | "balance" | "kind" | "dueDate">,
+  customerName: string,
+  amount: number,
+  phone?: string,
+  businessName?: string,
+) {
+  let digits = (phone || "").replace(/\D/g, "");
+  if (digits.length === 10) digits = "91" + digits;
+  const replacements: Record<string, string> = {
+    customer: customerName,
+    invoice: doc.number,
+    amount: inr(amount),
+    due_date: doc.dueDate ? fmtDate(doc.dueDate) : "",
+    link: publicUrl(doc.token),
+    business: businessName ?? "",
+  };
+  const text = template.replace(/\{(customer|invoice|amount|due_date|link|business)\}/gi, (placeholder, key: string) =>
+    replacements[key.toLowerCase()] ?? placeholder);
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+
 export function downloadCsv(filename: string, rows: (string | number)[][]) {
   const csv = rows.map((r) => r.map((c) => {
     // A customer-supplied name must not become a spreadsheet formula.

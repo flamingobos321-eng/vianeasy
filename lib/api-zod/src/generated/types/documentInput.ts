@@ -48,6 +48,16 @@ export interface DocumentInput {
   authorisedSignatory?: string;
   /** @maxLength 100 */
   signatoryDesignation?: string;
+  /** @maxLength 60 */
+  purchaseOrderNumber?: string;
+  /** @pattern ^\d{4}-\d{2}-\d{2}$ */
+  purchaseOrderDate?: string;
+  /** @maxLength 40 */
+  vehicleNumber?: string;
+  /** @maxLength 20 */
+  ewayBillNumber?: string;
+  /** @maxLength 36 */
+  bankAccountId?: string;
   /** @minimum 0 */
   initialPayment?: number;
   paymentMode?: DocumentInputPaymentMode;

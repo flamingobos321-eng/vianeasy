@@ -20,6 +20,7 @@ const CustomersPage = lazy(() => import("@/pages/customers"));
 const ProductsPage = lazy(() => import("@/pages/products"));
 const CustomerStatementPage = lazy(() => import("@/pages/customer-statement"));
 const DocumentsList = lazy(() => import("@/pages/documents-list"));
+const DraftsPage = lazy(() => import("@/pages/drafts"));
 const DocumentEditor = lazy(() => import("@/pages/document-editor"));
 const DocumentDetail = lazy(() => import("@/pages/document-detail"));
 const CollectionsPage = lazy(() => import("@/pages/collections"));
@@ -282,6 +283,7 @@ const P = {
   customer: protectedPage(CustomerStatementPage),
   invoices: protectedPage(() => <DocumentsList kind="invoice" />),
   quotations: protectedPage(() => <DocumentsList kind="quotation" />),
+  drafts: protectedPage(DraftsPage),
   editor: protectedPage(DocumentEditor),
   detail: protectedPage(DocumentDetail),
   collections: protectedPage(CollectionsPage),
@@ -344,6 +346,8 @@ function ClerkProviderWithRoutes() {
                 <Route path="/customers/:id" component={P.customer} />
                 <Route path="/invoices" component={P.invoices} />
                 <Route path="/quotations" component={P.quotations} />
+                <Route path="/drafts" component={P.drafts} />
+                <Route path="/drafts/:id/edit" component={P.editor} />
                 <Route path="/documents/new" component={P.editor} />
                 <Route path="/documents/:id/edit" component={P.editor} />
                 <Route path="/documents/:id" component={P.detail} />

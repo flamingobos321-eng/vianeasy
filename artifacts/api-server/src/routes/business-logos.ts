@@ -7,7 +7,7 @@ import {
 import { sql } from "../db/connection";
 import { BillingError } from "../lib/billing-math";
 import { unpack, type BusinessRow } from "../lib/billing-store";
-import { beginLogoUpload, finishLogoUpload, pendingLogo, removeLogo, type LogoBusinessData } from "../lib/business-logos";
+import { beginLogoUpload, finishLogoUpload, pendingLogo, removeBusinessSignature, removeLogo, type LogoBusinessData } from "../lib/business-logos";
 import { MAX_LOGO_BYTES, readLogoObject, usesHostedLogoFiles, writeHostedUpload } from "../lib/logo-storage";
 import { businessId, requireUser, requireBusiness } from "./billing-context";
 
@@ -22,6 +22,7 @@ router.get("/business-logos/:businessId/:logoId", async (req, res): Promise<void
   res.send(image);
 });
 router.use("/workspace/logo", requireUser, requireBusiness);
+router.use("/workspace/signature", requireUser, requireBusiness);
 router.post("/workspace/logo/upload", async (req, res): Promise<void> => {
   const input = RequestBusinessLogoUploadBody.parse(req.body);
   res.json(RequestBusinessLogoUploadResponse.parse(await beginLogoUpload(businessId(res.locals), input)));
@@ -42,10 +43,13 @@ router.put("/workspace/logo/uploads/:uploadId", (req, res, next) => {
   res.json({ success: true });
 });
 router.put("/workspace/logo", async (req, res): Promise<void> => {
-  const { uploadId } = SaveBusinessLogoBody.parse(req.body);
-  res.json(SaveBusinessLogoResponse.parse(await finishLogoUpload(businessId(res.locals), uploadId)));
+  const { uploadId, assetType = "logo" } = SaveBusinessLogoBody.parse(req.body);
+  res.json(SaveBusinessLogoResponse.parse(await finishLogoUpload(businessId(res.locals), uploadId, assetType)));
 });
 router.delete("/workspace/logo", async (_req, res): Promise<void> => {
   res.json(RemoveBusinessLogoResponse.parse(await removeLogo(businessId(res.locals))));
+});
+router.delete("/workspace/signature", async (_req, res): Promise<void> => {
+  res.json(RemoveBusinessLogoResponse.parse(await removeBusinessSignature(businessId(res.locals))));
 });
 export default router;

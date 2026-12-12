@@ -15,7 +15,7 @@ function localPath(objectPath: string): string {
   if (!dir || !path.isAbsolute(dir) || /(^|[/\\])(public|public_html|www)([/\\]|$)/i.test(dir)) {
     throw new Error("Set LOGO_STORAGE_DIR to a private absolute directory outside every web root on persistent hosting storage.");
   }
-  if (!/^\/objects\/(?:uploads|logos)\/[a-f0-9/-]+(?:\.webp)?$/.test(objectPath)) throw new Error("Invalid logo object path.");
+  if (!/^\/objects\/(?:uploads|logos|signatures)\/[a-f0-9/-]+(?:\.webp)?$/.test(objectPath)) throw new Error("Invalid business image object path.");
   return path.join(dir, objectPath.slice("/objects/".length));
 }
 function cloudFile(objectPath: string) {

@@ -7,6 +7,7 @@ import {
   resolveBusinessGstRegistrationType, resolveCustomerGstTreatment, validateGstDocument,
 } from "./gst-document-validation";
 import { issuancePresentation, resolveEntitlement, usageWindow } from "./plan-entitlements";
+import { nextDocumentNumber, resolveBankAccountSnapshot } from "./document-numbering";
 
 export interface BusinessRow {
   id: string; owner_id: string; data: string; next_invoice: number; next_quotation: number; created_at: string;
@@ -21,12 +22,12 @@ export interface PaymentRow { id: string; business_id: string; document_id: stri
 export const unpack = <T>(s: string): T => JSON.parse(s) as T;
 export const businessView = (row: BusinessRow): Business => {
   const raw = unpack<Business>(row.data);
-  const { name, stateCode, email, phone, gstin, address, upiId, logoUrl,
+  const { name, stateCode, email, phone, gstin, address, upiId, logoUrl, signatureUrl,
     bankAccountHolder, bankName, bankAccountNumber, bankIfsc, bankBranch } = raw;
   return {
     id: row.id, createdAt: row.created_at, name, stateCode, email, phone, gstin,
     gstRegistrationType: resolveBusinessGstRegistrationType(raw),
-    address, upiId, plan: resolveEntitlement(unpack(row.data)).plan, logoUrl,
+     address, upiId, plan: resolveEntitlement(unpack(row.data)).plan, logoUrl, signatureUrl: signatureUrl ?? null,
     bankAccountHolder, bankName, bankAccountNumber, bankIfsc, bankBranch,
   };
 };
@@ -127,9 +128,14 @@ export async function createInTransaction(trx: Knex.Transaction, business: Busin
   if (!locked) throw new BillingError("Business not found.", 404);
   business = locked;
   const entitlement = resolveEntitlement(unpack(business.data));
-  if (entitlement.plan !== "pro" && rawInput.items.some((item) =>
-    item.description?.trim() || item.specifications?.some((specification) => specification.name.trim() || specification.value.trim()))) {
-    throw new BillingError("Item descriptions and specifications require an active Pro plan.", 403);
+  const businessData = unpack<Record<string, unknown>>(business.data);
+  const hasProductDetails = rawInput.items.some((item) =>
+    item.description?.trim() || item.specifications?.some((specification) => specification.name.trim() || specification.value.trim()));
+  const hasProReferences = [rawInput.purchaseOrderNumber, rawInput.purchaseOrderDate, rawInput.vehicleNumber, rawInput.ewayBillNumber]
+    .some((value) => value?.trim());
+  if (entitlement.plan !== "pro" && (hasProductDetails || hasProReferences ||
+    (rawInput.bankAccountId && rawInput.bankAccountId !== "legacy-default"))) {
+    throw new BillingError("Product details and advanced document options require an active Pro plan.", 403);
   }
   const { b, customer, totals, customerData, input } = await prepareDocument(trx, business, rawInput);
   const window = usageWindow();
@@ -144,10 +150,14 @@ export async function createInTransaction(trx: Knex.Transaction, business: Busin
   if (initial > 0 && input.date > today()) throw new BillingError("A payment cannot be recorded for a future invoice date.");
   if (input.kind === "quotation" && initial !== 0) throw new BillingError("Record payments on an invoice, not on a quotation.");
   if (initial > paise(totals.total)) throw new BillingError("Received amount cannot exceed the total.");
-  const next = input.kind === "invoice" ? business.next_invoice : business.next_quotation;
-  const number = `${input.kind === "invoice" ? "INV" : "QT"}-${String(next).padStart(4, "0")}`;
-  if (number.length > 16) throw new BillingError("Invoice/quotation number series has reached its 16-character limit. Contact the administrator.");
-  const snapshot = { ...input, presentation, initialPayment: 0, customerName: customer.name, ...totals, _customer: customerData, _business: b };
+  const number = await nextDocumentNumber(trx, business, input.kind, input.date);
+  const bankAccountSnapshot = resolveBankAccountSnapshot(businessData, input.bankAccountId);
+  const signatureUrl = entitlement.plan === "pro" && typeof businessData.signatureUrl === "string" ? businessData.signatureUrl : null;
+  const businessSnapshot = { ...b, signatureUrl, upiQrEnabled: entitlement.plan === "pro" };
+  const snapshot = {
+    ...input, bankAccountSnapshot, presentation, initialPayment: 0,
+    customerName: customer.name, ...totals, _customer: customerData, _business: businessSnapshot,
+  };
   const row: DocumentRow = {
     id: randomUUID(), business_id: b.id, customer_id: customer.id, kind: input.kind, number,
     date: input.date, due_date: input.dueDate, state: "active",
@@ -156,7 +166,9 @@ export async function createInTransaction(trx: Knex.Transaction, business: Busin
     data: JSON.stringify(snapshot), created_at: new Date().toISOString(),
   };
   await trx("bw_documents").insert(row);
-  await trx("bw_businesses").where("id", b.id).increment(input.kind === "invoice" ? "next_invoice" : "next_quotation", 1);
+  if (input.kind === "invoice" || input.kind === "quotation") {
+    await trx("bw_businesses").where("id", b.id).increment(input.kind === "invoice" ? "next_invoice" : "next_quotation", 1);
+  }
   if (initial > 0) {
     const payment: PaymentInput = { amount: rupees(initial), mode: input.paymentMode ?? "cash", date: input.date, note: "Payment recorded at creation" };
     await trx("bw_payments").insert({
@@ -232,12 +244,7 @@ export async function createCreditNote(businessId: string, sourceInvoiceId: stri
         `Credit note total cannot exceed the remaining creditable amount of ₹${rupees(remaining).toFixed(2)} for ${source.number}.`,
       );
     }
-    const nextCn = Math.max(1, Number(businessJson.nextCreditNote ?? 1));
-    const number = `CN-${String(nextCn).padStart(4, "0")}`;
-    if (number.length > 16) throw new BillingError("Credit note number series has reached its 16-character limit. Contact the administrator.");
-    await trx("bw_businesses").where("id", businessId).update({
-      data: JSON.stringify({ ...businessJson, nextCreditNote: nextCn + 1 }),
-    });
+    const number = await nextDocumentNumber(trx, business, "credit_note", input.date);
     const presentation = issuancePresentation(businessJson, template);
     const snapshot = {
       ...cnInput,
@@ -251,7 +258,12 @@ export async function createCreditNote(businessId: string, sourceInvoiceId: stri
       stateTaxLabel: sourceData.stateTaxLabel,
       documentClass: "credit_note" as const,
       _customer: sourceData._customer,
-      _business: businessView(business),
+      _business: {
+        ...businessView(business),
+        signatureUrl: resolveEntitlement(businessJson).plan === "pro" && typeof businessJson.signatureUrl === "string"
+          ? businessJson.signatureUrl : null,
+      },
+      bankAccountSnapshot: sourceData.bankAccountSnapshot ?? null,
     };
     const row: DocumentRow = {
       id: randomUUID(),

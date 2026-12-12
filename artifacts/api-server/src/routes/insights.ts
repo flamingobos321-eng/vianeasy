@@ -12,6 +12,7 @@ import { today, BillingError } from "../lib/billing-math";
 import { requireUser, requireBusiness, businessId, type Context } from "./billing-context";
 import { resolveEntitlement, usageWindow } from "../lib/plan-entitlements";
 import { buildGstReturnReport } from "../lib/gst-return-report";
+import { buildProReports } from "../lib/pro-reports";
 import { checkoutReadiness } from "../lib/cashfree";
 import { getFoundingMemberStatus, listPublicFoundingSupporters, setFoundingRecognitionOptIn } from "../lib/founding-member";
 
@@ -39,6 +40,10 @@ router.get("/reports", async (req, res): Promise<void> => {
   const periodInvoices = active.filter((d) => d.date.startsWith(month));
   const periodCreditNotes = creditNotes.filter((d) => d.date.startsWith(month));
   const period = [...periodInvoices, ...periodCreditNotes].sort((a, b) => b.date.localeCompare(a.date) || b.number.localeCompare(a.number));
+  const ctx = res.locals.billing as Context;
+  const proReports = resolveEntitlement(JSON.parse(ctx.business!.data)).plan === "pro"
+    ? buildProReports(docs, month)
+    : {};
   res.json(GetReportsResponse.parse({
     month, invoiced: netMoney(periodInvoices, periodCreditNotes, (d) => d.total),
     collected: sumMoney(active.flatMap((d) => d.payments).filter((p) => p.date.startsWith(month)), (p) => p.amount),
@@ -46,7 +51,7 @@ router.get("/reports", async (req, res): Promise<void> => {
     tax: netMoney(periodInvoices, periodCreditNotes, (d) => d.reverseCharge ? 0 : d.cgst + d.sgst + d.igst),
     outstanding: sumMoney(active, (d) => d.balance),
     overdue: sumMoney(active.filter((d) => d.status === "overdue"), (d) => d.balance),
-    documents: period, monthly: monthlySeries(docs),
+    documents: period, monthly: monthlySeries(docs), ...proReports,
   }));
 });
 router.get("/reports/gst-returns", async (req, res): Promise<void> => {
