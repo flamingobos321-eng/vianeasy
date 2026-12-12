@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 import { PackagePlus, Trash2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PRODUCT_TAX_PREFERENCES, type ProductTaxPreference } from "@/lib/product-tax";
+import { GST_PRESETS } from "@/lib/gst-presets";
+export { GST_PRESETS } from "@/lib/gst-presets";
 
 export type LineKind = "goods" | "service" | "charge";
 export type ItemSpecification = { name: string; value: string };
@@ -33,8 +35,6 @@ export type Line = {
 };
 
 export const UNITS = ["NOS", "PCS", "BOX", "KGS", "GMS", "LTR", "MTR", "SQF", "SQM", "SET", "PAC", "DOZ", "BAG", "ROL", "TON", "OTH"];
-export const GST_PRESETS = ["0", "0.25", "3", "5", "12", "18", "28", "40"];
-
 let k = 0;
 export const nextKey = () => ++k;
 export const newLine = (kind: LineKind = "goods"): Line => ({

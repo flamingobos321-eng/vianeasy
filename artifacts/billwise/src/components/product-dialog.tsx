@@ -10,7 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { GST_PRESETS } from "@/components/editor/line-items";
+import { GST_PRESETS } from "@/lib/gst-presets";
 import { errMsg } from "@/lib/format";
 import { useToast } from "@/hooks/use-toast";
 import { PRODUCT_TAX_PREFERENCES, type ProductTaxPreference } from "@/lib/product-tax";

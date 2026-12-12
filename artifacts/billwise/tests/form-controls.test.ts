@@ -7,6 +7,10 @@ const lineItems = readFileSync(
   new URL("../src/components/editor/line-items.tsx", import.meta.url),
   "utf8",
 );
+const gstPresets = readFileSync(
+  new URL("../src/lib/gst-presets.ts", import.meta.url),
+  "utf8",
+);
 const documentItems = readFileSync(
   new URL("../src/components/document-items.tsx", import.meta.url),
   "utf8",
@@ -30,8 +34,10 @@ describe("numeric form controls", () => {
     assert.match(lineItems, /data-testid=\{`input-item-gst-\$\{i\}`\}/);
     assert.match(lineItems, /inputMode="decimal"/);
     assert.match(lineItems, /data-testid=\{`select-standard-gst-rate-\$\{i\}`\}/);
-    assert.match(lineItems, /GST_PRESETS\s*=\s*\["0", "0\.25", "3", "5", "12", "18", "28", "40"\]/);
+    assert.match(gstPresets, /GST_PRESETS\s*=\s*\["0", "0\.25", "3", "5", "12", "18", "28", "40"\]/);
     assert.match(lineItems, /GST_PRESETS\.map/);
+    assert.match(productDialog, /@\/lib\/gst-presets/);
+    assert.doesNotMatch(productDialog, /@\/components\/editor\/line-items/);
     assert.doesNotMatch(lineItems, /list="gst-rate-list"/);
     assert.doesNotMatch(lineItems, /datalist id="gst-rate-list"/);
   });
