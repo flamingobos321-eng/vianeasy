@@ -59,15 +59,19 @@ export default function PricingComparison({ currentPlan, entitlementStatus, foun
   const foundingTaxPaise = Math.round(foundingPrice * SUBSCRIPTION_TAX.rateBasisPoints / 100);
   const money = (paise: number) => (paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const freeTemplate = DOCUMENT_TEMPLATES.find((template) => template.id === BILLING_PLANS.free.templates[0]);
-  const checkoutNotice = checkoutStatus?.mode && checkoutStatus.checkoutAvailable !== undefined
-    ? cashfreeCheckoutStatusCopy(checkoutStatus.mode, checkoutStatus.checkoutAvailable)
-    : checkoutStatus?.isError
-      ? { title: "Billing status unavailable", message: "Could not load your billing status. Refresh before trying to pay." }
-      : checkoutStatus?.isLoading
-        ? { title: "Checking billing status", message: "Loading your subscription and checkout options." }
-        : checkoutStatus
-          ? { title: "Billing status unavailable", message: "Could not load your billing status. Refresh before trying to pay." }
-        : null;
+  const isLiveProductionCheckout =
+    checkoutStatus?.mode === "production" && checkoutStatus.checkoutAvailable === true;
+  const checkoutNotice = isLiveProductionCheckout
+    ? null
+    : checkoutStatus?.mode && checkoutStatus.checkoutAvailable !== undefined
+      ? cashfreeCheckoutStatusCopy(checkoutStatus.mode, checkoutStatus.checkoutAvailable)
+      : checkoutStatus?.isError
+        ? { title: "Billing status unavailable", message: "Could not load your billing status. Refresh before trying to pay." }
+        : checkoutStatus?.isLoading
+          ? { title: "Checking billing status", message: "Loading your subscription and checkout options." }
+          : checkoutStatus
+            ? { title: "Billing status unavailable", message: "Could not load your billing status. Refresh before trying to pay." }
+            : null;
 
   return (
     <section className="pricing-shell" aria-labelledby="pricing-title" data-testid="section-pricing">
@@ -215,9 +219,9 @@ export default function PricingComparison({ currentPlan, entitlementStatus, foun
             <span>
               {checkoutNotice ? (
                 <><strong>{checkoutNotice.title}.</strong> {checkoutNotice.message} </>
-              ) : (
+              ) : !isLiveProductionCheckout ? (
                 <>Sign in to see current Pro checkout availability on your Plans page. </>
-              )}
+              ) : null}
               New businesses get one {PRO_TRIAL_DAYS}-day free Pro trial with no card required. Manual renewal only — no automatic charges; expired accounts return to Free.
             </span>
           </div>
